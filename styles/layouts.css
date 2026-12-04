@@ -1,0 +1,42 @@
+/* ===========================================
+   LAYOUTS — 少量页面级排版
+   大部分版式现在直接写在各页的 slide 文件里（grid/flex 一行搞定）。
+   这里只放跨页复用的。
+   =========================================== */
+
+/* 现场投票页的二维码占位 */
+.qr-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+}
+.qr-card .qr-box {
+    width: 260px; height: 260px;
+    border-radius: 4px;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-mono);
+    font-size: 16px;
+    color: var(--ink-soft);
+    text-align: center;
+    background: var(--panel-sunken);
+}
+.qr-card .qr-url { font-family: var(--font-mono); font-size: 22px; }
+
+/* 三栏 HTML / CSS / JS */
+.pane {
+    border-top: 3px solid var(--rule);
+    padding-top: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.pane-tag {
+    font-family: var(--font-mono);
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--accent);
+}
+.pane-title { font-size: 44px; font-weight: 900; line-height: 1.2; }

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>理解 Web 世界：从一次投票到网络与音视频</title>
+
+  <!-- 字体：Noto Sans SC（中文）+ JetBrains Mono（等宽，DevTools 语法） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=JetBrains+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/styles/base.css">
+</head>
+<body>
+  <div class="deck-viewport" id="deckViewport">
+    <main class="deck-stage" id="deckStage" aria-live="polite">
+      <!-- 幻灯片由 src/main.js 按 src/slides/ 里的顺序注入 -->
+    </main>
+  </div>
+
+  <!-- 舞台外的界面：顶部细地址栏 + 底部进度条 + 自动淡出的翻页控件 -->
+  <header class="deck-topbar" id="deckTopbar" aria-hidden="true">
+    <span class="topbar-dots"><i></i><i></i><i></i></span>
+    <span class="topbar-url" id="topbarUrl">vote.bitnp.net</span>
+    <span class="topbar-section" id="topbarSection"></span>
+    <span class="topbar-page" id="topbarPage">1 / 36</span>
+  </header>
+
+  <div class="deck-progress" id="deckProgress" aria-hidden="true">
+    <div class="deck-progress__fill" id="deckProgressFill"></div>
+  </div>
+
+  <nav class="deck-controls" id="deckControls" aria-label="幻灯片控制">
+    <button type="button" class="ctl" id="btnPrev" aria-label="上一页">‹</button>
+    <span class="ctl-counter" id="ctlCounter">1 / 36</span>
+    <button type="button" class="ctl" id="btnNext" aria-label="下一页">›</button>
+    <button type="button" class="ctl ctl-wide" id="btnNotes" aria-pressed="false">讲稿 (N)</button>
+    <button type="button" class="ctl" id="btnHelp" aria-label="快捷键">?</button>
+  </nav>
+
+  <div class="notes-panel" id="notesPanel" hidden>
+    <header class="notes-head">
+      <span id="notesTitle">讲稿</span>
+      <button type="button" id="notesClose" aria-label="关闭讲稿">×</button>
+    </header>
+    <div class="notes-body" id="notesBody"></div>
+  </div>
+
+  <div class="help-overlay" id="helpOverlay" hidden>
+    <div class="help-card">
+      <h2>操作</h2>
+      <dl>
+        <dt>→ / ↓ / 空格</dt><dd>下一页</dd>
+        <dt>← / ↑</dt><dd>上一页</dd>
+        <dt>Home / End</dt><dd>首页 / 末页</dd>
+        <dt>O</dt><dd>总览（缩略图）</dd>
+        <dt>N</dt><dd>打开 / 关闭讲稿</dd>
+        <dt>F</dt><dd>全屏</dd>
+        <dt>?</dt><dd>这个面板</dd>
+        <dt>Esc</dt><dd>关闭面板</dd>
+      </dl>
+      <p class="help-foot">触屏：左右滑动翻页。鼠标滚轮翻页。</p>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
