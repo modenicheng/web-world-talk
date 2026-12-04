@@ -5,26 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>理解 Web 世界：从一次投票到网络与音视频</title>
 
-  <!-- 字体：Noto Sans SC（中文）+ JetBrains Mono（等宽，DevTools 语法） -->
+  <!-- 字体：Noto Sans SC（中文）+ JetBrains Mono（等宽） -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=JetBrains+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-
-  <link rel="stylesheet" href="/styles/base.css">
 </head>
 <body>
   <div class="deck-viewport" id="deckViewport">
     <main class="deck-stage" id="deckStage" aria-live="polite">
-      <!-- 幻灯片由 src/main.js 按 src/slides/ 里的顺序注入 -->
+      <!-- 幻灯片由 src/main.ts 按 src/slides/ 里的顺序注入 -->
     </main>
   </div>
 
   <!-- 舞台外的界面：顶部细地址栏 + 底部进度条 + 自动淡出的翻页控件 -->
   <header class="deck-topbar" id="deckTopbar" aria-hidden="true">
     <span class="topbar-dots"><i></i><i></i><i></i></span>
-    <span class="topbar-url" id="topbarUrl">vote.bitnp.net</span>
+    <span class="topbar-url" id="topbarUrl"></span>
     <span class="topbar-section" id="topbarSection"></span>
-    <span class="topbar-page" id="topbarPage">1 / 36</span>
+    <span class="topbar-page" id="topbarPage"></span>
   </header>
 
   <div class="deck-progress" id="deckProgress" aria-hidden="true">
@@ -33,7 +31,7 @@
 
   <nav class="deck-controls" id="deckControls" aria-label="幻灯片控制">
     <button type="button" class="ctl" id="btnPrev" aria-label="上一页">‹</button>
-    <span class="ctl-counter" id="ctlCounter">1 / 36</span>
+    <span class="ctl-counter" id="ctlCounter"></span>
     <button type="button" class="ctl" id="btnNext" aria-label="下一页">›</button>
     <button type="button" class="ctl ctl-wide" id="btnNotes" aria-pressed="false">讲稿 (N)</button>
     <button type="button" class="ctl" id="btnHelp" aria-label="快捷键">?</button>
@@ -64,6 +62,6 @@
     </div>
   </div>
 
-  <script type="module" src="/src/main.js"></script>
+  <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

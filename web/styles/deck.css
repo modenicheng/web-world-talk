@@ -1,0 +1,233 @@
+/* ===========================================
+   DECK BASE — 全新最小样式（旧 DevTools-on-Paper 样式已弃用）
+   结构：变量 → 舞台/缩放 → 幻灯片 → 界面骨架 → 占位内容基础
+   =========================================== */
+
+:root {
+    --bg: #101418;
+    --ink: #f2f4f6;
+    --ink-dim: #9aa4af;
+    --paper: #171c22;
+    --line: #2a323c;
+    --accent: #3b82f6;
+    --font-sans: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    overflow: hidden;
+}
+
+/* ---------- 舞台：固定 16:9，等比缩放 ---------- */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+}
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    transform-origin: 0 0;
+    background: var(--paper);
+}
+
+/* ---------- 幻灯片 ---------- */
+.slide {
+    position: absolute;
+    inset: 0;
+    padding: 96px 120px;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.45s ease, visibility 0.45s;
+}
+.slide.active { opacity: 1; visibility: visible; }
+
+/* ---------- 顶部细地址栏 ---------- */
+.deck-topbar {
+    position: fixed;
+    inset: 0 0 auto 0;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    height: 44px;
+    padding: 0 20px;
+    background: rgba(16, 20, 24, 0.92);
+    border-bottom: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 15px;
+    color: var(--ink-dim);
+    z-index: 20;
+}
+.topbar-dots { display: inline-flex; gap: 7px; }
+.topbar-dots i {
+    width: 11px; height: 11px;
+    border-radius: 50%;
+    background: var(--line);
+}
+.topbar-dots i:first-child { background: #e5544b; }
+.topbar-dots i:nth-child(2) { background: #e6b045; }
+.topbar-dots i:nth-child(3) { background: #58b45c; }
+.topbar-url { color: var(--ink); font-weight: 700; }
+.topbar-section { flex: 1; }
+.deck-topbar[hidden] { display: none; }
+
+/* ---------- 底部进度条 ---------- */
+.deck-progress {
+    position: fixed;
+    inset: auto 0 0 0;
+    height: 5px;
+    background: var(--line);
+    z-index: 20;
+}
+.deck-progress__fill {
+    height: 100%;
+    width: 0;
+    background: var(--accent);
+    transition: width 0.35s ease, background 0.35s ease;
+}
+.deck-progress[hidden] { display: none; }
+
+/* ---------- 翻页控件（鼠标动才出现） ---------- */
+.deck-controls {
+    position: fixed;
+    right: 24px;
+    bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: rgba(16, 20, 24, 0.92);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    z-index: 30;
+}
+.deck-controls.is-visible { opacity: 1; pointer-events: auto; }
+.ctl {
+    min-width: 38px;
+    height: 38px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ink);
+    font: 700 18px var(--font-sans);
+    cursor: pointer;
+}
+.ctl:hover { border-color: var(--accent); color: var(--accent); }
+.ctl-wide { padding: 0 14px; font-size: 15px; }
+.ctl-counter { font: 15px var(--font-mono); color: var(--ink-dim); min-width: 64px; text-align: center; }
+
+/* ---------- 讲稿面板 ---------- */
+.notes-panel {
+    position: fixed;
+    inset: auto 24px 64px 24px;
+    max-height: 42vh;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: rgba(23, 28, 34, 0.97);
+    z-index: 30;
+}
+.notes-panel[hidden] { display: none; }
+.notes-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--line);
+    font-weight: 700;
+}
+.notes-head button {
+    border: 0; background: none; color: var(--ink-dim);
+    font-size: 20px; cursor: pointer;
+}
+.notes-body { padding: 14px 18px; overflow: auto; line-height: 1.7; color: var(--ink); }
+
+/* ---------- 帮助浮层 ---------- */
+.help-overlay {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 40;
+}
+.help-overlay[hidden] { display: none; }
+.help-card {
+    min-width: 420px;
+    padding: 28px 34px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--paper);
+}
+.help-card h2 { margin: 0 0 16px; }
+.help-card dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 22px; margin: 0; }
+.help-card dt { font-family: var(--font-mono); color: var(--accent); }
+.help-card dd { margin: 0; color: var(--ink-dim); }
+.help-foot { margin-top: 16px; color: var(--ink-dim); font-size: 14px; }
+
+/* ---------- 总览模式 ---------- */
+.deck-stage.overview {
+    overflow: auto;
+    transform: none !important;
+    width: 100%;
+    height: 100%;
+    padding: 24px;
+    display: grid;
+    grid-template-columns: repeat(var(--ov-cols, 5), 1fr);
+    gap: 18px;
+    background: var(--bg);
+}
+.deck-stage.overview .slide {
+    position: relative;
+    inset: auto;
+    width: calc(var(--ov-zoom, 0.18) * 1920px);
+    height: calc(var(--ov-zoom, 0.18) * 1080px);
+    transform: scale(var(--ov-zoom, 0.18));
+    transform-origin: 0 0;
+    visibility: visible;
+    opacity: 1;
+    cursor: pointer;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--paper);
+}
+
+/* ---------- 内容基础类（占位页用；重做时可扩展） ---------- */
+.page { height: 100%; }
+.eyebrow {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+}
+.h1 { font-size: 88px; font-weight: 900; line-height: 1.15; margin: 0; }
+.h1 .mark {
+    color: var(--accent);
+    border-bottom: 6px solid var(--accent);
+}
+.lead { font-size: 30px; color: var(--ink-dim); margin: 0; }
+
+/* 进场动画：只淡入 + 轻微延迟分级（data-delay="1|2|3"） */
+.reveal { animation: fade-in 0.6s ease both; }
+.reveal[data-delay="1"] { animation-delay: 0.12s; }
+.reveal[data-delay="2"] { animation-delay: 0.24s; }
+.reveal[data-delay="3"] { animation-delay: 0.36s; }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- 打印 / 纯净模式忽略控件 ---------- */
+@media print {
+    .deck-topbar, .deck-progress, .deck-controls, .notes-panel, .help-overlay { display: none !important; }
+}

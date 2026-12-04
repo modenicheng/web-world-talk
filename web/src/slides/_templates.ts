@@ -4,20 +4,47 @@
    =========================================== */
 import { eyebrow } from './_helpers.js';
 
+/** standardPage 参数 */
+interface StandardPageOpts {
+    pageClass?: string;
+    body?: string;
+}
+
+/** divider 参数 */
+interface DividerOpts {
+    num: string;
+    title: string;
+    sub?: string;
+}
+
+/** bigStatement 参数 */
+interface BigStatementOpts {
+    label?: string;
+    headline: string;
+    lead?: string;
+}
+
+/** imageSlide 参数 */
+interface ImageSlideOpts {
+    img: string;
+    caption?: string;
+    headline?: string;
+    side?: 'left' | 'right' | 'center';
+    imgMax?: number;
+    imgWidth?: number;
+}
+
 /**
  * 标准页：只有内容区。
  * 顶部细条（地址 + 幕名）和底部进度条由 index.html 统一挂载，
  * 不再给每页画浏览器大框。
  */
-export function standardPage({
-    pageClass = '',
-    body = '',
-}) {
+export function standardPage({ pageClass = '', body = '' }: StandardPageOpts = {}): string {
     return `<div class="page ${pageClass}">${body}</div>`;
 }
 
 /** 章节页 */
-export function divider({ num, title, sub = '' }) {
+export function divider({ num, title, sub = '' }: DividerOpts): string {
     return standardPage({
         body: `
       <div class="divider-body">
@@ -29,7 +56,7 @@ export function divider({ num, title, sub = '' }) {
 }
 
 /** 大陈述页 */
-export function bigStatement({ label, headline, lead = '' }) {
+export function bigStatement({ label, headline, lead = '' }: BigStatementOpts): string {
     return standardPage({
         body: `
       <div style="height:100%;display:flex;flex-direction:column;justify-content:center;gap:28px">
@@ -42,7 +69,7 @@ export function bigStatement({ label, headline, lead = '' }) {
 
 /** 梗图页：图片 + 标题（side: left/right/center）
  *  只限制 img 高度；figure 作为 inline-grid 包住图片和图注，图注左边自动贴图片左边。 */
-export function imageSlide({ img, caption = '', headline = '', side = 'center', imgMax = 560, imgWidth }) {
+export function imageSlide({ img, caption = '', headline = '', side = 'center', imgMax = 560, imgWidth }: ImageSlideOpts): string {
     const fig = `<figure class="meme reveal" data-delay="1"${imgWidth ? ` style="width:${imgWidth}px"` : ''}>
         <img src="${img}" alt="${caption}" style="max-height:${imgMax}px${imgWidth ? ';width:100%;object-fit:contain' : ''}" />
         ${caption ? `<figcaption>${caption}</figcaption>` : ''}

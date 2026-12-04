@@ -1,13 +1,15 @@
 /* ===========================================
    DECK CONTROLLER — 翻页、缩放、讲稿、总览
-   幻灯片来源：src/slides/index.js 里的数组
+   幻灯片来源：src/slides/index.ts 里的数组
    =========================================== */
+
+import type { DeckApi, Slide, SlideAccent } from './types.js';
 
 const STAGE_W = 1920;
 const STAGE_H = 1080;
 
 // 章节色 → 进度条 / 顶栏用的实际颜色
-const ACCENT_COLOR = {
+const ACCENT_COLOR: Record<SlideAccent, string> = {
     tab: '#1d4ed8',
     req: '#b03a0a',
     ok: '#0b6e4f',
@@ -15,20 +17,27 @@ const ACCENT_COLOR = {
     warn: '#9a4406',
 };
 
-export function mountDeck(slides) {
-    const stage = document.getElementById('deckStage');
-    const viewport = document.getElementById('deckViewport');
-    const counter = document.getElementById('ctlCounter');
-    const notesPanel = document.getElementById('notesPanel');
-    const notesBody = document.getElementById('notesBody');
-    const notesTitle = document.getElementById('notesTitle');
-    const btnNotes = document.getElementById('btnNotes');
-    const helpOverlay = document.getElementById('helpOverlay');
-    const controls = document.getElementById('deckControls');
-    const topbarUrl = document.getElementById('topbarUrl');
-    const topbarSection = document.getElementById('topbarSection');
-    const topbarPage = document.getElementById('topbarPage');
-    const progressFill = document.getElementById('deckProgressFill');
+/** 必须存在的骨架元素；缺失直接抛错，避免静默拿到 null */
+function requiredEl<T extends HTMLElement>(id: string): T {
+    const el = document.getElementById(id);
+    if (!el) throw new Error(`deck: missing #${id}`);
+    return el as T;
+}
+
+export function mountDeck(slides: Slide[]): DeckApi {
+    const stage = requiredEl<HTMLElement>('deckStage');
+    const viewport = requiredEl<HTMLDivElement>('deckViewport');
+    const counter = requiredEl<HTMLSpanElement>('ctlCounter');
+    const notesPanel = requiredEl<HTMLDivElement>('notesPanel');
+    const notesBody = requiredEl<HTMLDivElement>('notesBody');
+    const notesTitle = requiredEl<HTMLSpanElement>('notesTitle');
+    const btnNotes = requiredEl<HTMLButtonElement>('btnNotes');
+    const helpOverlay = requiredEl<HTMLDivElement>('helpOverlay');
+    const controls = requiredEl<HTMLElement>('deckControls');
+    const topbarUrl = requiredEl<HTMLSpanElement>('topbarUrl');
+    const topbarSection = requiredEl<HTMLSpanElement>('topbarSection');
+    const topbarPage = requiredEl<HTMLSpanElement>('topbarPage');
+    const progressFill = requiredEl<HTMLDivElement>('deckProgressFill');
 
     // --- 渲染幻灯片 ---
     const total = slides.length;
@@ -45,22 +54,22 @@ export function mountDeck(slides) {
         stage.appendChild(el);
 
         // 自动写入动画所需的计数：打字机字符数、柱/切片/流程/日志的序号
-        el.querySelectorAll('.typed').forEach((t) => {
-            t.style.setProperty('--chars', String([...t.textContent].length));
+        el.querySelectorAll<HTMLElement>('.typed').forEach((t) => {
+            t.style.setProperty('--chars', String([...t.textContent ?? ''].length));
         });
-        el.querySelectorAll('.bar-fill').forEach((b, k) => b.style.setProperty('--i', String(k)));
-        el.querySelectorAll('.slice-track').forEach((track) => {
-            track.querySelectorAll('.slice').forEach((s, k) => s.style.setProperty('--i', String(k)));
+        el.querySelectorAll<HTMLElement>('.bar-fill').forEach((b, k) => b.style.setProperty('--i', String(k)));
+        el.querySelectorAll<HTMLElement>('.slice-track').forEach((track) => {
+            track.querySelectorAll<HTMLElement>('.slice').forEach((s, k) => s.style.setProperty('--i', String(k)));
         });
-        el.querySelectorAll('.flow').forEach((flow) => {
-            [...flow.children].forEach((c, k) => c.style.setProperty('--i', String(k)));
+        el.querySelectorAll<HTMLElement>('.flow').forEach((flow) => {
+            [...flow.children].forEach((c, k) => (c as HTMLElement).style.setProperty('--i', String(k)));
         });
-        el.querySelectorAll('.console, .terminal, .req-list, .db-table').forEach((box) => {
-            box.querySelectorAll('.log-row').forEach((r, k) => r.style.setProperty('--i', String(k)));
+        el.querySelectorAll<HTMLElement>('.console, .terminal, .req-list, .db-table').forEach((box) => {
+            box.querySelectorAll<HTMLElement>('.log-row').forEach((r, k) => r.style.setProperty('--i', String(k)));
         });
         // SVG 连线：量出路径长度，交给 CSS 的 stroke-dashoffset 做"生长"
         // 本身就是虚线的路径不参与（会和 dasharray 冲突），直接显示
-        el.querySelectorAll('svg .link').forEach((p) => {
+        el.querySelectorAll<SVGGeometryElement>('svg .link').forEach((p) => {
             if (p.hasAttribute('stroke-dasharray')) return;
             const len = Math.ceil(p.getTotalLength());
             p.style.setProperty('--len', String(len));
@@ -72,37 +81,37 @@ export function mountDeck(slides) {
 
     let current = 0;
     let overviewOn = false;
-    let onAdvance = null;
+    let onAdvance: (() => void) | null = null;
     let step = 0; // 当前页内的分步（0 = 尚未开始分步）
 
-    const replayAnims = (root) => {
-        root.querySelectorAll('.reveal, .log-row, .typed, .bar-fill, .slice-track .slice, .flow > *, svg .link, svg .packet, svg .link-dot, .blink, .step-show, .step-only').forEach((el) => {
+    const replayAnims = (root: ParentNode) => {
+        root.querySelectorAll<HTMLElement>('.reveal, .log-row, .typed, .bar-fill, .slice-track .slice, .flow > *, svg .link, svg .packet, svg .link-dot, .blink, .step-show, .step-only').forEach((el) => {
             el.style.animation = 'none';
             void el.offsetWidth;
             el.style.animation = '';
         });
     };
-    const maxStep = (el) => {
+    const maxStep = (el: ParentNode) => {
         let m = 0;
-        el.querySelectorAll('.step-show, .step-only').forEach((n) => {
+        el.querySelectorAll<HTMLElement>('.step-show, .step-only').forEach((n) => {
             m = Math.max(m, Number(n.dataset.when) || 0);
         });
         return m;
     };
-    const setStep = (el, n) => {
-        const prev = step;
+    const setStep = (el: HTMLElement, n: number) => {
+        const prevStep = step;
         step = n;
         el.dataset.step = String(n);
         // 可见性过渡的方向：
         //   · 这一步刚出现的（上一帧不可见、现在可见）→ 清掉内联 delay，让 CSS 的 transition-delay 生效，
         //     包就和自己的线同时出现
         //   · 其他（一直可见的、或要消失的）→ delay 0，要消失的立刻淡出
-        const visibleAt = (node, k) => {
+        const visibleAt = (node: HTMLElement, k: number) => {
             const when = Number(node.dataset.when) || 0;
             return node.classList.contains('step-only') ? when === k : when <= k;
         };
-        el.querySelectorAll('.step-show, .step-only').forEach((node) => {
-            const was = visibleAt(node, prev);
+        el.querySelectorAll<HTMLElement>('.step-show, .step-only').forEach((node) => {
+            const was = visibleAt(node, prevStep);
             const now = visibleAt(node, n);
             node.style.transitionDelay = now && !was ? '' : '0s';
         });
@@ -110,18 +119,19 @@ export function mountDeck(slides) {
         //   · 当前步（when === n）的包：按"线画完"的时间出发
         //   · .step-only 已隐藏的包：停掉，否则线没了点还在跑
         //   · 更早步骤累积显示的包：不碰，让它继续循环
-        el.querySelectorAll('svg animateMotion').forEach((a) => {
+        el.querySelectorAll<SVGAnimateMotionElement>('svg animateMotion').forEach((a) => {
             const host = a.closest('.step-show, .step-only');
             if (!host) return;
-            const when = Number(host.dataset.when) || 0;
+            const when = Number((host as HTMLElement).dataset.when) || 0;
             const isOnly = host.classList.contains('step-only');
             if (isOnly && when !== n) {
                 // .step-only 已隐藏：把 SMIL 动画停掉，否则线没了点还在跑
-                try { a.pauseElement(); a.endElement(); } catch { /* 不支持就算了，opacity 已经是 0 */ }
+                const a2 = a as unknown as { pauseElement?(): void; endElement?(): void };
+                try { a2.pauseElement?.(); a2.endElement?.(); } catch { /* 不支持就算了，opacity 已经是 0 */ }
                 return;
             }
             if (when === n) {
-                const packet = a.parentElement;
+                const packet = a.parentElement as HTMLElement;
                 const d = parseFloat(getComputedStyle(packet).getPropertyValue('--d')) || 0;
                 const begin = d + 0.6;
                 try {
@@ -146,7 +156,7 @@ export function mountDeck(slides) {
     // --- 顶部细栏 / 进度条 同步 ---
     const syncChrome = () => {
         const s = slides[current];
-        const color = ACCENT_COLOR[s.accent] || ACCENT_COLOR.tab;
+        const color = ACCENT_COLOR[s.accent ?? 'tab'] ?? ACCENT_COLOR.tab;
         topbarUrl.textContent = s.url || 'vote.bitnp.net';
         topbarSection.textContent = s.section || '';
         topbarPage.textContent = `${current + 1} / ${total}`;
@@ -156,13 +166,13 @@ export function mountDeck(slides) {
     };
 
     // --- 翻页 ---
-    const go = (index, { silent = false } = {}) => {
-        const next = Math.max(0, Math.min(index, nodes.length - 1));
+    const go = (index: number, { silent = false }: { silent?: boolean } = {}) => {
+        const nextIdx = Math.max(0, Math.min(index, nodes.length - 1));
         const activeEl = stage.querySelector('.slide.active');
-        const activeIndex = activeEl ? Number(activeEl.dataset.index) - 1 : -1;
-        if (next === activeIndex) return;
+        const activeIndex = activeEl ? Number((activeEl as HTMLElement).dataset.index) - 1 : -1;
+        if (nextIdx === activeIndex) return;
 
-        current = next;
+        current = nextIdx;
         counter.textContent = `${current + 1} / ${total}`;
         if (notesPanel.hidden === false) renderNotes();
         if (location.hash !== `#${current + 1}`) {
@@ -170,7 +180,7 @@ export function mountDeck(slides) {
         }
         if (!silent) onAdvance?.();
 
-        const target = nodes[next];
+        const target = nodes[nextIdx];
         nodes.forEach((el) => {
             const isTarget = el === target;
             el.classList.toggle('active', isTarget);
@@ -185,9 +195,9 @@ export function mountDeck(slides) {
         setStep(target, maxStep(target) > 0 ? 1 : 0);
 
         // 不在分步里的包：同样按 --d + 0.6s 出发
-        target.querySelectorAll('svg animateMotion').forEach((a) => {
+        target.querySelectorAll<SVGAnimateMotionElement>('svg animateMotion').forEach((a) => {
             if (a.closest('.step-show, .step-only')) return;
-            const packet = a.parentElement;
+            const packet = a.parentElement as HTMLElement;
             const d = parseFloat(getComputedStyle(packet).getPropertyValue('--d')) || 0;
             const begin = d + 0.6;
             try {
@@ -237,7 +247,7 @@ export function mountDeck(slides) {
         notesBody.innerHTML = slide.notes || '<p class="notes-empty">（这一页没有备注）</p>';
         notesBody.scrollTop = 0;
     };
-    const toggleNotes = (force) => {
+    const toggleNotes = (force?: boolean) => {
         const show = typeof force === 'boolean' ? force : notesPanel.hidden;
         notesPanel.hidden = !show;
         btnNotes.setAttribute('aria-pressed', String(show));
@@ -245,12 +255,12 @@ export function mountDeck(slides) {
     };
 
     // --- 总览 ---
-    const toggleOverview = (force) => {
+    const toggleOverview = (force?: boolean) => {
         const show = typeof force === 'boolean' ? force : !overviewOn;
         overviewOn = show;
         stage.classList.toggle('overview', show);
-        document.querySelector('.deck-topbar').hidden = show;
-        document.querySelector('.deck-progress').hidden = show;
+        document.querySelector<HTMLElement>('.deck-topbar')!.hidden = show;
+        document.querySelector<HTMLElement>('.deck-progress')!.hidden = show;
         if (show) {
             const cols = Math.ceil(Math.sqrt(nodes.length * (16 / 9)));
             const rows = Math.ceil(nodes.length / cols);
@@ -264,17 +274,17 @@ export function mountDeck(slides) {
             fit();
         }
     };
-    stage.addEventListener('click', (e) => {
+    stage.addEventListener('click', (e: MouseEvent) => {
         if (!overviewOn) return;
-        const hit = e.target.closest('.slide');
+        const hit = (e.target as HTMLElement).closest('.slide');
         if (!hit) return;
-        go(Number(hit.dataset.index) - 1);
+        go(Number((hit as HTMLElement).dataset.index) - 1);
         toggleOverview(false);
     });
 
     // --- 键盘 ---
     window.addEventListener('keydown', (e) => {
-        if (e.target.closest('input, textarea, [contenteditable]')) return;
+        if ((e.target as HTMLElement).closest('input, textarea, [contenteditable]')) return;
         switch (e.key) {
             case 'ArrowRight': case 'ArrowDown': case ' ': case 'PageDown':
                 if (overviewOn) return;
@@ -306,14 +316,14 @@ export function mountDeck(slides) {
     });
 
     // --- 触屏滑动 ---
-    let touchX = null;
-    let touchY = null;
+    let touchX: number | null = null;
+    let touchY: number | null = null;
     viewport.addEventListener('touchstart', (e) => {
         touchX = e.changedTouches[0].clientX;
         touchY = e.changedTouches[0].clientY;
     }, { passive: true });
     viewport.addEventListener('touchend', (e) => {
-        if (touchX === null) return;
+        if (touchX === null || touchY === null) return;
         const dx = e.changedTouches[0].clientX - touchX;
         const dy = e.changedTouches[0].clientY - touchY;
         if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) {
@@ -334,11 +344,11 @@ export function mountDeck(slides) {
     }, { passive: false });
 
     // --- 外部按钮 ---
-    document.getElementById('btnPrev').addEventListener('click', prev);
-    document.getElementById('btnNext').addEventListener('click', next);
+    requiredEl<HTMLButtonElement>('btnPrev').addEventListener('click', prev);
+    requiredEl<HTMLButtonElement>('btnNext').addEventListener('click', next);
     btnNotes.addEventListener('click', () => toggleNotes());
-    document.getElementById('notesClose').addEventListener('click', () => toggleNotes(false));
-    document.getElementById('btnHelp').addEventListener('click', () => {
+    requiredEl<HTMLButtonElement>('notesClose').addEventListener('click', () => toggleNotes(false));
+    requiredEl<HTMLButtonElement>('btnHelp').addEventListener('click', () => {
         helpOverlay.hidden = !helpOverlay.hidden;
     });
     helpOverlay.addEventListener('click', (e) => {

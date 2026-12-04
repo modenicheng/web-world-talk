@@ -1,0 +1,17 @@
+{
+  "name": "web-world-talk-deck",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "description": "理解 Web 世界：从一次投票到网络与音视频 —— HTML 幻灯片（Vite + TypeScript）",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "vite": "^6.0.0"
+  }
+}

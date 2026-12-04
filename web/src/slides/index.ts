@@ -8,8 +8,10 @@
    - speaker-notes.md / 完整逐字稿.md（讲稿，未动）
    =========================================== */
 
+import type { Slide } from '../core/types.js';
+
 // 占位页：deck 引擎要求至少一页（slides[current]），清空期间用它撑住骨架
-const placeholder = {
+const placeholder: Slide = {
     title: '空白占位页',
     accent: 'tab',
     url: 'localhost:5173',
@@ -18,7 +20,7 @@ const placeholder = {
   <div class="page" style="display:grid;place-items:center;height:100%">
     <div style="text-align:center">
       <div class="eyebrow reveal">Deck 已清空 · 等待重做</div>
-      <h1 class="h1 reveal" data-delay="1" style="font-size:88px;margin:32px 0 40px">从新的 <span class="mark">01-cover.js</span> 开始</h1>
+      <h1 class="h1 reveal" data-delay="1" style="font-size:88px;margin:32px 0 40px">从新的 <span class="mark">01-cover.ts</span> 开始</h1>
       <p class="lead reveal" data-delay="2">新建页面模块 → 在这里登记 → npm run dev 预览</p>
     </div>
   </div>`,
