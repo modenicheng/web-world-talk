@@ -1,0 +1,6 @@
+/* === 保存数据：公开页面取证与存储分工 === */
+.video-evidence { display: grid; grid-template-columns: minmax(0, 2.25fr) minmax(0, 1fr); gap: 22px; align-items: center; }
+.video-evidence > img { display: block; width: 100%; max-height: 510px; object-fit: contain; object-position: left center; border: 1px solid var(--light-line); }
+.video-evidence figcaption { display: grid; gap: 29px; }
+.video-evidence figcaption > div { border-top: 1px solid var(--light-line); padding-top: 10px; }
+.video-author { display: block; width: min(201px,100%); margin-bottom: 5px; }

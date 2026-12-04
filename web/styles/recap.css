@@ -1,0 +1,7 @@
+/* === 全景回放、排查和参考资料 === */
+.summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 25px; }
+.summary-grid > div { border-top: 1px solid var(--line); padding-top: 14px; }
+.summary-grid .visual-label { color: var(--tone); }
+.sources { display: grid; gap: 17px; padding: 0; list-style: none; }
+.sources li { display: grid; grid-template-columns: 52px 1fr; gap: 12px; border-top: 1px solid var(--line); padding-top: 12px; }
+.sources .ref { font-family: var(--font-mono); color: var(--muted); }

@@ -1,0 +1,5 @@
+/* === 局域网设备和端口 === */
+.localhost-meme img { display: block; width: 100%; height: auto; }
+.port-diagram { border: 1px solid var(--line); padding: 14px 20px; }
+.port-diagram legend { padding: 0 10px; }
+.port-services { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }

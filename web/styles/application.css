@@ -1,0 +1,16 @@
+/* === 本地文件、页面渲染和 HTTP === */
+.browser-preview { min-height: 216px; padding: 24px; border: 1px solid currentColor; border-radius: 3px; }
+.browser-preview.styled { background: var(--client-bg); color: var(--client); }
+.preview-title { margin: 8px 0; font-size: var(--lead); }
+.styled .preview-title { font-weight: 700; }
+.preview-question { margin: 4px 0 12px; }
+.preview-button { display: inline-block; padding: 4px 12px; border: 1px solid currentColor; border-radius: 3px; }
+.styled .preview-button { background: var(--client); color: var(--paper); }
+.preview-answer { margin-top: 14px; }
+.computer-boundary { min-width: 0; margin: 0; padding: 12px 20px 18px; border: 1px solid var(--line); }
+.computer-boundary legend { margin: 0; padding: 0 10px; }
+.http-handshake { display: grid; grid-template-columns: 1fr 1.15fr 1.3fr 1.3fr; gap: 12px; align-items: center; }
+.http-handshake > :nth-child(2) { grid-column: 2; }
+.http-handshake > :nth-child(3) { grid-column: 3; }
+.http-handshake > :nth-child(4) { grid-column: 4; }
+.http-handshake-labels { display: grid; gap: 6px; text-align: center; }

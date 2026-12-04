@@ -1,0 +1,21 @@
+/* === 扩展服务：故障调度图、进程边界、报告证据 === */
+.distribution { display: grid; gap: 14px; }
+.distribution-head { display: flex; justify-content: space-between; align-items: baseline; gap: 30px; }
+.distribution-head .mini-heading { margin: 0; }
+.distribution-availability { font-size: var(--body); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.distribution-availability strong { font-size: var(--lead); }
+.distribution svg { display: block; width: 100%; max-height: 332px; }
+.distribution svg text { font-size: var(--label); }
+.distribution-demand { font-variant-numeric: tabular-nums; }
+.process-boundary { border: 1px solid var(--line); border-radius: 3px; padding: 14px 18px; min-width: 0; }
+.process-boundary .visual-label { margin: 0 0 10px; }
+.process-units { display: grid; gap: 8px; }
+.service-destinations, .incident-factors { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+.service-connector { display: block; }
+.incident-figure { display: grid; grid-template-columns: minmax(0,1fr) 235px; gap: 18px; align-items: center; }
+.incident-figure img { display: block; width: 100%; max-height: 354px; object-fit: contain; object-position: left center; }
+.incident-figure figcaption { display: grid; gap: 8px; }
+.incident-figure .mini-heading { font-size: var(--body); }
+.incident-panel { gap: 14px; }
+.incident-timeline { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+.incident-timeline .mini-heading { font-size: var(--body); margin: 0 0 4px; }

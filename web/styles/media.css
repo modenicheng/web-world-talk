@@ -1,0 +1,18 @@
+/* === 内容分发、播放器和视频时序 === */
+.media-diagram { width: 100%; display: block; color: var(--ink); }
+.media-diagram text { fill: currentColor; font: 500 var(--label) var(--font-sans); }
+.media-diagram .svg-small { font-size: var(--caption); fill: var(--muted); }
+.media-diagram .svg-strong { font-weight: 700; }
+.media-diagram .svg-tick, .media-diagram .svg-rule { stroke: var(--line); fill: none; }
+.media-diagram .svg-main { stroke: var(--client); fill: none; stroke-width: 4; }
+.media-diagram .svg-dash { stroke: var(--muted); stroke-dasharray: 7 6; fill: none; stroke-width: 2; }
+.media-diagram .svg-fault { stroke: var(--fault); stroke-width: 3; fill: none; }
+.filmstrip { display: grid; grid-template-columns: repeat(8,minmax(0,1fr)); gap: 5px; }
+.film-segment { min-width: 0; padding: 4px; border: 1px solid var(--line); border-bottom-width: 5px; background: var(--paper); }
+.film-segment svg { display: block; width: 100%; }
+.film-segment span { display: block; padding-top: 4px; color: var(--muted); font: 400 var(--caption)/1.3 var(--font-mono); text-align: center; }
+.film-segment.seen svg { opacity: .54; }
+.film-segment.current { border-color: var(--client); outline: 2px solid var(--client); }
+.film-segment.buffer { border-bottom-color: var(--app); background: var(--app-bg); }
+.seek-label { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.seek-input { width: 100%; accent-color: var(--client); cursor: pointer; }

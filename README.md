@@ -1,6 +1,6 @@
 # 理解 Web 世界：从一次投票到网络与音视频
 
-一场 55 分钟的社团分享讲座。本仓库根目录放**讲稿与大纲**，`web/` 是**幻灯片前端**（Vite + TypeScript，零 UI 框架）。
+一场 60 分钟的社团分享：55 分钟主讲、5 分钟问答。网页幻灯片共 37 页：35 页主讲、1 页问答、1 页参考资料。
 
 ## 根目录（讲稿 / 资料）
 
@@ -16,8 +16,8 @@
 
 - **技术栈**：Vite 6 + TypeScript 5（strict），无框架、无运行时依赖；包管理器 **pnpm**（`packageManager` 字段钉住版本）。
 - **舞台**：1920×1080 固定 16:9，整体等比缩放，任何屏幕不重排。
-- **页面**：`web/src/slides/` 每页一个 `.ts` 模块，导出 `Slide` 对象；顺序 = `index.ts` 里的登记顺序。当前为占位页，内容重做中。
-- **样式**：`web/styles/deck.css` 仅保留引擎运转必需的功能性规则（缩放/显隐/总览网格）；**视觉与主题已全部清零，等风格重做**（旧 DevTools-on-Paper 样式与初版深色主题都已删除，git 历史可查）。
+- **页面**：由[页序入口](web/src/slides/index.ts)组合各章模块。改某一幕时直接编辑该幕，不需要动播放器或其他幕。
+- **样式**：[共享样式](web/styles/deck.css)维护母版、字号、语义色和通用图元；[架构样式](web/styles/architecture.css)和各章专用样式独立维护。
 - **讲稿**：每页 `notes` 字段，`N` 键面板显示。
 
 ### 快速开始
@@ -37,7 +37,7 @@ pnpm typecheck    # 仅类型检查
 | `→` `↓` `空格` `PageDown` | 下一页（分步页先推进步骤） |
 | `←` `↑` `PageUp` | 上一页（分步页先后退步骤） |
 | `Home` / `End` | 首页 / 末页 |
-| `O` | 总览（缩略图网格，点击跳页） |
+| `O` | 按标题浏览与跳页 |
 | `N` | 打开 / 关闭讲稿面板 |
 | `F` | 全屏 |
 | `?` | 快捷键说明 |
@@ -45,31 +45,14 @@ pnpm typecheck    # 仅类型检查
 
 触屏左右滑动翻页，滚轮也可翻页。地址 `#24` 可直接跳到第 24 页。
 
-### 目录结构
+### 修改幻灯片
 
-```
-web/
-  index.html              页面骨架 + 舞台外控件
-  vite.config.ts          Vite 配置（base ./，端口 5173）
-  tsconfig.json           TS strict 配置
-  styles/deck.css         全部样式（变量在 :root，改这里换外观）
-  src/
-    main.ts               入口：加载样式、挂载 deck、暴露 window.__deck
-    core/deck.ts          翻页 / 缩放 / 顶栏进度同步 / 讲稿 / 总览 / 触屏 / 滚轮
-    core/types.ts         Slide / DeckApi 等共享类型
-    slides/index.ts       页码顺序 = 播放顺序
-    slides/_helpers.ts    eyebrow、日志行、梗图片段
-    slides/_templates.ts  标准页、章节页、大陈述页、梗图页模板
-    slides/NN-*.ts        每页一个文件（重做时新建）
-    assets/memes/         打包进产物的梗图
-```
+开场和问答在 [interactive.ts](web/src/slides/interactive.ts)，五幕分别在 [application.ts](web/src/slides/application.ts)、[data.ts](web/src/slides/data.ts)、[network.ts](web/src/slides/network.ts)、[scale.ts](web/src/slides/scale.ts) 和 [media.ts](web/src/slides/media.ts)。全景、排查框架和参考资料随[页序入口](web/src/slides/index.ts)登记。
 
-### 改内容
+[母版](web/src/slides/_templates.ts)接收正文、讲稿和架构状态。`stepOnly(0, ...)` 是初始帧，`revealAt(n, ...)` 从第 `n` 步起保留。架构的 `stage`、`focus`、`status` 分别控制结构、焦点和故障；[架构配置](web/src/slides/architecture.ts)集中维护坐标和连接，请勿逐页改图。
 
-- **加一页**：新建 `web/src/slides/NN-xxx.ts`，导出 `Slide`（类型在 `core/types.ts`），到 `index.ts` 登记。
-- **做风格**：`web/styles/deck.css` 目前只有功能性规则；视觉（配色/字体/组件外观）从这里从头做。
-- **换字体**：在 `web/index.html` 加字体链接，再在 `deck.css` 里定义 `font-family`。
+### 现场彩排
 
-## 旧版说明
+独立预览默认使用手动计票。与投票应用同站部署时，从 `/slides/` 打开，手机扫码访问 `/vote/`，备用投屏是 `/board/`。单独托管幻灯片时，可在构建前设置 `VITE_POLL_ORIGIN` 为已验收的公开 HTTPS 源，只填协议和主机（可含端口）。构建变量会公开，不要放凭据。
 
-2026-12-05 重构：前端整体移入 `web/`、迁移到 TypeScript、包管理器换 pnpm；旧样式（DevTools on Paper）与 QA 截图脚本已弃用删除，需要时从 git 历史（`4268855` 基线）找回。幻灯片内容清空重做中，旧页面模块同样在 git 历史里。
+P36 仅在指定 `VITE_QUESTIONS_BOARD` 时嵌入已审核的留言墙；不把后台收集的未审留言上屏。没有墙就由讲者读筛选过的问题或直接举手。报告前用隔离数据库扫码、查统计、关停再启动，确认静态页面仍能加载，且恢复前后只比较已确认的票。遇到现场异常直接切回各页示意，不等待修复。
