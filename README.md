@@ -14,20 +14,20 @@
 
 ## web/（幻灯片前端）
 
-- **技术栈**：Vite 6 + TypeScript 5（strict），无框架、无运行时依赖。
+- **技术栈**：Vite 6 + TypeScript 5（strict），无框架、无运行时依赖；包管理器 **pnpm**（`packageManager` 字段钉住版本）。
 - **舞台**：1920×1080 固定 16:9，整体等比缩放，任何屏幕不重排。
 - **页面**：`web/src/slides/` 每页一个 `.ts` 模块，导出 `Slide` 对象；顺序 = `index.ts` 里的登记顺序。当前为占位页，内容重做中。
-- **样式**：`web/styles/deck.css` 单文件（旧 DevTools-on-Paper 五件套已弃用删除，随 git 历史可找回）。
+- **样式**：`web/styles/deck.css` 仅保留引擎运转必需的功能性规则（缩放/显隐/总览网格）；**视觉与主题已全部清零，等风格重做**（旧 DevTools-on-Paper 样式与初版深色主题都已删除，git 历史可查）。
 - **讲稿**：每页 `notes` 字段，`N` 键面板显示。
 
 ### 快速开始
 
 ```bash
 cd web
-npm install
-npm run dev        # http://127.0.0.1:5173
-npm run build      # 先 tsc --noEmit 再 vite build，产物在 web/dist/
-npm run typecheck  # 仅类型检查
+pnpm install
+pnpm dev          # http://127.0.0.1:5173
+pnpm build        # 先 tsc --noEmit 再 vite build，产物在 web/dist/
+pnpm typecheck    # 仅类型检查
 ```
 
 ### 操作
@@ -67,9 +67,9 @@ web/
 ### 改内容
 
 - **加一页**：新建 `web/src/slides/NN-xxx.ts`，导出 `Slide`（类型在 `core/types.ts`），到 `index.ts` 登记。
-- **换配色**：改 `web/styles/deck.css` 顶部 `:root` 变量；章节色在 `web/src/core/deck.ts` 的 `ACCENT_COLOR`。
-- **换字体**：改 `web/index.html` 里的 Google Fonts 链接和 `deck.css` 的 `--font-sans` / `--font-mono`。
+- **做风格**：`web/styles/deck.css` 目前只有功能性规则；视觉（配色/字体/组件外观）从这里从头做。
+- **换字体**：在 `web/index.html` 加字体链接，再在 `deck.css` 里定义 `font-family`。
 
 ## 旧版说明
 
-2026-12-05 重构：前端整体移入 `web/` 并迁移到 TypeScript；旧样式（DevTools on Paper）与 QA 截图脚本已弃用删除，需要时从 git 历史（`4268855` 基线）找回。幻灯片内容清空重做中，旧页面模块同样在 git 历史里。
+2026-12-05 重构：前端整体移入 `web/`、迁移到 TypeScript、包管理器换 pnpm；旧样式（DevTools on Paper）与 QA 截图脚本已弃用删除，需要时从 git 历史（`4268855` 基线）找回。幻灯片内容清空重做中，旧页面模块同样在 git 历史里。

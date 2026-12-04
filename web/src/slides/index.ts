@@ -17,11 +17,11 @@ const placeholder: Slide = {
     url: 'localhost:5173',
     section: '',
     html: `
-  <div class="page" style="display:grid;place-items:center;height:100%">
+  <div style="display:grid;place-items:center;height:100%">
     <div style="text-align:center">
-      <div class="eyebrow reveal">Deck 已清空 · 等待重做</div>
-      <h1 class="h1 reveal" data-delay="1" style="font-size:88px;margin:32px 0 40px">从新的 <span class="mark">01-cover.ts</span> 开始</h1>
-      <p class="lead reveal" data-delay="2">新建页面模块 → 在这里登记 → npm run dev 预览</p>
+      <p style="margin:0;font-size:22px">Deck 已清空 · 等待重做</p>
+      <h1 style="margin:32px 0 40px;font-size:88px">从新的 <span style="color:#3b82f6">01-cover.ts</span> 开始</h1>
+      <p style="margin:0;font-size:28px;opacity:0.7">新建页面模块 → 在这里登记 → pnpm dev 预览</p>
     </div>
   </div>`,
     notes: `<p>占位页：旧幻灯片内容已清空。大纲在 report-outline.md，旧讲稿在 speaker-notes.md 与逐字稿 md，均未删除。</p>`,
