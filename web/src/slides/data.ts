@@ -1,4 +1,5 @@
 import { teaching, stepOnly, flow, tile, note } from './_templates.js';
+import { outlineIcon, type OutlineIcon } from './_icons.js';
 import bilibiliVideo from '../assets/evidence/bilibili-video.webp';
 import bilibiliAuthor from '../assets/evidence/bilibili-author.webp';
 import '../../styles/data.css';
@@ -51,10 +52,10 @@ function raceMessage(at: RaceStep, y: number, from: RaceLane, to: RaceLane, labe
 }
 
 function raceSequence(): string {
-    const participants = [
-        { x: raceLanes.a, label: '请求 A', tone: 'app' },
-        { x: raceLanes.store, label: '数据库', tone: 'data' },
-        { x: raceLanes.b, label: '请求 B', tone: 'app' },
+    const participants: { x: number; label: string; tone: 'app' | 'data'; icon: OutlineIcon }[] = [
+        { x: raceLanes.a, label: '请求 A', tone: 'app', icon: 'api' },
+        { x: raceLanes.store, label: '数据库', tone: 'data', icon: 'database' },
+        { x: raceLanes.b, label: '请求 B', tone: 'app', icon: 'api' },
     ];
     // Only the HTML captions register deck steps. The SVG stays mounted; CSS reveals its messages.
     return `<figure class="race-sequence">
@@ -68,10 +69,11 @@ function raceSequence(): string {
         <desc id="race-description">时间从上往下。请求 A 与请求 B 位于数据库两侧；每一步的变化见图下说明。</desc>
         <text class="race-time-label" x="56" y="54" text-anchor="middle">时间</text>
         <path class="race-time" d="M 56 80 V 457 M 49 449 L 56 457 L 63 449"/>
-        ${participants.map(({ x, label, tone }) => `<path class="race-lifeline" d="M ${x} 70 V 457"/>
+        ${participants.map(({ x, label, tone, icon }) => `<path class="race-lifeline" d="M ${x} 70 V 457"/>
           <g class="race-participant tone-${tone}">
             <rect x="${x - 96}" y="18" width="192" height="52" rx="3"/>
-            <text x="${x}" y="54" text-anchor="middle">${label}</text>
+            ${outlineIcon(icon, x - 71, 30, 28)}
+            <text x="${x + 15}" y="54" text-anchor="middle">${label}</text>
           </g>`).join('')}
         ${raceState('10', 113, 66)}
         <text class="race-time-label" x="597" y="121">初值</text>
@@ -144,7 +146,7 @@ export const dataSlides = [
         title: '一次确认投票，可以留下一行记录',
         arch: { stage: 'S3', focus: ['frontend', 'frontend-backend', 'backend', 'backend-database', 'database'], label: '从点击到持久记录' },
         body: `<div class="stack">
-          ${flow(tile('前端', '选 Chrome', 'client'), tile('后端', '核对规则', 'app'), tile('数据库', '保存记录', 'data'))}
+          ${flow(tile('前端', '选 Chrome', 'client', 'browser'), tile('后端', '核对规则', 'app', 'server'), tile('数据库', '保存记录', 'data', 'database'))}
           <div><p class="visual-label">案例：SQLite 投票记录</p>
           <table class="proof-table" aria-label="SQLite 投票记录示例"><thead><tr><th scope="col"><code>ballot.option_id</code></th><th scope="col">选项含义</th></tr></thead>
           <tbody><tr><td><code>chrome</code></td><td>Chrome</td></tr></tbody></table></div>

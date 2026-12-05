@@ -17,7 +17,7 @@ export const opening = [
         body: `<div class="stack"><p class="visual-label">重放开场的一票</p>${compare(stepOnly(0, tile('我在手机上选了 Chrome', '还未提交', 'client')) + stepOnly(1, tile('手机发出一次选择', '大屏多了一票', 'client')), hookBars)}${note('两块屏幕之间，发生了什么？')}</div>`,
         notes: '<p>如果现场已看到联动，只推进一次示意。看向两块屏幕，在问号处停顿，不提前揭开后端、数据与网络。</p>' }),
     teaching({ chapter: 0, title: '互联网、Web、浏览器是一回事吗？', arch: { stage: 'S0', omit: ['local-file'], focus: ['browser'], label: '先认识浏览器' },
-        body: `<div class="stack client-types"><p class="visual-label">同一公开稿件可在两种客户端打开</p>${compare(tile('B 站网页', '浏览器打开 Web 页面', 'client', 'browser'), tile('B 站 App', 'App 直接连接应用服务', 'client', 'device-mobile'))}
+        body: `<div class="stack cropped-tile-icons"><p class="visual-label">同一公开稿件可在两种客户端打开</p>${compare(tile('B 站网页', '浏览器打开 Web 页面', 'client', 'browser'), tile('B 站 App', 'App 直接连接应用服务', 'client', 'device-mobile'))}
           <div><p class="visual-label">共用通信基础，不等于都叫 Web</p>${flow(tile('互联网', '连接不同网络', 'net', 'world'), tile('Web', '提供网页与网站服务', 'app', 'file-code'), tile('浏览器', '打开、呈现网页', 'client', 'browser'))}</div>${note('搜索引擎是 Web 上的一类服务；知道网址，不必先搜索。')}</div>`,
         notes: '<p><strong>02:30–05:00｜</strong>如有同一稿件的网页与 App 截图，切屏不超过 30 秒。网页与 App 可以接入同一服务体系，不断言具体接口或客户端实现相同。转到第一幕，先从一份文件开始。</p>' }),
 ];

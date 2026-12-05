@@ -1,5 +1,8 @@
 import { teaching, stepOnly, revealAt, compare, flow, tile, note, code } from './_templates.js';
+import { browserLogos } from './_icons.js';
 import '../../styles/application.css';
+
+const browserTile = tile('浏览器', `${browserLogos}<span class="browser-logos-watermark" aria-hidden="true">${browserLogos}</span>`, 'client');
 
 const htmlFile = `<span class="code-tag">&lt;!doctype html&gt;</span>
 <span class="code-tag">&lt;html&gt;</span>
@@ -26,7 +29,7 @@ function browserPreview(layer: 'html' | 'css' | 'js' = 'html'): string {
 
 function numberView(label: string, count: number, detail: string, localEdit = false): string {
     return `<div><p class="visual-label">${label}</p>
-      <div class="metric${localEdit ? ' fault-text' : ''}">${count}</div>
+      <div class="metric${localEdit ? ' metric-edit' : ''}">${localEdit ? `<span class="metric-before" aria-hidden="true">9</span><span class="metric-typed">${count}</span>` : count}</div>
       <p class="caption">${detail}</p></div>`;
 }
 
@@ -70,17 +73,17 @@ export const application = [
             { stage: 'S1', omit: ['frontend'], directHttp: true, focus: ['browser', 'browser-static-origin', 'static-origin', 'static-origin-local-file', 'local-file'], label: '浏览器请求；服务发送同一份文件' },
         ],
         body: `<div class="stack">
-          <fieldset class="stack computer-boundary">
+          <fieldset class="stack computer-boundary cropped-tile-icons">
             <legend class="visual-label">同一台物理电脑</legend>
             <div><p class="visual-label">直接打开　<code>file:///…/index.html</code></p>
-            ${flow(tile('浏览器', '', 'client', 'browser'), tile('本机 index.html', '直接读取', 'data', 'file-code'))}</div>
+            ${flow(browserTile, tile('本机 index.html', '直接读取', 'data', 'file-code'))}</div>
             ${revealAt(1, `<div><p class="visual-label">发请求　<code>http://localhost:8000</code></p>
               <div class="http-handshake">
-                ${tile('浏览器', '', 'client', 'browser')}
-                ${revealAt(3, `<svg class="http-exchange" viewBox="0 0 230 112" role="img" aria-label="浏览器先发送 HTTP 请求，服务再返回 HTTP 响应">
+                ${browserTile}
+                <div data-step-still>${revealAt(3, `<svg class="http-exchange" viewBox="0 0 230 112" role="img" aria-label="浏览器先发送 HTTP 请求，服务再返回 HTTP 响应">
                   <g class="http-request"><text x="115" y="21">HTTP 请求</text><path d="M12 35H218m-8-6 8 6-8 6"/><circle cx="18" cy="35" r="6"/></g>
                   <g class="http-response"><text x="115" y="74">HTTP 响应</text><path d="M218 88H12m8-6-8 6 8 6"/><circle cx="212" cy="88" r="6"/></g>
-                </svg>`, { reserve: true })}
+                </svg>`, { reserve: true })}</div>
                 ${revealAt(2, tile('静态文件服务', '', 'app', 'server'), { reserve: true })}
                 ${revealAt(2, tile('同一个文件', '读取 index.html', 'data', 'file-code'), { reserve: true })}
               </div></div>`, { reserve: true })}
@@ -97,15 +100,15 @@ export const application = [
         arch: { stage: 'S1', focus: ['browser', 'browser-frontend', 'frontend'], label: '显示和交互发生在浏览器' },
         body: `<div class="stack">
           <div class="comparison front-layers">
-            <div class="stack">
+            <div class="stack cropped-tile-icons">
               ${tile('HTML', '描述页面上有什么', 'data', 'brand-html5')}
               ${revealAt(1, tile('+ CSS', '调整颜色、字体和位置', 'client', 'brand-css3'), { reserve: true })}
               ${revealAt(2, tile('+ JavaScript', '决定点击后发生什么', 'app', 'brand-javascript'), { reserve: true })}
             </div>
-            <div class="front-preview">
-              ${stepOnly(0, browserPreview())}
-              ${stepOnly(1, browserPreview('css'))}
-              ${stepOnly(2, browserPreview('js'))}
+            <div class="front-preview" data-step-still>
+              ${stepOnly(0, browserPreview(), { reserve: true })}
+              ${stepOnly(1, browserPreview('css'), { reserve: true })}
+              ${stepOnly(2, browserPreview('js'), { reserve: true })}
             </div>
           </div>
           ${note('负责显示和交互的是前端；显示出的数字不等于真实票数。')}
@@ -122,7 +125,7 @@ export const application = [
             { stage: 'S1', focus: ['frontend'], label: '只改讲者的显示' },
             { stage: 'S1', focus: ['browser', 'frontend'], label: '刷新后重新取数' },
         ],
-        body: `<div class="stack">
+        body: `<div class="stack" data-step-still>
           ${stepOnly(0, voteViews(9, '修改前：和手机一致', '修改前：两边都是 9 票'))}
           ${stepOnly(1, voteViews(999999, '在 F12 的 Elements 中改本地文字', '仍是 9 票；没有收到新投票', true))}
           ${stepOnly(2, voteViews(9, '刷新：重新读取共享统计', '一直是 9 票'))}

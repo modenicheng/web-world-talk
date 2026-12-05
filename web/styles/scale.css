@@ -4,9 +4,10 @@
 .distribution-head .mini-heading { margin: 0; }
 .distribution-availability { font-size: var(--body); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .distribution-availability strong { font-size: var(--lead); }
-.distribution svg { display: block; width: 100%; max-height: 332px; }
+.distribution > svg { display: block; width: 100%; max-height: 332px; }
 .distribution svg text { font-size: var(--label); }
 .distribution-demand { font-variant-numeric: tabular-nums; }
+.distribution-down { fill: none; stroke: var(--fault); stroke-width: 3px; stroke-linecap: round; }
 .distribution-request { opacity: 0; }
 .distribution-request > * { fill: var(--access); stroke: var(--slide-bg); stroke-width: 2px; }
 .distribution-request.is-failed > .request-packet { fill: var(--fault); }

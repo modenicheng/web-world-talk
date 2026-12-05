@@ -1,6 +1,7 @@
 import '../../styles/scale.css';
 import figureAsset from '../assets/evidence/microsoft-figure-1.png';
 import { teaching, stepOnly, revealAt, compare, flow, tile, note } from './_templates.js';
+import { outlineIcon } from './_icons.js';
 
 const qcon = 'https://qcon.infoq.cn/2024/shanghai/presentation/6138';
 const bilibiliApi = 'https://cloud.tencent.com/developer/article/2022190';
@@ -56,14 +57,15 @@ function distribution(prefix: string, total: number, frame: DistributionFrame): 
                 stroke-width="${pathWidth}"${!assigned || !online ? ' stroke-dasharray="6 6"' : ''}/>
               ${assigned ? `<path d="M${x - 5} 152 L${x} 159 L${x + 5} 152" fill="none" stroke="${online ? colors.route : colors.fault}" stroke-width="2.5"/>` : ''}`,
             dots: assigned ? requestDots(path, requests.filter((request) => request % assignedCount === i), !online) : '',
-            card: `<rect x="${left}" y="171" width="${width}" height="106" rx="8"
+            card: `<g data-distribution-peer="${i}" data-online="${online}"><rect x="${left}" y="171" width="${width}" height="106" rx="8"
                 fill="${!online || frame.stressed ? colors.faultSurface : colors.live}"
                 stroke="${!online || frame.stressed ? colors.fault : colors.rule}"${!online ? ' stroke-dasharray="5 5"' : ''}/>
-              <text x="${x}" y="202" font-size="23" font-weight="650">${prefix} ${i + 1}</text>
-              <text x="${x}" y="234" fill="${text}" font-size="22">${!online ? '× ' : ''}${state}</text>
+              <g color="${stateColor}">${outlineIcon(total === gatewayCount ? 'router' : 'server', x - (total === gatewayCount ? 51 : 72), 182, 24)}</g>
+              <text x="${x + 12}" y="202" font-size="23" font-weight="650">${prefix} ${i + 1}</text>
+              <text x="${x}" y="234" fill="${text}" font-size="22">${state}</text>
               ${online && demand !== null ? `<rect x="${left + 20}" y="248" width="${track}" height="8" rx="4" fill="#cdd6d8"/>
-                <rect x="${left + 20}" y="248" width="${track * Math.min(demand, 200) / 200}" height="8" rx="4" fill="${stateColor}"/>
-                <path d="M${x} 243 V261" stroke="${colors.ink}" stroke-width="2"/>` : ''}`,
+                <rect class="distribution-load" x="${left + 20}" y="248" width="${track * Math.min(demand, 200) / 200}" height="8" rx="4" fill="${stateColor}"/>
+                <path d="M${x} 243 V261" stroke="${colors.ink}" stroke-width="2"/>` : `<path class="distribution-down" d="M${x - 8} 247l16 14m-16 0l16 -14" pathLength="1"/>`}</g>`,
         };
     });
     const demandLine = demand === null ? '无存活节点可接手' : `存活节点的单台理论负荷：${demand}%`;
@@ -81,7 +83,8 @@ function distribution(prefix: string, total: number, frame: DistributionFrame): 
           ${peers.map((peer) => peer.route).join('')}
           ${peers.map((peer) => peer.dots).join('')}
           <rect x="380" y="8" width="240" height="62" rx="8" fill="${colors.live}" stroke="${colors.route}"/>
-          <text x="500" y="48" font-size="25" font-weight="650">请求调度</text>
+          <g color="${colors.route}">${outlineIcon('network', 432, 26, 26)}</g>
+          <text x="516" y="48" font-size="25" font-weight="650">请求调度</text>
           ${peers.map((peer) => peer.card).join('')}
         </g>
       </svg>

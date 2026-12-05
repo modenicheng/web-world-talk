@@ -23,9 +23,9 @@ function cdnVisual(): string {
           <path d="M658 162H810" class="svg-dash"/>
           <path d="M802 156l8 6-8 6" class="cdn-miss-arrow"/>
         </g>
-        <text class="svg-small" x="645" y="108">未命中才回源</text>
+        <text class="svg-small cdn-origin-label" x="734" y="145" text-anchor="middle">未命中才回源</text>
         <g aria-hidden="true" class="cdn-packets">${cities.map((_, i) => `<circle class="cdn-packet" cx="191" cy="${47 + i * 115}" r="6" style="--packet-delay:${i * 260}ms"/>`).join('')}<circle class="cdn-packet cdn-packet--origin" cx="660" cy="162" r="5"/></g>
-        ${cities.map((_, i) => `<g class="cdn-cache${i === 1 ? ' cdn-cache--miss' : ''}" transform="translate(0 ${i * 115})"><rect x="446" y="20" width="212" height="54" rx="3"/>${outlineIcon(i === 1 ? 'cloud-off' : 'cloud', 458, 35, 24)}<text x="491" y="55">${i === 1 ? '缓存未命中' : '附近边缘缓存'}</text></g>`).join('')}
+        ${cities.map((_, i) => `<g class="cdn-cache${i === 1 ? ' cdn-cache--miss' : ''}" transform="translate(0 ${i * 115})"><rect x="446" y="20" width="212" height="54" rx="3"/>${outlineIcon(i === 1 ? 'cloud-off' : 'cloud', i === 1 ? 474 : 462, 35, 24)}<text x="568" y="47" dominant-baseline="central" text-anchor="middle">${i === 1 ? '缓存未命中' : '附近边缘缓存'}</text></g>`).join('')}
       </g>
       ${cities.map((city, i) => `<g transform="translate(0 ${i * 115})"><rect x="35" y="20" width="154" height="54" rx="3" fill="var(--client-bg)" stroke="var(--client)"/><text x="112" y="55" text-anchor="middle">${city}用户</text></g>`).join('')}
       <rect x="810" y="135" width="151" height="54" rx="3" fill="var(--data-bg)" stroke="var(--data)"/><text x="885" y="170" text-anchor="middle">媒体源站</text>`);

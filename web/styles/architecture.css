@@ -1,6 +1,6 @@
 /* === 架构图：固定视框内按阶段布线，类别不随焦点改色 === */
 .arch-frames, .arch-frames > div { height: 100%; }
-.architecture { margin: 0; display: grid; grid-template-rows: 62px minmax(0, 1fr) 48px; height: 100%; padding: 8px 0; align-items: start; }
+.architecture { margin: 0; display: grid; grid-template-rows: 49px minmax(0, 1fr) 36px; height: 100%; padding: 5px 0 3px; align-items: start; }
 .architecture--wide { grid-template-rows: 50px minmax(0, 1fr) auto; }
 .architecture[data-stage="S0"] .arch-node text { font-size: 30px; }
 .architecture:is([data-stage="S1"], [data-stage="S2"], [data-stage="S3"]) .arch-node text:not(.arch-fault-label) { font-size: 25px; }
@@ -21,6 +21,7 @@
 .arch-edge.is-dashed .arch-line, .arch-question-line { stroke-dasharray: 6 5; }
 .arch-edge.is-blocked path { stroke: var(--fault); }
 .arch-edge.is-blocked .arch-line { stroke-dasharray: 4 5; }
-.arch-question { fill: var(--muted); font-size: 42px; }
+.architecture[data-stage="hook"] .arch-node text { font-size: 36px; }
+.arch-question { fill: var(--muted); font-size: 64px; }
 .arch-key { display: flex; flex-wrap: wrap; gap: 3px 15px; border-top: 1px solid var(--light-line); padding-top: 9px; color: var(--muted); font-size: var(--caption); }
 .architecture--wide { padding-bottom: 9px; }

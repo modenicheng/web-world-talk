@@ -68,7 +68,8 @@
 .race-lifeline { stroke-dasharray: 7 7; }
 .race-time-label { fill: var(--muted); font-size: var(--caption); }
 .race-participant rect, .race-state rect { fill: var(--tint); stroke: var(--tone); stroke-width: 1.5; }
-.race-participant text { fill: var(--tone); font-size: var(--body); font-weight: 700; }
+.race-participant { color: var(--tone); }
+.race-participant text { fill: currentColor; font-size: var(--body); font-weight: 700; }
 .race-state text {
     fill: var(--tone);
     font: 700 var(--label) var(--font-mono);

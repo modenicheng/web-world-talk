@@ -2,10 +2,8 @@ import { teaching, stepOnly, revealAt, compare, flow, tile, note, code } from '.
 import localhostMeme from '../assets/memes/localhost-vibe-coder.png';
 import localhostPost from '../../../assets/localhost-meme.png';
 import checkMyWebsite from '../../../assets/memes/check-my-website.jpeg';
-import { outlineIcon } from './_icons.js';
+import { browserLogos } from './_icons.js';
 import '../../styles/network.css';
-
-const browserLogos = `<span class="browser-logos" aria-hidden="true">${outlineIcon('brand-chrome')}${outlineIcon('brand-firefox')}${outlineIcon('brand-safari')}</span>`;
 
 const reachabilityFrames = [
     { title: '只监听本机', network: '目标是电脑的局域网地址', service: '只接收 localhost 上的连接', result: '外部设备连不上；这台电脑自己可以通过 localhost 打开。', blocked: 'service' },
@@ -20,11 +18,11 @@ export const networkSlides = [
         chapter: 3,
         title: '网页没有从手机直接跳到服务器',
         arch: { stage: 'S3', focus: ['browser', 'frontend', 'backend'], label: '设备之间还要经过网络' },
-        body: `<div class="stack">
+        body: `<div class="stack campus-demo cropped-tile-icons">
           <p class="visual-label">进校园网的共同起点</p>
-          ${flow(tile('手机浏览器', '', 'client', 'device-mobile'), tile('无线接入点', '把无线设备接进网络', 'access', 'wifi'), tile('校园网', '在设备间转发', 'net', 'network'))}
+          ${flow(tile('手机浏览器', '', 'client', 'device-mobile'), tile('无线接入点', '把无线设备接进网络', 'access', 'wifi'), tile('校园网', '在设备间转发', 'net', 'building'))}
           <div class="comparison campus-routes">
-            <div class="stack"><h3 class="mini-heading">如果服务在校内</h3>${flow(tile('校园网', '', 'net', 'network'), tile('校内服务器', '', 'app', 'server'))}</div>
+            <div class="stack"><h3 class="mini-heading">如果服务在校内</h3>${flow(tile('校园网', '', 'net', 'building'), tile('校内服务器', '', 'app', 'server'))}</div>
             <div class="stack"><h3 class="mini-heading">如果服务在远端</h3>${flow(tile('校园出口', '', 'access', 'router'), tile('互联网', '', 'net', 'world'), tile('远端服务器', '', 'app', 'server'))}</div>
           </div>
           ${note('沿途设备根据地址决定往哪儿转发。')}
@@ -34,24 +32,23 @@ export const networkSlides = [
     // P17
     teaching({
         chapter: 3,
-        title: '把 localhost 发给老师，会打开谁的电脑？',
+        title: '把 localhost 发给其他人，会打开谁的电脑？',
         arch: [
-            { stage: 'S3', focus: ['browser', 'frontend'], label: '想一想：老师打开会怎样？' },
+            { stage: 'S3', focus: ['browser', 'frontend'], label: '链接发出后，谁会收到请求？' },
             { stage: 'S3', focus: ['browser', 'browser-frontend', 'frontend'], label: '同一个地址，在每台设备都回到自己' },
         ],
         body: `<div class="stack localhost-demo">
           <div class="localhost-gallery">
-            <figure class="localhost-meme"><img src="${localhostMeme}" width="1080" height="243" alt="梗图：让我的老师能打开 http://localhost:3000/" /></figure>
             <figure><img src="${localhostPost}" width="556" height="551" alt="发帖请大家查看三个 Web 应用，发出的地址全是 localhost。" /></figure>
             <figure><img src="${checkMyWebsite}" width="729" height="972" alt="梗图：看看我做的网站，网址却是 localhost:8080。" /></figure>
+            <figure class="localhost-meme"><img src="${localhostMeme}" width="1080" height="243" alt="梗图：让我的老师能打开 http://localhost:3000/" /></figure>
           </div>
           <div class="localhost-answer">
-            ${stepOnly(0, `<p class="mini-heading">老师点同一条链接，会连到哪儿？</p>`)}
-            ${revealAt(1, `<div class="stack">${compare(`<div><h3 class="mini-heading">作者的电脑</h3>${flow(tile('浏览器', browserLogos, 'client'), tile('本机 :3000', '有程序在监听', 'app'))}</div>`, `<div><h3 class="mini-heading">老师的设备</h3>${flow(tile('浏览器', browserLogos, 'client'), tile('本机 :3000', '没程序就打不开', 'fault'))}</div>`)}
+            ${revealAt(1, `<div class="stack">${compare(`<div><h3 class="mini-heading">作者的电脑</h3>${flow(tile('浏览器', browserLogos, 'client'), tile('本机 :3000', '有程序在监听', 'app'))}</div>`, `<div><h3 class="mini-heading">接收者的设备</h3>${flow(tile('浏览器', browserLogos, 'client'), tile('本机 :3000', '没程序就打不开', 'fault'))}</div>`)}
             ${note('<code>localhost</code> 指当前设备自己，IPv4 回环常见为 <code>127.0.0.1</code>。')}</div>`, { reserve: true })}
           </div>
         </div>`,
-        notes: `<p>先读梗图：让老师打开 <code>http://localhost:3000/</code>。给观众约 10 秒猜。揭晓后用手分别指两台设备：同样的地址分别回到各自本机；这个链接没有标识作者的电脑。</p><p><code>localhost</code> 是本机名称；IPv4 回环地址通常用 <code>127.0.0.1</code>，IPv6 也有 <code>::1</code>。哪怕老师自己 3000 有服务，也只会打开老师的服务，不会打开作者的程序。</p>`,
+        notes: `<p>先读梗图：让老师打开 <code>http://localhost:3000/</code>。给观众约 10 秒猜。揭晓后用手分别指两台设备：同样的地址分别回到各自本机；这个链接没有标识作者的电脑。</p><p><code>localhost</code> 是本机名称；IPv4 回环地址通常用 <code>127.0.0.1</code>，IPv6 也有 <code>::1</code>。哪怕接收者的 3000 端口有服务，也只会打开接收者自己的服务，不会打开作者的程序。</p>`,
     }),
     // P18
     teaching({
@@ -95,8 +92,8 @@ export const networkSlides = [
             { stage: 'S5a', focus: ['frontend', 'frontend-dns', 'dns', 'frontend-network', 'network'], label: 'DNS 查地址；用 HTTPS 走另一条线' },
         ],
         body: `<div class="stack">
-          <div><p class="visual-label">① 查地址（DNS）</p>${flow(tile('浏览器 / 系统', '要访问 vote.example', 'client'), tile('DNS / 缓存', '取得对应地址', 'net', 'search'))}</div>
-          ${revealAt(1, `<div class="stack"><div><p class="visual-label">② 建立受保护的连接（HTTPS）</p>${flow(tile('浏览器', '去已找到的地址', 'client'), tile('网站入口 :443', '证书帮助核验域名', 'access', 'shield-lock'))}</div>
+          <div><p class="visual-label">① 查地址（DNS）</p>${flow(tile('浏览器 / 系统', '要访问 vote.example', 'client', 'browser'), tile('DNS / 缓存', '取得对应地址', 'net', 'search'))}</div>
+          ${revealAt(1, `<div class="stack"><div><p class="visual-label">② 建立受保护的连接（HTTPS）</p>${flow(tile('浏览器', '去已找到的地址', 'client', 'browser'), tile('网站入口 :443', '证书帮助核验域名', 'access', 'shield-lock'))}</div>
           ${note('DNS 查地址，HTTPS 保护传输。')}</div>`, { reserve: true })}
         </div>`,
         notes: `<p><code>vote.example</code> 是示意域名。先揭开名称找地址的步骤（可能直接用缓存结果），再揭开浏览器朝服务入口建立 HTTPS 连接。不要让图看起来像网页通过 DNS 转发。</p><p>浏览器会核验证书是否与访问的域名匹配等；这有助于确认连接对象并保护传输内容，不等于验证网页业务本身。域名有解析结果也不等于后端能工作。</p>`,
@@ -109,7 +106,7 @@ export const networkSlides = [
         arch: { stage: 'S5', focus: ['frontend', 'frontend-network', 'network', 'network-ingress', 'ingress', 'static-origin', 'ingress-static-origin', 'ingress-backend', 'backend', 'backend-database', 'database'], label: '公开入口在外，数据库在内' },
         body: `<div class="stack">
           <div><p class="visual-label">案例：投票网站上线</p>
-          ${flow(tile('手机 / 大屏浏览器', '', 'client'), tile('HTTPS :443', '', 'net'), tile('公网统一入口', '反向代理', 'access'))}</div>
+          ${flow(tile('手机 / 大屏浏览器', '发出请求', 'client'), tile('HTTPS :443', '加密传输', 'net'), tile('公网统一入口', '反向代理', 'access'))}</div>
           <div class="comparison deployment-routes">
             <div><p class="visual-label">网页请求</p>${tile('返回前端文件', '浏览器渲染', 'client', 'file-code')}</div>
             <div><p class="visual-label">业务请求</p>${flow(tile('入口转发', '', 'access', 'router'), tile('常驻后端', '', 'app', 'server'), tile('内部数据库', '', 'data', 'database'))}</div>

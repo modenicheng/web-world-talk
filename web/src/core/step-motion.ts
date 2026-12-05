@@ -18,13 +18,38 @@ function enter(element: Element, backwards: boolean, replace: boolean): void {
     ], { duration: 270, easing });
 }
 
+function distributionPeers(body: HTMLElement) {
+    return new Map(Array.from(body.querySelectorAll<SVGElement>('[data-distribution-peer]:not([hidden] *)'), peer => [peer.dataset.distributionPeer, peer]));
+}
+
+function animateDistribution(before: ReturnType<typeof distributionPeers>, after: ReturnType<typeof distributionPeers>) {
+    for (const [key, peer] of after) {
+        const previous = before.get(key);
+        if (!previous) continue;
+        for (const target of [peer, ...peer.children]) target.getAnimations().forEach(animation => animation.cancel());
+        const load = peer.querySelector('.distribution-load');
+        const previousLoad = previous.querySelector('.distribution-load');
+        if (load && (previousLoad?.getAttribute('width') ?? '0') !== load.getAttribute('width')) {
+            load.animate([{ width: `${previousLoad?.getAttribute('width') ?? 0}px` }, { width: `${load.getAttribute('width')}px` }], { duration: 380, easing });
+        }
+        if (previous.dataset.online === 'true' && peer.dataset.online === 'false') {
+            peer.animate([0, -5, 5, -3, 2, 0].map(x => ({ transform: `translateX(${x}px)` })), { duration: 260 });
+            peer.querySelector('.distribution-down')?.animate([
+                { strokeDasharray: '1 1', strokeDashoffset: 1 }, { strokeDasharray: '1 1', strokeDashoffset: 0 },
+            ], { duration: 190, delay: 90, easing, fill: 'backwards' });
+        }
+    }
+}
+
 export function transitionStep(body: HTMLElement | null, parts: HTMLElement[], show: () => void, backwards: boolean): void {
     if (!body || !motionPreference.matches) { show(); return; }
     const frames = parts.filter((part) => body.contains(part) && !part.closest('.race-summary, [data-step-still]'));
     const visible = (el: Element) => !el.closest('[hidden]');
     const old = new Map(frames.filter(visible).map((frame) => [frame, units(frame)]));
     const values = Array.from(body.querySelectorAll<HTMLOutputElement>('[data-step-values]')).map((el) => [el, el.value] as const);
+    const peers = distributionPeers(body);
     show();
+    if (peers.size) animateDistribution(peers, distributionPeers(body));
     const revealed = frames.filter((frame) => !old.has(frame) && visible(frame));
     const removed = [...old.keys()].filter((frame) => !visible(frame));
     for (const frame of revealed) {

@@ -85,6 +85,15 @@ code { font-size: .94em; }
 .tile strong { font-size: var(--body); font-weight: 700; }
 .tile span { display: block; margin-top: 4px; font-size: var(--label); }
 .tile-with-icon > .outline-icon { display: block; margin-bottom: 5px; }
+/* Enlarge only decorative icons; the tile edge deliberately cuts off the lower strokes. */
+.cropped-tile-icons .tile-with-icon { position: relative; isolation: isolate; overflow: hidden; }
+.cropped-tile-icons .tile-with-icon > .outline-icon {
+    position: absolute; z-index: -1; right: -8px; bottom: var(--tile-icon-bottom, -43px);
+    width: var(--tile-icon-size, 138px); height: var(--tile-icon-size, 138px); max-height: none;
+    margin: 0; opacity: .14; pointer-events: none;
+}
+.tile .browser-logos { display: flex; align-items: center; gap: 10px; }
+.browser-logos .outline-icon { display: block; }
 .flow { display: flex; gap: 11px; align-items: center; }
 .flow-item { flex: 1; min-width: 0; }
 .flow-arrow { flex: none; color: var(--muted); font: 400 27px/1 var(--font-mono); }

@@ -52,6 +52,7 @@ export function mountDeck(slides: Slide[]): DeckApi {
             const start = Number(part.dataset.when);
             const until = Number(part.dataset.until ?? (part.classList.contains('step-only') ? start : end));
             part.hidden = n < start || n > until;
+            if (part.hasAttribute('data-step-reserve')) part.inert = part.hidden;
         }
     }
     nodes.forEach((_, index) => showFrame(index, 0));
@@ -92,9 +93,9 @@ export function mountDeck(slides: Slide[]): DeckApi {
             el.inert = overviewOn || !active;
         });
         const after = visibleArchitecture(nodes[current]);
-        const layoutChanged = previous && after && previous.dataset.stage !== after.dataset.stage &&
-            previous.classList.contains('architecture--wide') === after.classList.contains('architecture--wide');
-        if (layoutChanged || !atEnd) animateArchitecture(layoutChanged ? previous : null, after);
+        const sameCanvas = previous && after && previous.classList.contains('architecture--wide') === after.classList.contains('architecture--wide');
+        const diagramChanged = sameCanvas && (previous.dataset.stage !== after.dataset.stage || previous.dataset.faults !== after.dataset.faults);
+        if (diagramChanged || !atEnd) animateArchitecture(diagramChanged ? previous : null, after);
         if (!notesPanel.hidden) renderNotes();
         if (location.hash !== `#${current + 1}`) history.replaceState(null, '', `#${current + 1}`);
         if (!silent) onAdvance?.();

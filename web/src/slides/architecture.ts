@@ -104,6 +104,7 @@ const faultHeight = 72;
 const faultExtraWidth = 16;
 // The column remains the same canvas; each teaching phase uses the room it actually has.
 const layoutByStage: Partial<Record<Stage, Partial<Record<NodeId, Point>>>> = {
+    hook: { phone: [332, 168], 'phone-peer': [332, 470] },
     S0: { browser: [332, 174], 'local-file': [332, 418] },
     S1: { browser: [360, 98], frontend: [360, 227], 'static-origin': [250, 371], 'local-file': [250, 530] },
     S2: { browser: [458, 94], frontend: [458, 222], 'static-origin': [162, 385], 'local-file': [162, 550], backend: [458, 385] },
@@ -117,12 +118,16 @@ const layoutByStage: Partial<Record<Stage, Partial<Record<NodeId, Point>>>> = {
     S9: { browser: [325, 58], frontend: [325, 130], network: [325, 215], dns: [128, 215], ingress: [325, 304], cdn: [558, 304], 'load-balancer': [325, 380], 'api-adapter': [325, 454], 'static-origin': [127, 522], 'business-services': [325, 522], database: [325, 603], 'media-origin': [558, 603] },
 };
 const earlyDiagram = (stage: Stage) => inStage(stage, 'S0', 'S3');
+// Use the available height without stretching glyphs, icons or text.
+const narrowY = (y: number) => Math.round(y * 1.13);
 function position(id: NodeId, stage: Stage, wide: boolean): Point {
-    return wide ? nodes[id].wide : layoutByStage[stage]?.[id] ?? nodes[id].narrow;
+    if (wide) return nodes[id].wide;
+    const [x, y] = layoutByStage[stage]?.[id] ?? nodes[id].narrow;
+    return [x, narrowY(y)];
 }
 function size(id: NodeId, stage: Stage, wide: boolean, fault: boolean): Point {
-    const extra = wide ? 55 : stage === 'S0' ? 140 : stage === 'S1' ? 106 : earlyDiagram(stage) ? 72 : inStage(stage, 'S4', 'S5') ? 32 : 0;
-    const normalHeight = !wide && inStage(stage, 'S0', 'S3') ? 58 : nodeHeight;
+    const extra = wide ? 55 : stage === 'hook' ? 188 : stage === 'S0' ? 140 : stage === 'S1' ? 106 : earlyDiagram(stage) ? 72 : inStage(stage, 'S4', 'S5') ? 32 : 0;
+    const normalHeight = !wide && stage === 'hook' ? 82 : !wide && earlyDiagram(stage) ? 58 : nodeHeight;
     return [nodes[id].width + extra + (fault ? faultExtraWidth : 0), fault ? Math.max(faultHeight, normalHeight + 24) : normalHeight];
 }
 
@@ -142,7 +147,7 @@ export function architecture({ stage, focus = [], status = {}, label, omit = [],
     const title = label ?? (stage === 'hook' ? stageNames.hook : `${stage} · ${stageNames[stage]}`);
     const layerMarks = layers.map((name, i) => {
         if (!activeLayers.has(i as Layer) || stage === 'hook') return '';
-        if (stage === 'S0' && !wide) return i === 0 ? '<text class="arch-layer" x="332" y="122" text-anchor="middle">用户设备</text>' : '';
+        if (stage === 'S0' && !wide) return i === 0 ? `<text class="arch-layer" x="332" y="${narrowY(122)}" text-anchor="middle">用户设备</text>` : '';
         if (wide) {
             const x = [145, 465, 793, 1208, 1604][i];
             return `<text class="arch-layer" x="${x}" y="35" text-anchor="middle">0${i + 1} / ${name}</text>`;
@@ -197,17 +202,22 @@ export function architecture({ stage, focus = [], status = {}, label, omit = [],
         const text = id === 'network' && publicNet(stage) ? '公网网络' : n.text;
         return `<g class="arch-node tone-${n.tone}${strong ? ' is-focus' : ''}${state ? ' has-fault' : ''}" data-node="${id}" transform="translate(${x},${y})">
           <rect x="${left}" y="${-h / 2}" width="${w}" height="${h}" rx="3"/>
-          ${outlineIcon(nodeIcons[id], left + 10, -11, 22)}
+          ${outlineIcon(nodeIcons[id], left + (stage === 'hook' ? 23 : 10), stage === 'hook' ? -21 : -11, stage === 'hook' ? 42 : 22)}
           <text x="12" y="${state ? -7 : 7}" text-anchor="middle">${text}</text>
           ${state ? `<text class="arch-fault-label" y="19" text-anchor="middle">${state === 'offline' ? '× 不可用' : '! 异常'}</text>` : ''}
         </g>`;
     }).join('');
-    const hook = stage === 'hook' ? '<path class="arch-question-line" d="M325 86V208 M325 262V372"/><text class="arch-question" x="325" y="247" text-anchor="middle">？</text>' : '';
+    const [hookX, hookTop] = stage === 'hook' ? port('phone', 'bottom') : [0, 0];
+    const hookBottom = stage === 'hook' ? port('phone-peer', 'top')[1] : 0;
+    const hookCenter = (hookTop + hookBottom) / 2;
+    const hook = stage === 'hook' ? `<path class="arch-question-line" d="M${hookX} ${hookTop}V${hookCenter - 48} M${hookX} ${hookCenter + 48}V${hookBottom}"/>
+      <text class="arch-question" x="${hookX}" y="${hookCenter}" text-anchor="middle" dominant-baseline="central">?</text>` : '';
     const hasDashed = visibleEdges.some((edge) => edge.dashed);
     const key = hasDashed || Object.keys(status).length ? `<div class="arch-key"><span>— 请求</span>${hasDashed ? '<span>┄ DNS 查询 / 回源</span>' : ''}${Object.keys(status).length ? '<span class="fault-text">× 故障</span>' : ''}</div>` : '';
-    return `<figure class="architecture${wide ? ' architecture--wide' : ''}" data-stage="${stage}"${traceOnEnter ? ' data-trace-on-enter' : ''}>
+    const faultSignature = Object.entries(status).sort(([a], [b]) => a.localeCompare(b)).map(([id, state]) => `${id}:${state}`).join(' ');
+    return `<figure class="architecture${wide ? ' architecture--wide' : ''}" data-stage="${stage}" data-faults="${faultSignature}"${traceOnEnter ? ' data-trace-on-enter' : ''}>
       <figcaption><span>系统地图</span><strong>${title}</strong></figcaption>
-      <svg viewBox="${wide ? '0 0 1750 555' : '0 0 665 650'}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${title}：${nodeIds.map((id) => id === 'network' && publicNet(stage) ? '公网网络' : nodes[id].text).join('、')}">${layerMarks}${hook}${paths}${glyphs}</svg>
+      <svg viewBox="${wide ? '0 0 1750 555' : '0 0 665 720'}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${title}：${nodeIds.map((id) => id === 'network' && publicNet(stage) ? '公网网络' : nodes[id].text).join('、')}">${layerMarks}${hook}${paths}${glyphs}</svg>
       ${key}
     </figure>`;
 }

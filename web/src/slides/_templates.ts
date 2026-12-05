@@ -18,7 +18,7 @@ interface TeachingSlide {
     source?: string;
 }
 
-export const stepOnly = (n: number, html: string) => `<div class="step-only" data-when="${n}">${html}</div>`;
+export const stepOnly = (n: number, html: string, { reserve = false } = {}) => `<div class="step-only" data-when="${n}"${reserve ? ' data-step-reserve' : ''}>${html}</div>`;
 export const revealAt = (n: number, html: string, { reserve = false } = {}) => `<div class="step-show" data-when="${n}"${reserve ? ' data-step-reserve' : ''}>${html}</div>`;
 export const compare = (left: string, right: string) => `<div class="comparison"><div>${left}</div><div>${right}</div></div>`;
 export const flow = (...items: string[]) => `<div class="flow">${items.map((item, i) => `${i ? '<span class="flow-arrow" aria-hidden="true">→</span>' : ''}<div class="flow-item">${item}</div>`).join('')}</div>`;

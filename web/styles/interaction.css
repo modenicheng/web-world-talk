@@ -20,7 +20,5 @@
 }
 .poll-bar output { font-family: var(--font-mono); text-align: end; }
 .hook-browser { display: flex; align-items: center; gap: 10px; }
-.client-types .tile-with-icon { position: relative; isolation: isolate; overflow: hidden; }
-.client-types .tile-with-icon > .outline-icon { position: absolute; z-index: -1; right: 12px; bottom: -9px; width: 98px; height: 98px; opacity: .14; margin: 0; }
 .poll-bar:has(input) { grid-template-columns: 200px minmax(0,1fr) 110px; }
 .poll-bar input { min-width: 0; text-align: end; font-family: var(--font-mono); border: 1px solid var(--line); background: var(--paper); color: var(--ink); padding: 3px 5px; }

@@ -1,6 +1,11 @@
 /* === 局域网设备和端口 === */
-.localhost-gallery { display: grid; grid-template-columns: 1.5fr 1fr .85fr; gap: 14px; align-items: center; }
-.localhost-gallery img { display: block; width: 100%; height: 278px; object-fit: contain; }
+.localhost-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 18px; justify-items: center; }
+.localhost-gallery img { display: block; width: auto; height: 350px; object-fit: contain; }
+.localhost-gallery .localhost-meme { grid-column: 1 / -1; }
+.localhost-gallery .localhost-meme img { height: 128px; }
+.localhost-gallery figure:first-child { justify-self: end; }
+.localhost-gallery figure:nth-child(2) { justify-self: start; }
+.campus-demo .flow > .flow-item > .tile { min-height: 100px; display: flex; flex-direction: column; justify-content: center; }
 .localhost-answer { display: grid; }
 .localhost-answer > * { grid-area: 1 / 1; }
 .localhost-answer .comparison > div:first-child { padding-right: 24px; }
@@ -9,13 +14,11 @@
 .localhost-answer .flow-arrow { align-self: center; }
 .localhost-answer .tile { width: 100%; height: 104px; display: flex; flex-direction: column; justify-content: center; }
 .localhost-answer .tile strong { white-space: nowrap; }
-.localhost-answer .browser-logos { display: flex; gap: 10px; align-items: center; }
-.browser-logos .outline-icon { display: block; }
 .port-diagram { border: 1px solid var(--line); padding: 14px 20px; }
 .port-diagram legend { padding: 0 10px; }
 .port-services { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .campus-routes { grid-template-columns: minmax(0, 39fr) minmax(0, 61fr); }
-.campus-routes .tile { min-height: 105px; }
+.campus-routes { --tile-icon-size: 100px; --tile-icon-bottom: -22px; }
 .campus-routes .tile strong { white-space: nowrap; }
 .deployment-routes { grid-template-columns: minmax(0, 30fr) minmax(0, 70fr); }
 .deployment-routes .tile { min-height: 136px; display: flex; flex-direction: column; justify-content: center; }

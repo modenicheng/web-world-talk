@@ -32,3 +32,5 @@ export type OutlineIcon = keyof typeof shapes;
 export function outlineIcon(name: OutlineIcon, x = 0, y = 0, size = 28): string {
     return `<svg class="outline-icon" x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shapes[name]}</svg>`;
 }
+
+export const browserLogos = `<span class="browser-logos" aria-hidden="true">${outlineIcon('brand-chrome')}${outlineIcon('brand-firefox')}${outlineIcon('brand-safari')}</span>`;
