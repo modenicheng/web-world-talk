@@ -62,5 +62,5 @@ Slides 和[投票应用](poll/README.md)各自构建、各自部署。`pnpm --di
 ## 许可
 
 - **项目代码**（投票应用、幻灯片播放器和样式）采用 [MIT 许可证](LICENSE)。再分发时保留版权及许可声明。
-- **原创讲座内容**（大纲、讲稿、幻灯片文字和自绘图示）采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。转载或改编时请署名 **Web World Talk contributors** 并附许可证链接；在合理可行时链接本项目，如有改动请注明。
+- **原创讲座内容**（大纲、讲稿、幻灯片文字和自绘图示）采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。转载或改编时请署名 **modenicheng** 并附许可证链接；在合理可行时链接本项目，如有改动请注明。
 - **第三方素材不在上述授权范围内。** 梗图、B 站截图、微软报告图等保留原权利人的权利；来源见[梗图检索清单](meme-search-list.md)与课件引用。Tabler 图标适用其[原 MIT 许可证](web/public/TABLER-LICENSE.txt)。
