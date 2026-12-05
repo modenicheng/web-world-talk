@@ -10,7 +10,7 @@
 | `speaker-notes.md` | 旧 deck 导出的逐页讲稿本（重做时可参考） |
 | `《理解 Web 世界：从一次投票到网络与音视频》完整逐字稿.md` | 完整逐字稿 |
 | `meme-search-list.md` | 梗图检索清单与来源 |
-| `assets/` | 梗图原图素材（版权归属原发布者，仅现场演示引用） |
+| `assets/` | 第三方梗图素材（不纳入项目许可） |
 
 ## web/（幻灯片前端）
 
@@ -58,3 +58,9 @@ Slides 和[投票应用](poll/README.md)各自构建、各自部署。`pnpm --di
 需要实时投票时，把 `VITE_POLL_ORIGIN` 设为观众可访问的投票站源（只填协议、主机和端口），再构建或启动 Slides。把 `POLL_SLIDES_ORIGIN` 设为 Slides 页面所在的源，再启动 FastAPI。例如本机预览 Slides 时，后者可设为 `http://127.0.0.1:5173`。Slides 只读票数，提交投票和匿名提问仍在投票站完成。
 
 公网 HTTPS 版 Slides 如需实时票数，应连接浏览器可达的 HTTPS 投票入口；内网 HTTP 投票用内网版 Slides 即可，不必为公开讲稿而开放投票服务。
+
+## 许可
+
+- **项目代码**（投票应用、幻灯片播放器和样式）采用 [MIT 许可证](LICENSE)。再分发时保留版权及许可声明。
+- **原创讲座内容**（大纲、讲稿、幻灯片文字和自绘图示）采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。转载或改编时请署名 **Web World Talk contributors** 并附许可证链接；在合理可行时链接本项目，如有改动请注明。
+- **第三方素材不在上述授权范围内。** 梗图、B 站截图、微软报告图等保留原权利人的权利；来源见[梗图检索清单](meme-search-list.md)与课件引用。Tabler 图标适用其[原 MIT 许可证](web/public/TABLER-LICENSE.txt)。
