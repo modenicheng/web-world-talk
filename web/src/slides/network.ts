@@ -59,23 +59,27 @@ export const networkSlides = [
     // P19
     teaching({
         chapter: 3,
-        title: '同一个投票应用，内网和公网从哪进？',
+        title: '同一个局域网里，手机怎么找到投票电脑？',
         layout: 'demo',
-        arch: { stage: 'S4', focus: ['frontend', 'frontend-network', 'network', 'network-backend', 'backend'], label: '内网模式：手机连主讲机' },
-        body: `<div class="stack address-routes">
-          <div>
-            <h3 class="mini-heading">内网地址：在局域网里找主讲机</h3>
-            ${flow(tile('连活动 Wi-Fi 的手机', '', 'client'), tile('局域网', '', 'net'), tile('主讲机的投票站', '<code>192.168.1.42:4173</code><br>示例地址', 'app'))}
-            <p class="address-detail">不同内网可以重复使用同一个私有 IP；互联网不会直接转发到它。</p>
-          </div>
-          <div>
-            <h3 class="mini-heading">公网地址：从互联网上找服务入口</h3>
-            ${flow(tile('校外 / 移动网络的手机', '', 'client'), tile('互联网', '', 'net'), tile('公网 HTTPS 入口', '转发请求给投票服务', 'access'))}
-            <p class="address-detail">公网 IP 可以属于托管平台或代理，不一定在运行应用的电脑上。</p>
-          </div>
-          ${note('把内网投票链接发给校外同学，不会让它自动变成公网链接。')}
+        body: `<div class="stack">
+          <figure class="lan-topology" aria-label="局域网示意图：观众手机经 Wi-Fi 路由器访问主讲机，投票请求不经过互联网">
+            <div class="lan-outside">${tile('互联网（公网）', '', 'net', 'world')}<p>访问公网网站的路径</p></div>
+            <div class="lan-boundary">
+              <div class="lan-heading"><h3 class="mini-heading">活动 Wi-Fi · 局域网示意</h3><p>本例网段 <code>192.168.1.0/24</code></p></div>
+              <div class="lan-path">
+                ${tile('观众手机', '<code><b>192.168.1</b>.23</code>', 'client', 'device-mobile')}
+                <div class="lan-arrow"><span>扫码请求</span><i aria-hidden="true"></i></div>
+                <div class="lan-gateway">${tile('Wi-Fi 路由器', '<code><b>192.168.1</b>.1</code>（内网侧）', 'access', 'router')}</div>
+                <div class="lan-arrow"><span>在内网转发</span><i aria-hidden="true"></i></div>
+                ${tile('主讲机 · 投票站', '<code><b>192.168.1</b>.42</code><span>投票入口 <code>:4173/vote/</code></span>', 'app', 'device-desktop')}
+              </div>
+              <div class="lan-subnet"><p><strong>怎么认出同一网段？</strong> 本例 <code>/24</code> 表示前三段 <code>192.168.1</code> 相同，最后一段区分设备。</p><p>可分给设备的地址：<code>192.168.1.1</code> ～ <code>192.168.1.254</code></p></div>
+            </div>
+            <figcaption class="caption">常见私有 IPv4 地址范围：<code>10.x.x.x</code>、<code>172.16.x.x</code>～<code>172.31.x.x</code>、<code>192.168.x.x</code></figcaption>
+          </figure>
+          ${note('框内扫码不经过公网；切到移动数据，不能用这个私有 IP 直接找到主讲机。')}
         </div>`,
-        notes: `<p>请大家回想开场的二维码：在项目的内网模式下，它指向主讲机的投票页 <code>http://192.168.1.42:4173/vote/</code>（示例 IP）。手机访问主讲机的 <code>4173</code>；投票站将 API 请求转给同机的 <code>127.0.0.1:8766</code>，观众无需直连计票后端。顺口提醒：同 Wi-Fi 不是保证，还得有服务在监听内网接口，网络隔离或防火墙也可能挡住。</p><p>问：关掉 Wi-Fi、改走移动数据，还是这个内网链接，能打开吗？普通公网不能直接路由到私有 IP；你家和学校都可能有一台设备用 <code>192.168.1.42</code>。若想服务校外同学，得另外提供公网可达的入口；有公网 IP 也不等于有网站在回应。只在彩排已验证为内网模式时做切网对照，否则讲图，不改网络配置。</p>`,
+        notes: `<p>从框和三个图标讲起：这是一张简化的活动 Wi-Fi 图，不是现场校园网拓扑。<code>.23</code> 是观众手机，<code>.1</code> 是 Wi-Fi 路由器的内网地址，<code>.42</code> 是主讲机。先让听众找三个地址相同的部分，再揭晓本例 <code>/24</code> 固定前三段 <code>192.168.1</code>，最后一段用来区分设备。<code>.0</code> 代表网段本身，<code>.255</code> 是广播地址，不分给单台设备；别把“看前三段”当成适用于所有网段的规则。</p><p>沿实线走一遍：手机扫 <code>http://192.168.1.42:4173/vote/</code>，经路由器的 Wi-Fi 接入和内网转发到主讲机，不用沿虚线出互联网。顺口提醒：同 Wi-Fi 也可能被隔离或防火墙挡住，服务也得接收内网连接。</p><p>问：关 Wi-Fi，改走移动数据还能用这条链接吗？别的网络也可以有一台 <code>.42</code>，公网不会把这个私有地址直接路由回教室；校外访问需要另给公网入口。只在彩排验证为内网模式时现场切网，否则照图讲。</p>`,
     }),
     // P20
     teaching({

@@ -23,9 +23,27 @@
 .deployment-routes { grid-template-columns: minmax(0, 30fr) minmax(0, 70fr); }
 .deployment-routes .tile { min-height: 136px; display: flex; flex-direction: column; justify-content: center; }
 .deployment-routes .tile strong { white-space: nowrap; }
-.address-routes { gap: 28px; }
-.address-routes .flow { align-items: stretch; }
-.address-routes .flow-item { display: flex; }
-.address-routes .flow-arrow { align-self: center; }
-.address-routes .tile { flex: 1; min-height: 104px; display: flex; flex-direction: column; justify-content: center; }
-.address-detail { margin-top: 8px; color: var(--muted); }
+/* === 内网拓扑：实线留在框内，虚线才通往公网 === */
+.lan-topology { --lan-node: 330px; --lan-line: #39726d; display: grid; gap: 16px; }
+.lan-outside { position: relative; justify-self: center; width: var(--lan-node); }
+.lan-outside .tile { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.lan-outside .outline-icon { margin: 0; }
+.lan-outside p { position: absolute; left: calc(100% + 18px); top: 50%; translate: 0 -50%; white-space: nowrap; color: var(--muted); font-size: var(--label); }
+.lan-outside::after { content: ''; position: absolute; z-index: 1; left: 50%; top: 100%; height: 90px; border-left: 3px dashed var(--line); }
+.lan-boundary { border: 2px solid var(--lan-line); border-radius: 6px; background: #f2f6f4; padding: 16px 28px 20px; }
+.lan-heading { height: 56px; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.lan-heading .mini-heading { margin: 0; }
+.lan-heading p { font-size: var(--label); }
+.lan-heading code { margin-left: 10px; font-size: var(--body); font-weight: 700; }
+.lan-path { display: grid; grid-template-columns: var(--lan-node) 1fr var(--lan-node) 1fr var(--lan-node); gap: 12px; align-items: stretch; }
+.lan-path .tile { position: relative; display: grid; align-content: start; gap: 5px; min-height: 134px; padding: 18px; }
+.lan-path .outline-icon { position: absolute; right: 16px; top: 16px; width: 40px; height: 40px; }
+.lan-path .tile code { font-size: 27px; }
+.lan-path .tile b { color: var(--ink); background: #dcebe5; padding: 0 2px; }
+.lan-path > .tile span span code { font-size: inherit; }
+.lan-gateway { display: grid; }
+.lan-arrow { align-self: center; display: grid; gap: 8px; text-align: center; color: var(--app); font-size: var(--label); font-weight: 700; }
+.lan-arrow i { position: relative; display: block; height: 3px; background: var(--lan-line); }
+.lan-arrow i::after { content: ''; position: absolute; right: 0; top: 50%; translate: 0 -50%; border: 8px solid transparent; border-right: 0; border-left-color: var(--lan-line); }
+.lan-subnet { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--light-line); }
+.lan-subnet p + p { font-size: var(--label); color: var(--muted); }
