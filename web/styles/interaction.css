@@ -14,6 +14,13 @@
 .poll-bar { display: grid; grid-template-columns: 200px minmax(0,1fr) 60px; gap: 18px; align-items: center; }
 .poll-track { height: 21px; border: 1px solid var(--light-line); background: var(--paper); }
 .poll-track i { display: block; width: var(--count); background: var(--client); height: 100%; }
+.slide[data-step="1"] .hook-bars .poll-bar:first-child .poll-track i { width: var(--count-next); }
+@media (prefers-reduced-motion: no-preference) {
+    .slide.active .poll-track i { transition: width .32s ease-out; }
+}
 .poll-bar output { font-family: var(--font-mono); text-align: end; }
+.hook-browser { display: flex; align-items: center; gap: 10px; }
+.client-types .tile-with-icon { position: relative; isolation: isolate; overflow: hidden; }
+.client-types .tile-with-icon > .outline-icon { position: absolute; z-index: -1; right: 12px; bottom: -9px; width: 98px; height: 98px; opacity: .14; margin: 0; }
 .poll-bar:has(input) { grid-template-columns: 200px minmax(0,1fr) 110px; }
 .poll-bar input { min-width: 0; text-align: end; font-family: var(--font-mono); border: 1px solid var(--line); background: var(--paper); color: var(--ink); padding: 3px 5px; }

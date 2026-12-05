@@ -1,3 +1,138 @@
+/* === 后端重启：保留右边的存储卡和流程位置 === */
+.restart-visual svg { display: block; width: 100%; }
+.restart-visual text { fill: currentColor; }
+.restart-visual .restart-title { font-size: 32px; font-weight: 700; }
+.restart-visual .restart-count { font-size: 33px; font-weight: 700; }
+.restart-visual .restart-detail, .restart-visual .restart-empty, .restart-read text { font-size: 23px; }
+.restart-card { fill: var(--tint); stroke: var(--tone); stroke-width: 2; }
+.restart-slot { fill: var(--paper); stroke: var(--tone); stroke-width: 2; }
+.restart-memory, .restart-database { color: var(--tone); }
+.restart-lost, .restart-loaded, [data-step]:not([data-step="0"]) .restart-before { display: none; }
+[data-step="1"] .restart-lost, [data-step="2"] .restart-loaded { display: inline; }
+[data-step="1"] .restart-memory { --tone: var(--fault); --tint: var(--fault-bg); }
+[data-step="1"] .restart-memory :is(.restart-card, .restart-slot) { stroke-dasharray: 6 5; }
+.restart-visual .restart-ghost { fill: var(--fault); opacity: 0; }
+.restart-read { color: var(--app); }
+.restart-read path { fill: none; stroke: currentColor; stroke-width: 3; }
+.restart-read circle { fill: currentColor; opacity: 0; }
+.restart-conclusion { min-height: 60px; }
+@media screen and (prefers-reduced-motion: no-preference) {
+    .slide.active[data-step="1"] .restart-ghost { animation: restart-erase .55s ease-out; transform-origin: center; transform-box: fill-box; }
+    .slide.active[data-step="2"] .restart-read circle { animation: restart-fetch 2.7s linear infinite; }
+    .slide.active[data-step="2"] .restart-memory .restart-loaded .restart-count { animation: restart-arrival .75s ease-out both; }
+}
+@keyframes restart-erase { from { opacity: .65; } to { opacity: 0; transform: translateY(20px) scale(.45, .15); } }
+@keyframes restart-fetch {
+    0% { opacity: 0; transform: translateX(0); }
+    4%, 22% { opacity: 1; }
+    26%, 100% { opacity: 0; transform: translateX(-162px); }
+}
+@keyframes restart-arrival { 0%, 75% { opacity: .2; } to { opacity: 1; } }
+
+/* === 排队与并发：同一条时间轴 === */
+.request-timing { border: 1px solid var(--light-line); background: var(--paper); }
+.request-timing svg { display: block; width: 100%; }
+.timing-label { fill: var(--ink); font-size: var(--body); font-weight: 700; }
+.timing-detail { fill: var(--muted); font-size: var(--label); }
+.timing-rule, .timing-guide, .timing-axis { fill: none; stroke: var(--line); stroke-width: 2; }
+.timing-guide { stroke-dasharray: 5 5; }
+.timing-axis { stroke: var(--muted); }
+.timing-a { color: var(--app); --timing-fill: var(--app-bg); }
+.timing-b { color: var(--client); --timing-fill: var(--client-bg); }
+.timing-wait { color: var(--data); --timing-fill: var(--data-bg); }
+.request-timing .timing-wait rect { stroke-dasharray: 6 4; }
+.request-timing g rect { fill: var(--timing-fill); stroke: currentColor; stroke-width: 1.5; }
+.request-timing g text { fill: currentColor; font-size: var(--label); font-weight: 600; }
+
+/* === 并发计数：请求和共享存储的时序 === */
+.race-sequence { display: grid; gap: 14px; min-width: 0; }
+.race-sequence figcaption {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 20px;
+    font-size: var(--label);
+    color: var(--muted);
+}
+.race-mode { color: var(--ink); }
+.race-mode--atomic { color: var(--app); }
+.race-sequence > svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: var(--paper);
+    border: 1px solid var(--light-line);
+    border-radius: 3px;
+}
+.race-time, .race-lifeline { fill: none; stroke: var(--line); stroke-width: 2; }
+.race-lifeline { stroke-dasharray: 7 7; }
+.race-time-label { fill: var(--muted); font-size: var(--caption); }
+.race-participant rect, .race-state rect { fill: var(--tint); stroke: var(--tone); stroke-width: 1.5; }
+.race-participant text { fill: var(--tone); font-size: var(--body); font-weight: 700; }
+.race-state text {
+    fill: var(--tone);
+    font: 700 var(--label) var(--font-mono);
+    font-variant-numeric: tabular-nums;
+}
+
+.race-message, .race-mode--atomic { display: none; }
+.slide[data-step="5"] .race-mode--split { display: none; }
+.slide[data-step="5"] .race-mode--atomic,
+.slide[data-step="1"] .race-message[data-race-steps~="1"],
+.slide[data-step="2"] .race-message[data-race-steps~="2"],
+.slide[data-step="3"] .race-message[data-race-steps~="3"],
+.slide[data-step="4"] .race-message[data-race-steps~="4"],
+.slide[data-step="5"] .race-message[data-race-steps~="5"] { display: inline; }
+.race-message { color: var(--muted); }
+.race-message__band { fill: var(--race-band, transparent); opacity: .65; }
+.race-message__tick { fill: var(--paper); stroke: var(--race-tick, var(--line)); stroke-width: 1.5; }
+.race-message__ordinal { fill: currentColor; font: 700 var(--caption) var(--font-mono); }
+.race-message__source, .race-message__tip { fill: currentColor; }
+.race-message__line, .race-message__tip--open { fill: none; stroke: currentColor; stroke-width: 3; }
+.race-message__line--reply { stroke-dasharray: 7 6; }
+.race-message__label { fill: currentColor; font-size: var(--body); font-weight: 700; }
+
+.slide[data-step="1"] .race-message[data-race-at="1"],
+.slide[data-step="2"] .race-message[data-race-at="2"],
+.slide[data-step="3"] .race-message[data-race-at="3"],
+.slide[data-step="4"] .race-message[data-race-at="4"],
+.slide[data-step="5"] .race-message[data-race-at="5"] {
+    color: var(--tone);
+    --race-band: var(--tint);
+    --race-tick: var(--tone);
+}
+
+.race-summary {
+    min-height: 110px;
+    padding: 8px 0 8px 16px;
+    border-left: 4px solid var(--app);
+    line-height: 1.4;
+}
+.race-summary strong { display: block; font-size: var(--lead); line-height: 1.24; }
+.race-summary p { color: var(--muted); }
+.slide[data-step="4"] .race-summary { border-color: var(--fault); }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    /* Directional wipe follows the wire. A prior message loses its animation as the deck advances. */
+    .slide.active[data-step="1"] .race-message[data-race-at="1"] > .race-message__reveal,
+    .slide.active[data-step="2"] .race-message[data-race-at="2"] > .race-message__reveal,
+    .slide.active[data-step="3"] .race-message[data-race-at="3"] > .race-message__reveal,
+    .slide.active[data-step="4"] .race-message[data-race-at="4"] > .race-message__reveal,
+    .slide.active[data-step="5"] .race-message[data-race-at="5"] > .race-message__reveal {
+        animation: var(--race-travel, race-travel-right) 360ms cubic-bezier(.2, .75, .25, 1) var(--race-delay, 0ms) both;
+    }
+    .race-message--reverse { --race-travel: race-travel-left; }
+    .race-message--second { --race-delay: 380ms; }
+    @keyframes race-travel-right {
+        from { clip-path: inset(-4px 100% -4px -4px) fill-box; }
+        to { clip-path: inset(-4px) fill-box; }
+    }
+    @keyframes race-travel-left {
+        from { clip-path: inset(-4px -4px -4px 100%) fill-box; }
+        to { clip-path: inset(-4px) fill-box; }
+    }
+}
+
 /* === 保存数据：公开页面取证与存储分工 === */
 .video-evidence { display: grid; grid-template-columns: minmax(0, 2.25fr) minmax(0, 1fr); gap: 22px; align-items: center; }
 .video-evidence > img { display: block; width: 100%; max-height: 510px; object-fit: contain; object-position: left center; border: 1px solid var(--light-line); }

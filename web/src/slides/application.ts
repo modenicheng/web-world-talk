@@ -1,12 +1,18 @@
-import { teaching, stepOnly, revealAt, compare, flow, tile, note, code, stepButtons } from './_templates.js';
+import { teaching, stepOnly, revealAt, compare, flow, tile, note, code } from './_templates.js';
 import '../../styles/application.css';
 
-const htmlFile = `&lt;!doctype html&gt;
-&lt;meta charset="utf-8"&gt;
-&lt;title&gt;浏览器投票&lt;/title&gt;
-&lt;h1&gt;浏览器投票&lt;/h1&gt;
-&lt;p&gt;你最常用哪个浏览器？&lt;/p&gt;
-&lt;button&gt;选 Chrome&lt;/button&gt;`;
+const htmlFile = `<span class="code-tag">&lt;!doctype html&gt;</span>
+<span class="code-tag">&lt;html&gt;</span>
+  <span class="code-tag">&lt;head&gt;</span>
+    <span class="code-tag">&lt;meta</span> <span class="code-flag">charset</span>=<span class="code-module">"utf-8"</span><span class="code-tag">&gt;</span>
+    <span class="code-tag">&lt;title&gt;</span>浏览器投票<span class="code-tag">&lt;/title&gt;</span>
+  <span class="code-tag">&lt;/head&gt;</span>
+  <span class="code-tag">&lt;body&gt;</span>
+    <span class="code-tag">&lt;h1&gt;</span>浏览器投票<span class="code-tag">&lt;/h1&gt;</span>
+    <span class="code-tag">&lt;p&gt;</span>你最常用哪个浏览器？<span class="code-tag">&lt;/p&gt;</span>
+    <span class="code-tag">&lt;button&gt;</span>选 Chrome<span class="code-tag">&lt;/button&gt;</span>
+  <span class="code-tag">&lt;/body&gt;</span>
+<span class="code-tag">&lt;/html&gt;</span>`;
 
 function browserPreview(layer: 'html' | 'css' | 'js' = 'html'): string {
     const styled = layer !== 'html';
@@ -45,7 +51,7 @@ export const application = [
         chapter: 1,
         title: '网页可以只是一份文件',
         layout: 'demo',
-        arch: { stage: 'S0', focus: ['browser', 'browser-local-file', 'local-file'], label: '浏览器直接读本机文件' },
+        arch: { stage: 'S0', focus: ['browser', 'browser-local-file', 'local-file'], label: '浏览器直接读本机文件', traceOnEnter: true },
         body: `<div class="stack">
           <p class="visual-label">同一份文件：源文本与打开效果</p>
           ${compare(`<div class="stack"><div class="mini-heading"><code>index.html</code></div>${code(htmlFile)}</div>`, browserPreview())}
@@ -60,25 +66,27 @@ export const application = [
         arch: [
             { stage: 'S0', focus: ['browser', 'browser-local-file', 'local-file'], label: '直接读文件' },
             { stage: 'S0', focus: ['browser'], label: '还是同一台电脑上的浏览器' },
-            { stage: 'S1', focus: ['static-origin', 'static-origin-local-file', 'local-file'], label: '启动静态文件服务' },
-            { stage: 'S1', focus: ['browser', 'browser-frontend', 'frontend', 'frontend-static-origin', 'static-origin', 'static-origin-local-file', 'local-file'], label: '浏览器请求；服务发送同一份文件' },
+            { stage: 'S1', omit: ['frontend'], focus: ['static-origin', 'static-origin-local-file', 'local-file'], label: '启动静态文件服务' },
+            { stage: 'S1', omit: ['frontend'], directHttp: true, focus: ['browser', 'browser-static-origin', 'static-origin', 'static-origin-local-file', 'local-file'], label: '浏览器请求；服务发送同一份文件' },
         ],
         body: `<div class="stack">
           <fieldset class="stack computer-boundary">
             <legend class="visual-label">同一台物理电脑</legend>
             <div><p class="visual-label">直接打开　<code>file:///…/index.html</code></p>
-            ${flow(tile('浏览器', '', 'client'), tile('本机 index.html', '直接读取', 'data'))}</div>
+            ${flow(tile('浏览器', '', 'client', 'browser'), tile('本机 index.html', '直接读取', 'data', 'file-code'))}</div>
             ${revealAt(1, `<div><p class="visual-label">发请求　<code>http://localhost:8000</code></p>
               <div class="http-handshake">
-                ${tile('浏览器', '', 'client')}
-                ${revealAt(3, '<div class="http-handshake-labels"><span class="caption">HTTP 请求 →</span><span class="caption">← HTTP 响应</span></div>')}
-                ${revealAt(2, tile('静态文件服务', '', 'app'))}
-                ${revealAt(2, tile('同一个文件', '读取 index.html', 'data'))}
-              </div></div>`)}
+                ${tile('浏览器', '', 'client', 'browser')}
+                ${revealAt(3, `<svg class="http-exchange" viewBox="0 0 230 112" role="img" aria-label="浏览器先发送 HTTP 请求，服务再返回 HTTP 响应">
+                  <g class="http-request"><text x="115" y="21">HTTP 请求</text><path d="M12 35H218m-8-6 8 6-8 6"/><circle cx="18" cy="35" r="6"/></g>
+                  <g class="http-response"><text x="115" y="74">HTTP 响应</text><path d="M218 88H12m8-6-8 6 8 6"/><circle cx="212" cy="88" r="6"/></g>
+                </svg>`, { reserve: true })}
+                ${revealAt(2, tile('静态文件服务', '', 'app', 'server'), { reserve: true })}
+                ${revealAt(2, tile('同一个文件', '读取 index.html', 'data', 'file-code'), { reserve: true })}
+              </div></div>`, { reserve: true })}
           </fieldset>
-          ${revealAt(2, code('python -m http.server 8000'))}
-          ${revealAt(3, note('页面看起来一样；静态文件服务只发文件，不负责计票。'))}
-          ${stepButtons('继续对比路径')}
+          ${revealAt(2, code('<span class="code-program">python</span> <span class="code-flag">-m</span> <span class="code-module">http.server</span> <span class="code-number">8000</span>'), { reserve: true })}
+          ${revealAt(3, note('页面看起来一样；静态文件服务只发文件，不负责计票。'), { reserve: true })}
         </div>`,
         notes: `<p>先点出第 1 条路径，再在独立的演示目录运行命令并打开第 2 个标签。两条路径都在讲者电脑上，不是把文件上传了，也不需要外网。</p><p>进程就是程序的一次运行；“服务器”可以指提供服务的计算机，也可以指这个提供内容的程序。独立目录只放示例文件，不在个人目录启动服务。</p>`,
     }),
@@ -88,10 +96,18 @@ export const application = [
         title: '同一页：先有内容，再有样式和行为',
         arch: { stage: 'S1', focus: ['browser', 'browser-frontend', 'frontend'], label: '显示和交互发生在浏览器' },
         body: `<div class="stack">
-          ${stepOnly(0, compare(`<div>${tile('HTML', '描述页面上有什么', 'data')}</div>`, browserPreview()))}
-          ${stepOnly(1, compare(`<div class="stack">${tile('HTML', '描述页面上有什么', 'data')}${tile('+ CSS', '调整颜色、字体和位置', 'client')}</div>`, browserPreview('css')))}
-          ${stepOnly(2, compare(`<div class="stack">${tile('HTML', '描述页面上有什么', 'data')}${tile('+ CSS', '决定看起来怎样', 'client')}${tile('+ JavaScript', '决定点击后发生什么', 'app')}</div>`, browserPreview('js')))}
-          ${stepButtons('加一层')}
+          <div class="comparison front-layers">
+            <div class="stack">
+              ${tile('HTML', '描述页面上有什么', 'data', 'brand-html5')}
+              ${revealAt(1, tile('+ CSS', '调整颜色、字体和位置', 'client', 'brand-css3'), { reserve: true })}
+              ${revealAt(2, tile('+ JavaScript', '决定点击后发生什么', 'app', 'brand-javascript'), { reserve: true })}
+            </div>
+            <div class="front-preview">
+              ${stepOnly(0, browserPreview())}
+              ${stepOnly(1, browserPreview('css'))}
+              ${stepOnly(2, browserPreview('js'))}
+            </div>
+          </div>
           ${note('负责显示和交互的是前端；显示出的数字不等于真实票数。')}
         </div>`,
         notes: `<p>先看结构，再看加上 CSS 后的同一个按钮，最后给同一个按钮加点击反馈。以逐层对照讲三者分工，不把它说成浏览器严格按这三个阶段处理所有页面。</p><p>这一步的“已选”只发生在浏览器。下一页验证：改眼前的数字会不会改到别人的界面？</p>`,
@@ -107,11 +123,9 @@ export const application = [
             { stage: 'S1', focus: ['browser', 'frontend'], label: '刷新后重新取数' },
         ],
         body: `<div class="stack">
-          <p class="visual-label">教学示意 · 真实票数以现场为准</p>
           ${stepOnly(0, voteViews(9, '修改前：和手机一致', '修改前：两边都是 9 票'))}
           ${stepOnly(1, voteViews(999999, '在 F12 的 Elements 中改本地文字', '仍是 9 票；没有收到新投票', true))}
           ${stepOnly(2, voteViews(9, '刷新：重新读取共享统计', '一直是 9 票'))}
-          ${stepButtons('实验下一步')}
           ${revealAt(2, note('改的是我看到的数字，不是大家共享的投票记录。'))}
         </div>`,
         notes: `<p>投屏并排两份经过验收的视图，先让大家猜，再在讲者自己的 Elements 面板里只改显示数字。查看另一份视图，最后刷新恢复。全程不发改数请求。</p><p>没有脱敏实录就使用三个教学状态。若此时有人确实新投了票，刷新显示的是当时的最新共享统计，不要求恰好等于老数字。引出：谁记录共享的票？</p>`,
@@ -135,7 +149,7 @@ export const application = [
         layout: 'demo',
         arch: { stage: 'S2', focus: ['frontend', 'frontend-backend', 'backend'], label: '通过约定交换数据' },
         body: `<div class="stack">
-          <p class="visual-label">演示应用接口 · 仅列必要字段，非浏览器抓包</p>
+          <p class="visual-label">案例：投票 API</p>
           <table class="proof-table" aria-label="Network 中的请求入口、请求体和响应示意">
             <thead><tr><th scope="col">看哪里</th><th scope="col">提交一票</th><th scope="col">查询统计</th></tr></thead>
             <tbody>
@@ -154,9 +168,9 @@ export const application = [
         title: '后端一停，页面能开不等于能投票',
         layout: 'demo',
         arch: { stage: 'S2', focus: ['frontend', 'frontend-static-origin', 'static-origin', 'frontend-backend', 'backend'], status: { backend: 'offline' }, label: '静态文件服务保留；投票后端停机' },
-        body: `<div class="stack">
-          <p class="visual-label">停机教学示意 · 在隔离演示中只停止后端</p>
-          ${compare(`<div class="stack"><h3 class="mini-heading">网页文件还能取到</h3>${flow(tile('浏览器', '', 'client'), tile('静态文件服务', '仍在运行', 'app'))}<p class="caption">重新加载，标题和按钮仍可显示。</p></div>`, `<div class="stack"><h3 class="mini-heading">投票与实时统计不可用</h3>${flow(tile('浏览器', '', 'client'), tile('投票后端', '已停止', 'fault'))}<p class="fault-text">当前无法投票，统计未更新。</p></div>`)}
+        body: `<div class="stack outage-demo">
+          <p class="visual-label">案例：投票后端停机</p>
+          ${compare(`<div class="stack"><h3 class="mini-heading">网页文件还能取到</h3>${flow(tile('浏览器', '', 'client', 'browser'), tile('静态文件服务', '仍在运行', 'app'))}<p class="caption">重新加载，标题和按钮仍可显示。</p></div>`, `<div class="stack"><h3 class="mini-heading">投票与实时统计不可用</h3>${flow(tile('浏览器', '', 'client', 'browser'), tile('投票后端', '已停止', 'fault'))}<p class="caption fault-text">当前无法投票，统计未更新。</p></div>`)}
           ${note('能显示故障提示，靠的是独立的文件服务和正确的前端错误处理。旧数字不是实时结果。')}
         </div>`,
         notes: `<p>只停彩排验收的隔离后端。刷新时先证实网页资源能重新取到而不是只读缓存；随后试查统计、试投一票，检查应用提示是否如实。未确认的投票不显示成功。</p><p>最多等 50 秒；没有经验证的录屏就直接用本页示意，不把提示文字当真实录屏。下一页对账，只数停机前已经确认的票。</p>`,

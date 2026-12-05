@@ -1,16 +1,19 @@
-/* === 架构图：绘图视框固定，类别不随焦点改色 === */
+/* === 架构图：固定视框内按阶段布线，类别不随焦点改色 === */
 .arch-frames, .arch-frames > div { height: 100%; }
-.architecture { margin: 0; display: grid; grid-template-rows: 62px minmax(0, 1fr) 72px; height: 100%; padding: 8px 0 8px; align-items: start; }
-.architecture--wide { grid-template-rows: 50px minmax(0, 1fr) 42px; }
+.architecture { margin: 0; display: grid; grid-template-rows: 62px minmax(0, 1fr) 48px; height: 100%; padding: 8px 0; align-items: start; }
+.architecture--wide { grid-template-rows: 50px minmax(0, 1fr) auto; }
+.architecture[data-stage="S0"] .arch-node text { font-size: 30px; }
+.architecture:is([data-stage="S1"], [data-stage="S2"], [data-stage="S3"]) .arch-node text:not(.arch-fault-label) { font-size: 25px; }
+.arch-layer { paint-order: stroke; stroke: var(--slide-bg); stroke-width: 4px; stroke-linejoin: round; }
 .architecture figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--light-line); color: var(--muted); font-size: var(--caption); }
 .architecture figcaption strong { color: var(--ink); font-size: var(--label); font-weight: 700; text-align: right; }
-.architecture svg { display: block; width: 100%; height: 100%; }
+.architecture > svg { display: block; width: 100%; height: 100%; }
+.arch-node .outline-icon { opacity: .82; }
 .arch-layer { font-size: 18px; font-weight: 700; fill: var(--muted); }
 .arch-node { color: var(--tone); }
 .arch-node rect { stroke: currentColor; stroke-width: 1.35; fill: var(--tint); }
 .arch-node text { font-size: 21px; fill: currentColor; font-weight: 600; }
 .arch-node.is-focus rect { stroke-width: 3; }
-.arch-focus-mark { fill: none; stroke: currentColor; stroke-width: 4; }
 .arch-node.has-fault rect { stroke: var(--fault); stroke-dasharray: 6 3; }
 .arch-node.has-fault .arch-fault-label { fill: var(--fault); font-size: 17px; font-weight: 700; }
 .arch-edge path, .arch-question-line { stroke: #6b797e; fill: none; stroke-width: 1.65; stroke-linejoin: round; }
@@ -20,6 +23,4 @@
 .arch-edge.is-blocked .arch-line { stroke-dasharray: 4 5; }
 .arch-question { fill: var(--muted); font-size: 42px; }
 .arch-key { display: flex; flex-wrap: wrap; gap: 3px 15px; border-top: 1px solid var(--light-line); padding-top: 9px; color: var(--muted); font-size: var(--caption); }
-.arch-key .arch-scope { flex-basis: 100%; }
 .architecture--wide { padding-bottom: 9px; }
-.architecture--wide .arch-key .arch-scope { flex-basis: auto; margin-left: auto; }

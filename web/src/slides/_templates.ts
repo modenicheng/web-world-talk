@@ -2,6 +2,7 @@
 import '../../styles/architecture.css';
 import type { Slide } from '../core/types.js';
 import { architecture, type Architecture } from './architecture.js';
+import { outlineIcon, type OutlineIcon } from './_icons.js';
 
 export const chapters = ['开场', '构建应用', '保存数据', '连接网络', '扩展服务', '传输视频', '总结与问答', '参考资料'] as const;
 type Chapter = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
@@ -18,13 +19,12 @@ interface TeachingSlide {
 }
 
 export const stepOnly = (n: number, html: string) => `<div class="step-only" data-when="${n}">${html}</div>`;
-export const revealAt = (n: number, html: string) => `<div class="step-show" data-when="${n}">${html}</div>`;
+export const revealAt = (n: number, html: string, { reserve = false } = {}) => `<div class="step-show" data-when="${n}"${reserve ? ' data-step-reserve' : ''}>${html}</div>`;
 export const compare = (left: string, right: string) => `<div class="comparison"><div>${left}</div><div>${right}</div></div>`;
 export const flow = (...items: string[]) => `<div class="flow">${items.map((item, i) => `${i ? '<span class="flow-arrow" aria-hidden="true">→</span>' : ''}<div class="flow-item">${item}</div>`).join('')}</div>`;
-export const tile = (label: string, detail = '', tone: Tone = 'net') => `<div class="tile tone-${tone}"><strong>${label}</strong>${detail ? `<span>${detail}</span>` : ''}</div>`;
+export const tile = (label: string, detail = '', tone: Tone = 'net', icon?: OutlineIcon) => `<div class="tile tone-${tone}${icon ? ' tile-with-icon' : ''}">${icon ? outlineIcon(icon) : ''}<strong>${label}</strong>${detail ? `<span>${detail}</span>` : ''}</div>`;
 export const note = (html: string) => `<p class="takeaway">${html}</p>`;
 export const code = (html: string) => `<pre class="code-block"><code>${html}</code></pre>`;
-export const stepButtons = (nextLabel = '下一步') => `<nav class="step-controls" aria-label="教学分步"><button type="button" data-step-action="reset">重置</button><button type="button" data-step-action="prev">上一步</button><span class="step-counter" aria-live="polite"></span><button type="button" data-step-action="next">${nextLabel}</button></nav>`;
 
 export function teaching({ title, chapter, body, notes, arch, layout = 'standard', source }: TeachingSlide): Slide {
     const chapterName = chapters[chapter];

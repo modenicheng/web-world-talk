@@ -1,5 +1,7 @@
 /* === 舞台、分步、翻页与讲稿 === */
 import type { DeckApi, Slide } from './types.js';
+import { animateArchitecture, visibleArchitecture } from './architecture-motion.js';
+import { transitionStep } from './step-motion.js';
 
 const WIDTH = 1920;
 const HEIGHT = 1080;
@@ -14,12 +16,9 @@ function requiredEl<T extends HTMLElement>(id: string): T {
 export function mountDeck(slides: Slide[]): DeckApi {
     const stage = requiredEl<HTMLElement>('deckStage');
     const viewport = requiredEl('deckViewport');
-    const controls = requiredEl('deckControls');
-    const counter = requiredEl('ctlCounter');
     const notesPanel = requiredEl('notesPanel');
     const notesBody = requiredEl('notesBody');
     const notesTitle = requiredEl('notesTitle');
-    const btnNotes = requiredEl('btnNotes');
     const helpOverlay = requiredEl('helpOverlay');
     const total = slides.length;
     const nodes = slides.map((slide, i) => {
@@ -54,18 +53,18 @@ export function mountDeck(slides: Slide[]): DeckApi {
             const until = Number(part.dataset.until ?? (part.classList.contains('step-only') ? start : end));
             part.hidden = n < start || n > until;
         }
-        page.querySelectorAll<HTMLElement>('.step-counter').forEach((label) => { label.textContent = `${n + 1} / ${end + 1}`; });
-        page.querySelectorAll<HTMLButtonElement>('[data-step-action]').forEach((button) => {
-            // Keep the controls focusable: disabling Next on the last click would drop keyboard focus.
-            const done = button.dataset.stepAction === 'next' ? n === end : n === 0;
-            button.setAttribute('aria-disabled', String(done));
-        });
     }
     nodes.forEach((_, index) => showFrame(index, 0));
 
     const setStep = (n: number) => {
-        step = Math.max(0, Math.min(n, lastSteps[current]));
-        showFrame(current, step);
+        const page = nodes[current];
+        const before = visibleArchitecture(page);
+        const target = Math.max(0, Math.min(n, lastSteps[current]));
+        if (target === step) return;
+        const backwards = target < step;
+        step = target;
+        transitionStep(page.querySelector('.slide-body'), frames[current], () => showFrame(current, step), backwards);
+        animateArchitecture(before, visibleArchitecture(page));
     };
     const renderNotes = () => {
         const slide = slides[current];
@@ -75,22 +74,27 @@ export function mountDeck(slides: Slide[]): DeckApi {
     };
     const toggleNotes = (open = notesPanel.hidden) => {
         notesPanel.hidden = !open;
-        btnNotes.setAttribute('aria-pressed', String(open));
         if (open) renderNotes();
     };
-    const go = (index: number, { silent = false }: { silent?: boolean } = {}) => {
+    const go = (index: number, { silent = false, atEnd = false }: { silent?: boolean; atEnd?: boolean } = {}) => {
         if (!Number.isInteger(index)) return;
         const nextIndex = Math.max(0, Math.min(index, total - 1));
         if (nextIndex === current) return;
+        const previous = current >= 0 && Math.abs(nextIndex - current) === 1 && !silent && !overviewOn
+            ? visibleArchitecture(nodes[current]) : null;
         current = nextIndex;
+        step = atEnd ? lastSteps[current] : 0;
+        showFrame(current, step);
         nodes.forEach((el, i) => {
             const active = i === current;
             el.classList.toggle('active', active);
             el.classList.toggle('visible', active);
             el.inert = overviewOn || !active;
         });
-        setStep(0);
-        counter.textContent = `${current + 1} / ${total}`;
+        const after = visibleArchitecture(nodes[current]);
+        const layoutChanged = previous && after && previous.dataset.stage !== after.dataset.stage &&
+            previous.classList.contains('architecture--wide') === after.classList.contains('architecture--wide');
+        if (layoutChanged || !atEnd) animateArchitecture(layoutChanged ? previous : null, after);
         if (!notesPanel.hidden) renderNotes();
         if (location.hash !== `#${current + 1}`) history.replaceState(null, '', `#${current + 1}`);
         if (!silent) onAdvance?.();
@@ -103,10 +107,7 @@ export function mountDeck(slides: Slide[]): DeckApi {
     const prev = () => {
         if (overviewOn) return;
         if (step > 0) setStep(step - 1);
-        else if (current > 0) {
-            go(current - 1);
-            setStep(lastSteps[current]);
-        }
+        else if (current > 0) go(current - 1, { atEnd: true });
     };
 
     /* The deck never reflows. Overview is a separate keyboard-accessible jump list. */
@@ -136,14 +137,7 @@ export function mountDeck(slides: Slide[]): DeckApi {
     fit();
     window.addEventListener('resize', fit);
 
-    /* Input and presentation controls share the same step state. */
-    stage.addEventListener('click', (event) => {
-        const button = (event.target as Element).closest<HTMLButtonElement>('button[data-step-action]');
-        if (!button || button.getAttribute('aria-disabled') === 'true') return;
-        if (button.dataset.stepAction === 'reset') setStep(0);
-        if (button.dataset.stepAction === 'prev') setStep(step - 1);
-        if (button.dataset.stepAction === 'next') setStep(step + 1);
-    });
+    /* The video-position demo shares the keyboard's step state. */
     stage.addEventListener('input', (event) => {
         const input = event.target as HTMLInputElement;
         if (input.type === 'range' && input.hasAttribute('data-step-slider')) setStep(Number(input.value));
@@ -193,19 +187,7 @@ export function mountDeck(slides: Slide[]): DeckApi {
         lastWheel = now;
     }, { passive: true });
 
-    let hideTimer = 0;
-    const showControls = () => {
-        controls.classList.add('is-visible');
-        clearTimeout(hideTimer);
-        hideTimer = window.setTimeout(() => controls.classList.remove('is-visible'), 2400);
-    };
-    window.addEventListener('pointermove', showControls);
-    window.addEventListener('keydown', showControls);
-    requiredEl('btnPrev').addEventListener('click', prev);
-    requiredEl('btnNext').addEventListener('click', next);
-    btnNotes.addEventListener('click', () => toggleNotes());
     requiredEl('notesClose').addEventListener('click', () => toggleNotes(false));
-    requiredEl('btnHelp').addEventListener('click', () => { helpOverlay.hidden = !helpOverlay.hidden; });
     requiredEl('overviewClose').addEventListener('click', () => toggleOverview(false));
     helpOverlay.addEventListener('click', (e) => { if (e.target === helpOverlay) helpOverlay.hidden = true; });
     const fromHash = () => go(Number(location.hash.slice(1)) - 1, { silent: true });

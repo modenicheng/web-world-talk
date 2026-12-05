@@ -22,7 +22,9 @@
     --caption: 21px;
 }
 * { box-sizing: border-box; }
-[hidden] { display: none !important; }
+[hidden]:not([data-step-reserve]) { display: none !important; }
+/* A reserved reveal stays in the grid while hidden and inert. */
+[data-step-reserve][hidden] { display: block; visibility: hidden; pointer-events: none; }
 .slide { transition-property: none; }
 @media (prefers-reduced-motion: reduce) {
     /* Do not transition inherited visibility when the active slide changes. */
@@ -35,7 +37,7 @@ button { cursor: pointer; }
 a { color: var(--client); text-underline-offset: .19em; }
 :focus-visible { outline: 3px solid var(--client); outline-offset: 4px; }
 p, h1, h2, h3, figure, pre { margin: 0; }
-code, .metric, .page-index, .step-counter { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+code, .metric, .page-index { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 code { font-size: .94em; }
 
 /* === 母版 === */
@@ -45,8 +47,7 @@ code { font-size: .94em; }
 .slide-head i { display: inline-block; height: 12px; width: 1px; margin: 0 11px; background: var(--line); }
 .teaching h1 { display: flex; align-items: center; padding-bottom: 8px; line-height: 1.2; font-size: var(--title); font-weight: 700; }
 .teaching-grid { min-width: 0; min-height: 0; display: grid; grid-template-rows: minmax(0,1fr); }
-.with-arch:not(.layout-wide) .teaching-grid { grid-template-columns: minmax(0,60fr) minmax(0,38fr); column-gap: 36px; }
-.layout-demo.with-arch .teaching-grid { grid-template-columns: minmax(0,69fr) minmax(0,29fr); }
+.with-arch:not(.layout-wide) .teaching-grid { grid-template-columns: minmax(0,65fr) minmax(0,35fr); column-gap: 36px; }
 .slide-body { display: flex; flex-direction: column; justify-content: center; gap: 16px; min-width: 0; min-height: 0; padding: 0 0 14px; position: relative; }
 .slide-body:empty { display: none; }
 .slide-architecture { min-width: 0; min-height: 0; padding-left: 22px; border-left: 1px solid var(--light-line); }
@@ -83,30 +84,26 @@ code { font-size: .94em; }
 .tile { min-width: 0; padding: 13px 15px; border: 1px solid var(--tone, var(--line)); border-radius: 3px; color: var(--tone, var(--ink)); background: var(--tint, var(--paper)); line-height: 1.25; }
 .tile strong { font-size: var(--body); font-weight: 700; }
 .tile span { display: block; margin-top: 4px; font-size: var(--label); }
+.tile-with-icon > .outline-icon { display: block; margin-bottom: 5px; }
 .flow { display: flex; gap: 11px; align-items: center; }
 .flow-item { flex: 1; min-width: 0; }
 .flow-arrow { flex: none; color: var(--muted); font: 400 27px/1 var(--font-mono); }
 .takeaway { border-left: 4px solid var(--client); padding: 8px 0 8px 16px; margin: 0; font-weight: 600; line-height: 1.4; }
 .fault-text { color: var(--fault); }
-.code-block { background: var(--net-bg); border-top: 1px solid var(--line); padding: 14px 18px; white-space: pre-wrap; overflow-wrap: anywhere; font: 400 var(--label)/1.37 var(--font-mono); }
+.code-block { background: #1d2934; color: #f2f5f8; border-top: 1px solid var(--line); padding: 14px 18px; white-space: pre-wrap; overflow-wrap: anywhere; font: 400 var(--label)/1.37 var(--font-mono); }
+.code-block code { font-size: inherit; tab-size: 2; }
+.code-block .code-tag, .code-block .code-program { color: #85d6ff; font-weight: 600; }
+.code-block .code-flag { color: #f6b2e9; }
+.code-block .code-module { color: #b6eb8e; }
+.code-block .code-number { color: #ffd28d; font-weight: 600; }
 .proof-table { border-collapse: collapse; width: 100%; font-size: var(--label); }
 .proof-table th, .proof-table td { border-bottom: 1px solid var(--light-line); padding: 12px 14px; text-align: left; }
 .proof-table thead th { border-top: 1px solid var(--line); font-weight: 700; color: var(--muted); }
 .timeline { border-top: 1px solid var(--line); }
-.step-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: var(--label); color: var(--muted); }
-.step-controls button, .live-link { background: var(--paper); color: var(--client); border: 1px solid var(--line); border-radius: 3px; padding: 5px 13px; }
-.step-controls button[data-step-action="next"] { border-color: var(--client); }
-.step-controls button[aria-disabled="true"] { color: var(--muted); border-color: var(--light-line); cursor: default; }
-.step-counter { min-width: 92px; text-align: center; }
-@media (prefers-reduced-motion: no-preference) {
-    .slide.active:not([data-step="0"]) :is(.step-only,.step-show):not([hidden]) { animation: disclose .21s ease-out; }
-    @keyframes disclose { from { opacity: .65; } to { opacity: 1; } }
-}
+.live-link { background: var(--paper); color: var(--client); border: 1px solid var(--line); border-radius: 3px; padding: 5px 13px; }
 
-/* === 舞台外控制，仅演讲时出现 === */
-.deck-controls { left: auto; right: 18px; bottom: 14px; transform: none; display: flex; align-items: center; gap: 8px; opacity: 0; pointer-events: none; background: var(--paper); border: 1px solid var(--line); padding: 5px 8px; border-radius: 3px; font-size: 14px; transition: opacity .2s; }
-.deck-controls.is-visible, .deck-controls:focus-within { opacity: 1; pointer-events: auto; }
-.ctl, .notes-head button, .deck-overview button { border: 1px solid var(--line); color: var(--ink); background: var(--paper); border-radius: 3px; padding: 4px 8px; }
+/* === 按快捷键打开的讲者面板 === */
+.notes-head button, .deck-overview button { border: 1px solid var(--line); color: var(--ink); background: var(--paper); border-radius: 3px; padding: 4px 8px; }
 .deck-overview, .notes-panel, .help-overlay { position: fixed; z-index: 1100; font-size: 16px; }
 .notes-panel { inset: auto 24px 65px 24px; max-height: 42vh; display: flex; flex-direction: column; background: var(--paper); border: 1px solid var(--line); }
 .notes-head, .deck-overview header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); font-weight: 700; }
@@ -122,6 +119,6 @@ code { font-size: .94em; }
 .overview-pages span { color: var(--muted); font-size: 14px; }
 @media print {
     @page { size: 1920px 1080px; margin: 0; }
-    .notes-panel, .help-overlay, .deck-overview, .step-controls { display: none !important; }
+    .notes-panel, .help-overlay, .deck-overview { display: none !important; }
     html { print-color-adjust: exact; }
 }

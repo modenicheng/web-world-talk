@@ -1,12 +1,12 @@
 /* === 页序与结尾 === */
 import '../../styles/recap.css';
-import { opening, questionSlide } from './interactive.js';
+import { opening } from './interactive.js';
 import { application } from './application.js';
 import { dataSlides } from './data.js';
 import { networkSlides } from './network.js';
 import { scale } from './scale.js';
 import { mediaSlides } from './media.js';
-import { teaching, stepOnly, stepButtons } from './_templates.js';
+import { teaching, stepOnly } from './_templates.js';
 import type { Architecture } from './architecture.js';
 
 const replay: { line: string; arch: Architecture }[] = [
@@ -16,7 +16,7 @@ const replay: { line: string; arch: Architecture }[] = [
     { line: '04 · 播放视频：边缘节点直接供给缓存内容，未命中再回源。', arch: { stage: 'S9', focus: ['frontend', 'cdn', 'media-origin', 'frontend-cdn', 'cdn-media-origin'] } },
 ];
 const panorama = teaching({ chapter: 6, layout: 'wide', title: '从一次投票，看见整个 Web 世界', arch: replay.map((frame) => frame.arch),
-    body: `<div class="stack">${replay.map((frame, i) => stepOnly(i, `<p>${frame.line}</p>`)).join('')}${stepButtons('回放下一段')}<p class="caption">通用 Web 教学模型，不是现场投票应用或任何平台的生产拓扑。</p></div>`,
+    body: `<div class="stack">${replay.map((frame, i) => stepOnly(i, `<p>${frame.line}</p>`)).join('')}</div>`,
     notes: '<p><strong>53:00–55:00｜</strong>回到开场点下的那一票，用全景回放四段路径。统计仍要从后端取得，不能把客户端视图当记录。图由投票一路扩展到假想大型服务，不是现场投票系统或任何公司的生产拓扑。</p>' });
 const diagnostics = teaching({ chapter: 6, title: '下次遇到网络问题，你可以先问什么？', arch: { stage: 'S9', focus: ['browser', 'frontend', 'network', 'ingress', 'business-services', 'database'] },
     body: `<div class="summary-grid">${[
@@ -32,7 +32,12 @@ const links = [
     ['2021.07.13 我们是这样崩的', '哔哩哔哩技术官方复盘 · 授权转载', 'https://cloud.tencent.cn/developer/article/2251012'],
     ['Post Incident Report for Microsoft 365', 'Microsoft · EX1550543 / MO1550821 · 2026-11-20 · 公开镜像，第 7 页 Figure 1', 'https://www.365fanatic.com/wp-content/uploads/2026/11/postincidentreport-mo1550821.pdf?utm_source=chatgpt.com#page=7'],
 ];
-const references = teaching({ chapter: 7, layout: 'wide', title: '参考资料', body: `<ol class="sources">${links.map(([title, caption, link], i) => `<li><span class="ref">[${i + 1}]</span><div><a href="${link}" target="_blank" rel="noopener noreferrer">${title} ↗</a><p class="caption">${caption}</p></div></li>`).join('')}</ol>`,
-    notes: '<p>附录，不计入主讲时间。事故过程以原始复盘为准；架构图与分步机制都属于教学模型。</p>' });
+const questionSlide = teaching({ chapter: 6, layout: 'interactive', title: '你还有什么想弄明白的问题？',
+    body: `<div class="question-and-sources">
+      <div class="poll-entry" data-question-entry><p class="mini-heading">举手提问</p></div>
+      <section aria-labelledby="sources-title"><h2 class="visual-label" id="sources-title">参考资料</h2>
+        <ol class="sources">${links.map(([title, caption, link], i) => `<li><span class="ref">[${i + 1}]</span><div><a href="${link}" target="_blank" rel="noopener noreferrer">${title}</a><p class="caption">${caption}</p></div></li>`).join('')}</ol>
+      </section></div>`,
+    notes: '<p><strong>55:00–60:00｜</strong>先读两三个筛过的问题，再邀请现场提问。参考资料在本页底部，不占用问答时间。</p>' });
 
-export default [...opening, ...application, ...dataSlides, ...networkSlides, ...scale, ...mediaSlides, panorama, diagnostics, questionSlide, references];
+export default [...opening, ...application, ...dataSlides, ...networkSlides, ...scale, ...mediaSlides, panorama, diagnostics, questionSlide];
