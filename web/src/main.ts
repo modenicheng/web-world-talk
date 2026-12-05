@@ -6,6 +6,7 @@ import '../styles/viewport-base.css';
 import '../styles/deck.css';
 
 import slides from './slides/index.js';
+import { mountSlidePoll } from './live-poll.js';
 import { bindManualPoll } from './slides/interactive.js';
 import { mountDeck } from './core/deck.js';
 import type { DeckApi } from './core/types.js';
@@ -30,6 +31,7 @@ declare global {
     }
 }
 window.__deck = deck;
+mountSlidePoll();
 document.documentElement.dataset.deckReady = '1';
 document.documentElement.dataset.notes = JSON.stringify(deck.notesSnapshot);
 // 事件桥使用 1-based 页码（与界面上显示的页码一致）
