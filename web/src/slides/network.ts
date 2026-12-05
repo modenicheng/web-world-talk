@@ -1,16 +1,9 @@
-import { teaching, stepOnly, revealAt, compare, flow, tile, note, code } from './_templates.js';
+import { teaching, revealAt, compare, flow, tile, note, code } from './_templates.js';
 import localhostMeme from '../assets/memes/localhost-vibe-coder.png';
 import localhostPost from '../../../assets/localhost-meme.png';
 import checkMyWebsite from '../../../assets/memes/check-my-website.jpeg';
 import { browserLogos } from './_icons.js';
 import '../../styles/network.css';
-
-const reachabilityFrames = [
-    { title: '只监听本机', network: '目标是电脑的局域网地址', service: '只接收 localhost 上的连接', result: '外部设备连不上；这台电脑自己可以通过 localhost 打开。', blocked: 'service' },
-    { title: '改为监听局域网接口', network: '目标是电脑的局域网地址', service: '在局域网接口接收连接', result: '监听范围对了，但还没证明别人的请求能送到。', blocked: null },
-    { title: '请求被防火墙或网络隔离挡住', network: '防火墙或设备隔离拦住', service: '仍在局域网接口监听', result: '同一个 Wi-Fi，也可能彼此访问不了。', blocked: 'network' },
-    { title: '网络与服务都允许', network: '路径和防火墙允许通过', service: '在局域网接口接收并响应', result: '这条局域网路径通了。私有地址仍不能从公网直接路由。', blocked: null },
-];
 
 export const networkSlides = [
     // P16
@@ -56,32 +49,33 @@ export const networkSlides = [
         title: 'IP 找到通信端点，端口选入口',
         arch: { stage: 'S3', focus: ['frontend', 'frontend-backend', 'backend'], label: '有地址和端口，还要有程序在监听' },
         body: `<div class="stack">
-          <div>${code('<span class="code-flag">http</span>://<span class="code-program">192.168.1.42</span>:<span class="code-number">8000</span>')}</div>
-          <fieldset class="port-diagram"><legend class="visual-label">同一台电脑 · 192.168.1.42</legend><div class="port-services">${tile('3000', '界面预览', 'app')}${tile('8000', '投票服务', 'app')}${tile('5000', '测试程序', 'app')}</div></fieldset>
-          <p>IP 找到通信端点，端口把连接交给对应的监听程序。</p>
-          ${note('HTTP 默认 <code>80</code>，HTTPS 默认 <code>443</code>；使用 <code>8000</code> 等非默认端口时要写出来。')}
+          <div>${code('<span class="code-flag">http</span>://<span class="code-program">192.168.1.42</span>:<span class="code-number">4173</span>/vote/')}</div>
+          <fieldset class="port-diagram"><legend class="visual-label">同一台主讲机 · IP 地址为示例</legend><div class="port-services">${tile('4173', '投票站入口：给观众访问', 'access')}${tile('8766', '计票后端：只接收本机连接', 'app')}</div></fieldset>
+          <p>IP 找通信端点，端口选服务入口，<code>/vote/</code> 指投票页。</p>
+          ${note('HTTP 默认 <code>80</code>，HTTPS 默认 <code>443</code>；<code>4173</code> 不是默认端口，要写出来。')}
         </div>`,
-        notes: `<p>用同一个示意 URL 对照 IP 和端口：IP 定位网络通信端点，端口帮助系统把连接交给相应的服务。该局域网地址为写法示例，不要现场尝试访问未知设备。</p><p>省略端口不等于没有端口：HTTP 默认为 80，HTTPS 默认为 443。不要求记所有端口，更不要把地址可见当成服务已经能连。</p>`,
+        notes: `<p>指着投票链接拆开：<code>192.168.1.42</code> 是示例内网 IP，<code>4173</code> 是项目的投票站入口，<code>/vote/</code> 是投票页。项目还有一个 <code>8766</code> 端口给计票后端，但后端只监听本机回环地址，不能拿主讲机的内网 IP 直接访问它。</p><p>省略端口不等于没有端口：HTTP 默认为 80，HTTPS 默认为 443。正式二维码用彩排确认的实际地址，不照抄示例 IP。</p>`,
     }),
     // P19
     teaching({
         chapter: 3,
-        title: '同一个 Wi-Fi，也不一定连得上',
+        title: '同一个投票应用，内网和公网从哪进？',
         layout: 'demo',
-        arch: [
-            { stage: 'S3', focus: ['frontend', 'frontend-backend', 'backend'], label: '程序只听本机' },
-            { stage: 'S4', focus: ['network', 'network-backend', 'backend'], label: '程序开始监听局域网接口' },
-            { stage: 'S4', focus: ['frontend', 'frontend-network', 'network', 'network-backend', 'backend'], status: { 'network-backend': 'offline' }, label: '请求被防火墙或隔离挡住' },
-            { stage: 'S4', focus: ['frontend', 'frontend-network', 'network', 'network-backend', 'backend'], label: '两处都放行，请求抵达' },
-        ],
-        body: `<div class="stack">
-          <p class="visual-label">同一部手机访问同一台电脑　<code>http://192.168.1.42:8000</code></p>
-          ${reachabilityFrames.map(({ title, network, service, result, blocked }, step) => stepOnly(step, `<div class="stack reachability">
-            <h3 class="mini-heading">${title}</h3>
-            ${flow(tile('手机浏览器', '同一 Wi-Fi', 'client'), tile('网络路径', network, blocked === 'network' ? 'fault' : 'net'), tile('电脑上的服务', service, blocked === 'service' ? 'fault' : 'app'))}
-            ${note(result)}</div>`)).join('')}
+        arch: { stage: 'S4', focus: ['frontend', 'frontend-network', 'network', 'network-backend', 'backend'], label: '内网模式：手机连主讲机' },
+        body: `<div class="stack address-routes">
+          <div>
+            <h3 class="mini-heading">内网地址：在局域网里找主讲机</h3>
+            ${flow(tile('连活动 Wi-Fi 的手机', '', 'client'), tile('局域网', '', 'net'), tile('主讲机的投票站', '<code>192.168.1.42:4173</code><br>示例地址', 'app'))}
+            <p class="address-detail">不同内网可以重复使用同一个私有 IP；互联网不会直接转发到它。</p>
+          </div>
+          <div>
+            <h3 class="mini-heading">公网地址：从互联网上找服务入口</h3>
+            ${flow(tile('校外 / 移动网络的手机', '', 'client'), tile('互联网', '', 'net'), tile('公网 HTTPS 入口', '转发请求给投票服务', 'access'))}
+            <p class="address-detail">公网 IP 可以属于托管平台或代理，不一定在运行应用的电脑上。</p>
+          </div>
+          ${note('把内网投票链接发给校外同学，不会让它自动变成公网链接。')}
         </div>`,
-        notes: `<p>四次演示保持同一手机、同一电脑和地址：只监听本机 → 监听局域网接口（只解决了监听问题）→ 被主机防火墙或网络隔离挡住 → 网络和服务均允许。不要把第 2 步说成已经互通；按需要设置监听范围，不以监听所有接口为唯一办法。</p><p>把私有地址发到公网不能直接访问。只在已验收确实限校内的系统上切换移动网络作对照，否则就逐步讲示意；真实网络和防火墙不用现场修改。</p>`,
+        notes: `<p>请大家回想开场的二维码：在项目的内网模式下，它指向主讲机的投票页 <code>http://192.168.1.42:4173/vote/</code>（示例 IP）。手机访问主讲机的 <code>4173</code>；投票站将 API 请求转给同机的 <code>127.0.0.1:8766</code>，观众无需直连计票后端。顺口提醒：同 Wi-Fi 不是保证，还得有服务在监听内网接口，网络隔离或防火墙也可能挡住。</p><p>问：关掉 Wi-Fi、改走移动数据，还是这个内网链接，能打开吗？普通公网不能直接路由到私有 IP；你家和学校都可能有一台设备用 <code>192.168.1.42</code>。若想服务校外同学，得另外提供公网可达的入口；有公网 IP 也不等于有网站在回应。只在彩排已验证为内网模式时做切网对照，否则讲图，不改网络配置。</p>`,
     }),
     // P20
     teaching({
@@ -105,7 +99,7 @@ export const networkSlides = [
         layout: 'demo',
         arch: { stage: 'S5', focus: ['frontend', 'frontend-network', 'network', 'network-ingress', 'ingress', 'static-origin', 'ingress-static-origin', 'ingress-backend', 'backend', 'backend-database', 'database'], label: '公开入口在外，数据库在内' },
         body: `<div class="stack">
-          <div><p class="visual-label">案例：投票网站上线</p>
+          <div><p class="visual-label">假设把这套投票应用发布到公网</p>
           ${flow(tile('手机 / 大屏浏览器', '发出请求', 'client'), tile('HTTPS :443', '加密传输', 'net'), tile('公网统一入口', '反向代理', 'access'))}</div>
           <div class="comparison deployment-routes">
             <div><p class="visual-label">网页请求</p>${tile('返回前端文件', '浏览器渲染', 'client', 'file-code')}</div>
@@ -114,6 +108,6 @@ export const networkSlides = [
           <table class="proof-table" aria-label="代码、运行和可访问是三个不同状态"><thead><tr><th scope="col">代码已存档</th><th scope="col">程序正在运行</th><th scope="col">外网可访问</th></tr></thead>
           <tbody><tr><td>Git 有可找回的版本</td><td>有进程在监听、能持续运行</td><td>外部设备能访问入口并得到回应</td></tr></tbody></table>
         </div>`,
-        notes: `<p>用手从手机或大屏走到统一的 HTTPS 入口。入口自己提供前端文件或转给静态文件服务，对业务请求则转发给后端；数据库只供内部访问。三个组件可以同机，也可拆开；公网地址可以只在托管或代理入口。</p><p>最后分别问：Git 里有版本吗？服务进程在运行吗？外部设备实际能得到回应吗？有前一项不等于有后一项。接下来把人变多，看看这个最小部署哪里先吃力。</p>`,
+        notes: `<p>这是把同一套投票应用发布到公网的假设，不是现场部署现状。对照内网版：观众还是只访问一个入口，入口照样发网页、把计票请求转给内部后端。变化是入口从主讲机内网地址换成公网可达的 HTTPS 地址；后端和数据库不用直接对公网开放。</p><p>最后分别问：Git 里有版本吗？服务进程在运行吗？外部设备实际能得到回应吗？有前一项不等于有后一项。接下来把人变多，看看这个最小部署哪里先吃力。</p>`,
     }),
 ];
