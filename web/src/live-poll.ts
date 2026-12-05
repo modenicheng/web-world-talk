@@ -1,9 +1,11 @@
+import { animatePollCount } from './core/step-motion.js';
+
 const states = { waiting: '尚未开始', open: '投票进行中', closed: '投票已结束' };
 
 type Snapshot = {
     state: keyof typeof states;
     total: number;
-    options: { label: string; count: number }[];
+    options: { id: string; label: string; count: number }[];
 };
 
 const originKey = 'slide-poll-origin';
@@ -28,6 +30,13 @@ function qrLink(origin: string, forQuestions = false): HTMLAnchorElement {
     image.src = `${origin}/api/poll/qr.svg${forQuestions ? '?entry=questions' : ''}`;
     link.append(image, label);
     return link;
+}
+
+function createPollRow(id: string) {
+    const row = document.createElement('li');
+    row.className = 'poll-bar';
+    row.innerHTML = '<span></span><span class="poll-track" aria-hidden="true"><i></i></span><output></output>';
+    return { id, row, label: row.querySelector('span')!, fill: row.querySelector('i')!, count: row.querySelector('output')! };
 }
 
 function mountOpening(opening: HTMLElement, origin: string): () => void {
@@ -56,6 +65,28 @@ function mountOpening(opening: HTMLElement, origin: string): () => void {
     let stream: EventSource;
     let timer: ReturnType<typeof setTimeout>;
     let previous: string | undefined;
+    let rows: ReturnType<typeof createPollRow>[] = [];
+
+    function renderResults(snapshot: Snapshot) {
+        const summary = `${snapshot.total} 票`;
+        if (total.textContent !== summary) total.textContent = summary;
+        total.hidden = false;
+        if (rows.length !== snapshot.options.length || snapshot.options.some(({ id }, i) => rows[i].id !== id)) {
+            rows = snapshot.options.map(({ id }) => createPollRow(id));
+            bars.replaceChildren(...rows.map(({ row }) => row));
+        }
+        const visible = live.closest('.slide.active:not([inert])') && !live.hidden;
+        snapshot.options.forEach((option, i) => {
+            const { label, fill, count } = rows[i];
+            if (label.textContent !== option.label) label.textContent = option.label;
+            fill.style.setProperty('--count', `${snapshot.total ? option.count / snapshot.total * 100 : 0}%`);
+            const value = String(option.count);
+            const oldValue = count.value;
+            if (oldValue === value) return;
+            count.value = value;
+            if (visible && oldValue !== '') animatePollCount(count);
+        });
+    }
 
     function connect() {
         stream = new EventSource(`${origin}/api/poll/events`);
@@ -73,17 +104,7 @@ function mountOpening(opening: HTMLElement, origin: string): () => void {
             clearTimeout(timer);
             const snapshot = JSON.parse(event.data) as Snapshot;
             if (event.data !== previous) {
-                total.textContent = `${snapshot.total} 票`;
-                total.hidden = false;
-                bars.replaceChildren(...snapshot.options.map(option => {
-                    const row = document.createElement('li');
-                    row.className = 'poll-bar';
-                    row.innerHTML = '<span></span><span class="poll-track" aria-hidden="true"><i></i></span><output></output>';
-                    row.firstElementChild!.textContent = option.label;
-                    row.querySelector('i')!.style.setProperty('--count', `${snapshot.total ? option.count / snapshot.total * 100 : 0}%`);
-                    row.querySelector('output')!.value = String(option.count);
-                    return row;
-                }));
+                renderResults(snapshot);
                 previous = event.data;
             }
             if (status.textContent !== states[snapshot.state]) status.textContent = states[snapshot.state];

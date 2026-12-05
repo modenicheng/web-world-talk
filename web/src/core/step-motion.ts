@@ -18,6 +18,16 @@ function enter(element: Element, backwards: boolean, replace: boolean): void {
     ], { duration: 270, easing });
 }
 
+export function animatePollCount(output: HTMLOutputElement): void {
+    if (!motionPreference.matches) return;
+    output.getAnimations().forEach(animation => animation.cancel());
+    output.animate([
+        { color: 'var(--client)', transform: 'scale(1)', easing },
+        { color: 'var(--client)', transform: 'scale(1.2)', offset: .25, easing },
+        { color: 'var(--ink)', transform: 'scale(1)' },
+    ], { duration: 420 });
+}
+
 function distributionPeers(body: HTMLElement) {
     return new Map(Array.from(body.querySelectorAll<SVGElement>('[data-distribution-peer]:not([hidden] *)'), peer => [peer.dataset.distributionPeer, peer]));
 }
@@ -68,7 +78,8 @@ export function transitionStep(body: HTMLElement | null, parts: HTMLElement[], s
     }
     for (const [output, value] of values) {
         if (visible(output) && output.value !== value && !revealed.some((frame) => frame.contains(output))) {
-            enter(output, backwards, true);
+            if (output.closest('.poll-bars')) animatePollCount(output);
+            else enter(output, backwards, true);
         }
     }
 }

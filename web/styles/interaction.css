@@ -18,7 +18,7 @@
 @media (prefers-reduced-motion: no-preference) {
     .slide.active .poll-track i { transition: width .32s ease-out; }
 }
-.poll-bar output { font-family: var(--font-mono); text-align: end; }
+.poll-bar output { font-family: var(--font-mono); text-align: end; transform-origin: right center; }
 .hook-browser { display: flex; align-items: center; gap: 10px; }
 .poll-bar:has(input) { grid-template-columns: 200px minmax(0,1fr) 110px; }
 .poll-bar input { min-width: 0; text-align: end; font-family: var(--font-mono); border: 1px solid var(--line); background: var(--paper); color: var(--ink); padding: 3px 5px; }
