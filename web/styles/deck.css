@@ -126,8 +126,17 @@ code { font-size: .94em; }
 .overview-pages { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(255px,100%),1fr)); gap: 10px; padding: 16px; }
 .overview-pages button { display: grid; gap: 8px; text-align: left; padding: 12px; }
 .overview-pages span { color: var(--muted); font-size: 14px; }
+.poll-settings { width: min(420px, calc(100% - 32px)); padding: 20px 24px; border: 1px solid var(--line); color: var(--ink); background: var(--paper); font-size: 16px; }
+.poll-settings::backdrop { background: #1b2227be; }
+.poll-settings form, .poll-settings label { display: grid; }
+.poll-settings form { gap: 16px; }
+.poll-settings label { gap: 6px; }
+.poll-settings input, .poll-settings button { border: 1px solid var(--line); border-radius: 3px; padding: 7px 10px; color: var(--ink); background: var(--paper); }
+.poll-settings input { width: 100%; font-family: var(--font-mono); }
+.poll-settings-actions { display: flex; justify-content: end; gap: 8px; }
+.poll-settings button[type="submit"] { border-color: var(--client); background: var(--client); color: var(--paper); }
 @media print {
     @page { size: 1920px 1080px; margin: 0; }
-    .notes-panel, .help-overlay, .deck-overview { display: none !important; }
+    .notes-panel, .help-overlay, .deck-overview, .poll-settings, .poll-settings::backdrop { display: none !important; }
     html { print-color-adjust: exact; }
 }

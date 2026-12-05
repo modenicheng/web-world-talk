@@ -40,6 +40,7 @@ pnpm typecheck    # 仅类型检查
 | `O` | 按标题浏览与跳页 |
 | `N` | 打开 / 关闭讲稿面板 |
 | `F` | 全屏 |
+| `S` | 投票设置 |
 | `?` | 快捷键说明 |
 | `Esc` | 关闭面板 |
 
@@ -53,9 +54,11 @@ pnpm typecheck    # 仅类型检查
 
 ### 现场彩排
 
-Slides 和[投票应用](poll/README.md)各自构建、各自部署。`pnpm --dir web build` 的产物可直接放到静态托管或 CDN；不配置投票时，Slides 使用手动计票。
+Slides 和[投票应用](poll/README.md)各自构建、各自部署。`pnpm --dir web build` 的产物可直接放到静态托管或 CDN。投票服务连不上时，可切换到手动计票。
 
-需要实时投票时，把 `VITE_POLL_ORIGIN` 设为观众可访问的投票站源（只填协议、主机和端口），再构建或启动 Slides。把 `POLL_SLIDES_ORIGIN` 设为 Slides 页面所在的源，再启动 FastAPI。例如本机预览 Slides 时，后者可设为 `http://127.0.0.1:5173`。Slides 只读票数，提交投票和匿名提问仍在投票站完成。
+在 Slides 按 `S` 设置投票站地址（只填协议、主机和端口）。默认沿用 Slides 的协议和主机，端口为 `4173`；清空再保存即可恢复默认。保存后立即切换，刷新后仍保留，无需重新构建。
+
+启动 FastAPI 前，把 `POLL_SLIDES_ORIGIN` 设为 Slides 页面所在的源，例如本机预览用 `http://127.0.0.1:5173`。Slides 只读票数，提交投票和匿名提问仍在投票站完成。
 
 公网 HTTPS 版 Slides 如需实时票数，应连接浏览器可达的 HTTPS 投票入口；内网 HTTP 投票用内网版 Slides 即可，不必为公开讲稿而开放投票服务。
 

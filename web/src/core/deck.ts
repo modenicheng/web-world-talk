@@ -20,6 +20,7 @@ export function mountDeck(slides: Slide[]): DeckApi {
     const notesBody = requiredEl('notesBody');
     const notesTitle = requiredEl('notesTitle');
     const helpOverlay = requiredEl('helpOverlay');
+    const pollSettings = requiredEl<HTMLDialogElement>('pollSettings');
     const total = slides.length;
     const nodes = slides.map((slide, i) => {
         const el = document.createElement('section');
@@ -146,7 +147,7 @@ export function mountDeck(slides: Slide[]): DeckApi {
     window.addEventListener('keydown', (event) => {
         const target = event.target as HTMLElement;
         const key = event.key;
-        if (event.ctrlKey || event.altKey || event.metaKey) return;
+        if (pollSettings.open || event.ctrlKey || event.altKey || event.metaKey) return;
         const typing = target.closest?.('input, textarea, select, [contenteditable]');
         if (typing && key !== 'Escape') return;
         if (key === ' ' && target.closest?.('button, a, summary')) return;
@@ -160,6 +161,7 @@ export function mountDeck(slides: Slide[]): DeckApi {
             case 'n': toggleNotes(); return;
             case 'o': toggleOverview(); return;
             case 'f': if (document.fullscreenElement) void document.exitFullscreen(); else void document.documentElement.requestFullscreen?.().catch(() => {}); return;
+            case 's': event.preventDefault(); if (!event.repeat) pollSettings.showModal(); return;
             case '?': helpOverlay.hidden = !helpOverlay.hidden; return;
         }
         if (overviewOn || !helpOverlay.hidden) return;

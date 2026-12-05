@@ -6,12 +6,14 @@ type Snapshot = {
     options: { label: string; count: number }[];
 };
 
-function pollOrigin(): string | undefined {
+const originKey = 'slide-poll-origin';
+
+function pollOrigin(value: string): string | undefined {
+    if (!/^https?:\/\/[^/?#\\@\s]+\/?$/i.test(value)) return;
     try {
-        const url = new URL(import.meta.env.VITE_POLL_ORIGIN ?? '');
-        const httpAllowed = location.protocol === 'http:' && url.protocol === 'http:';
-        if ((url.protocol === 'https:' || httpAllowed) && url.href === `${url.origin}/`) return url.origin;
-    } catch { /* 未配置时只显示手动计票。 */ }
+        const url = new URL(value);
+        if (url.protocol === 'https:' || location.protocol === 'http:') return url.origin;
+    } catch { /* 地址无效。 */ }
 }
 
 function qrLink(origin: string, forQuestions = false): HTMLAnchorElement {
@@ -28,7 +30,7 @@ function qrLink(origin: string, forQuestions = false): HTMLAnchorElement {
     return link;
 }
 
-function mountOpening(opening: HTMLElement, origin: string): void {
+function mountOpening(opening: HTMLElement, origin: string): () => void {
     const manual = opening.querySelector<HTMLElement>('[data-manual-poll]')!;
     const live = document.createElement('div');
     live.className = 'poll-live';
@@ -95,14 +97,62 @@ function mountOpening(opening: HTMLElement, origin: string): void {
         stream.close();
     }
     toggle.addEventListener('click', () => { disconnect(); live.hidden = true; manual.hidden = false; });
-    window.addEventListener('pagehide', event => { if (!event.persisted) disconnect(); });
     connect();
+    return () => {
+        disconnect();
+        live.remove();
+        manual.hidden = false;
+    };
 }
 
 export function mountSlidePoll(): void {
-    const origin = pollOrigin();
-    if (!origin) return;
+    const dialog = document.querySelector<HTMLDialogElement>('#pollSettings')!;
+    const form = dialog.querySelector('form')!;
+    const input = form.querySelector('input')!;
     const opening = document.querySelector<HTMLElement>('[data-opening-poll]');
-    if (opening) mountOpening(opening, origin);
-    document.querySelector('[data-question-entry]')?.prepend(qrLink(origin, true));
+    const questions = document.querySelector('[data-question-entry]');
+    const fallback = location.hostname ? pollOrigin(`${location.protocol}//${location.hostname}:4173`) : undefined;
+    let origin = fallback;
+    try {
+        origin = pollOrigin(localStorage.getItem(originKey) ?? '') ?? fallback;
+    } catch { /* 禁用本地存储时使用默认地址。 */ }
+
+    let unmountOpening: (() => void) | undefined;
+    let questionLink: HTMLAnchorElement | undefined;
+    function render() {
+        unmountOpening?.();
+        questionLink?.remove();
+        unmountOpening = opening && origin ? mountOpening(opening, origin) : undefined;
+        questionLink = questions && origin ? qrLink(origin, true) : undefined;
+        if (questionLink) questions?.prepend(questionLink);
+        input.value = origin ?? '';
+    }
+
+    input.placeholder = fallback ?? '';
+    form.querySelector('button[type="button"]')!.addEventListener('click', () => dialog.close());
+    input.addEventListener('input', () => input.setCustomValidity(''));
+    dialog.addEventListener('close', () => {
+        input.value = origin ?? '';
+        input.setCustomValidity('');
+    });
+    form.addEventListener('submit', event => {
+        event.preventDefault();
+        const value = input.value.trim();
+        const next = pollOrigin(value);
+        if (value && !next) {
+            const protocol = location.protocol === 'https:' ? 'https://' : 'http:// 或 https://';
+            input.setCustomValidity(`请输入以 ${protocol} 开头的投票站地址，不含路径或参数。`);
+            input.reportValidity();
+            return;
+        }
+        origin = next ?? fallback;
+        try {
+            if (next) localStorage.setItem(originKey, next);
+            else localStorage.removeItem(originKey);
+        } catch { /* 禁用本地存储时仍可在当前页面切换。 */ }
+        render();
+        dialog.close();
+    });
+    window.addEventListener('pagehide', event => { if (!event.persisted) unmountOpening?.(); });
+    render();
 }

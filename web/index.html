@@ -37,12 +37,25 @@
         <dt>O</dt><dd>总览（按标题跳页）</dd>
         <dt>N</dt><dd>打开 / 关闭讲稿</dd>
         <dt>F</dt><dd>全屏</dd>
+        <dt>S</dt><dd>投票设置</dd>
         <dt>?</dt><dd>这个面板</dd>
         <dt>Esc</dt><dd>关闭面板</dd>
       </dl>
       <p class="help-foot">触屏：左右滑动翻页。鼠标滚轮翻页。</p>
     </div>
   </div>
+
+  <dialog class="poll-settings" id="pollSettings" aria-label="投票设置">
+    <form method="dialog">
+      <label>投票站地址
+        <input type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" autofocus>
+      </label>
+      <div class="poll-settings-actions">
+        <button type="button">取消</button>
+        <button type="submit">保存</button>
+      </div>
+    </form>
+  </dialog>
 
   <script type="module" src="/src/main.ts"></script>
 </body>
