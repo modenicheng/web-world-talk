@@ -3,12 +3,11 @@ import './results.css';
 
 const states = { waiting: '尚未开始', open: '投票进行中', closed: '投票已结束' };
 
-export function resultsMarkup(view: 'board' | 'slide' | 'phone' = 'board'): string {
+export function resultsMarkup(view: 'board' | 'phone' = 'board'): string {
   const title = view === 'board' ? '<h1 data-poll-title>你平时最常使用哪个浏览器？</h1>' : '';
-  const actions = view === 'slide' ? '<a class="poll-backup" href="/board/" target="_blank" rel="noopener">备用大屏</a><button class="poll-manual" type="button" data-poll-manual hidden>手动计票</button>' : '';
   const entry = view === 'phone' ? '' : `<div class="lecture-poll-entry">
     <a href="/vote/" data-poll-link aria-label="打开投票页" hidden><img alt="投票二维码" data-poll-qr width="264" height="264"></a>
-    <p data-poll-scan hidden>扫码投票</p>${actions}
+    <p data-poll-scan hidden>扫码投票</p>
   </div>`;
   return `<div class="lecture-poll lecture-poll--${view}" data-poll-results>${title}
     <div class="lecture-poll-grid">${entry}<div>
@@ -21,7 +20,7 @@ export function resultsMarkup(view: 'board' | 'slide' | 'phone' = 'board'): stri
   </div>`;
 }
 
-export function mountResults(host: HTMLElement, showManual?: () => void): void {
+export function mountResults(host: HTMLElement): void {
   const status = host.querySelector<HTMLElement>('[data-poll-status]')!;
   const title = host.querySelector<HTMLElement>('[data-poll-title]');
   const tally = host.querySelector<HTMLElement>('[data-poll-tally]')!;
@@ -30,7 +29,6 @@ export function mountResults(host: HTMLElement, showManual?: () => void): void {
   const link = host.querySelector<HTMLAnchorElement>('[data-poll-link]');
   const qr = host.querySelector<HTMLImageElement>('[data-poll-qr]');
   const scan = host.querySelector<HTMLElement>('[data-poll-scan]');
-  const manual = host.querySelector<HTMLButtonElement>('[data-poll-manual]');
   const rows = new Map<string, { label: HTMLElement; fill: HTMLElement; count: HTMLElement }>();
   let stream: EventSource | undefined;
   let timer: ReturnType<typeof setTimeout>;
@@ -64,12 +62,10 @@ export function mountResults(host: HTMLElement, showManual?: () => void): void {
     }
     if (qr && !qr.hasAttribute('src')) qr.src = `${pollApi}/qr.svg`;
     setStatus(states[snapshot.state], snapshot.state);
-    if (manual) manual.hidden = true;
   }
 
   function stale() {
     setStatus(tally.hidden ? '暂时连不上投票服务' : '统计暂未更新', 'error');
-    if (manual) manual.hidden = false;
   }
 
   function connect() {
@@ -109,7 +105,6 @@ export function mountResults(host: HTMLElement, showManual?: () => void): void {
     qr.addEventListener('load', () => { link.hidden = scan.hidden = false; });
     qr.addEventListener('error', () => { qr.removeAttribute('src'); link.hidden = scan.hidden = true; });
   }
-  manual?.addEventListener('click', () => { stop(); host.hidden = true; showManual?.(); });
   window.addEventListener('pagehide', event => { if (!event.persisted) stop(); });
   if (qr) connect(); else void poll();
 }

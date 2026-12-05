@@ -239,11 +239,27 @@ def test_qr_rejects_malformed_origins(store):
         assert client.get(QR, headers={"Host": "example.test/vote"}).status_code == 400
 
 
+def test_cross_origin_is_only_enabled_for_configured_stats_reads(store):
+    slides = "https://slides.example"
+    with TestClient(create_app(store, slides_origin=slides)) as client:
+        allowed = client.get(SNAPSHOT, headers={"Origin": slides})
+        assert allowed.headers["Access-Control-Allow-Origin"] == slides
+        assert "Origin" in allowed.headers["Vary"]
+        assert "Access-Control-Allow-Credentials" not in allowed.headers
+        foreign = client.get(SNAPSHOT, headers={"Origin": "https://other.example"})
+        assert "Access-Control-Allow-Origin" not in foreign.headers
+        assert "Origin" in foreign.headers["Vary"]
+        assert "Access-Control-Allow-Origin" not in client.get(BALLOT, headers={"Origin": slides}).headers
+        preflight = client.options(BALLOT, headers={"Origin": slides, "Access-Control-Request-Method": "POST"})
+        assert "Access-Control-Allow-Origin" not in preflight.headers
+
+
 def test_sse_initial_update_idle_ping_reconnect_and_disconnect(store, monkeypatch):
     monkeypatch.setattr(fastapi.routing, "_PING_INTERVAL", 0.15)
     store.initialize()
     _, session_id, _ = store.ballot(None)
-    app = create_app(store)
+    slides = b"https://slides.example"
+    app = create_app(store, slides_origin=slides.decode())
 
     async def test_stream():
         async def connect():
@@ -258,7 +274,7 @@ def test_sse_initial_update_idle_ping_reconnect_and_disconnect(store, monkeypatc
                 "scheme": "http",
                 "path": EVENTS,
                 "query_string": b"",
-                "headers": [(b"host", b"poll.example")],
+                "headers": [(b"host", b"poll.example"), (b"origin", slides)],
             }
             task = asyncio.create_task(app(scope, incoming.get, sent.put))
 
@@ -274,6 +290,9 @@ def test_sse_initial_update_idle_ping_reconnect_and_disconnect(store, monkeypatc
             headers = dict(start["headers"])
             assert headers[b"content-type"].startswith(b"text/event-stream")
             assert headers[b"cache-control"] in {b"no-store", b"no-cache"}
+            assert headers[b"access-control-allow-origin"] == slides
+            assert b"Origin" in headers[b"vary"]
+            assert b"access-control-allow-credentials" not in headers
             assert b"set-cookie" not in headers
             return receive, disconnect
 

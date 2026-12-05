@@ -1,6 +1,13 @@
 /* === 现场投票和匿名问答 === */
 .poll-entry { display: flex; align-items: center; gap: 48px; }
-.poll-entry img { width: 340px; height: 340px; object-fit: contain; }
+.poll-qr { display: grid; justify-items: center; gap: 8px; }
+.poll-qr img { width: 340px; height: 340px; object-fit: contain; }
+.poll-live { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); gap: 60px; align-items: center; }
+.poll-live-entry { display: grid; justify-items: center; gap: 8px; }
+.poll-live-entry [data-backup] { color: var(--muted); font-size: var(--label); }
+.poll-live-status { display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); }
+.poll-live .poll-bars { list-style: none; padding: 0; margin: 0; }
+.poll-live .poll-bar { grid-template-columns: 125px minmax(0, 1fr) 32px; }
 .poll-panel { display: grid; gap: 18px; }
 .poll-panel h2 { font-size: var(--lead); }
 .poll-bars { display: grid; gap: 12px; }

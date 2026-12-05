@@ -3,7 +3,6 @@
 在仓库根目录安装并构建：
 
 ```sh
-pnpm --dir web install --frozen-lockfile
 pnpm --dir poll/frontend install --frozen-lockfile
 pnpm --dir poll/frontend build
 uv --directory poll sync --locked
@@ -21,7 +20,9 @@ uv --directory poll run --locked uvicorn lecture_poll.app:app --host 127.0.0.1 -
 pnpm --dir poll/frontend preview --host 0.0.0.0 --port 4173 --strictPort
 ```
 
-用内网地址 `http://<主讲机内网 IP>:4173` 打开 `/slides/`。观众扫屏幕上的码进 `/vote/`，`/board/` 是备用大屏。若主讲机用 `localhost` 开 Slides，要在后端终端启动前把 `POLL_PUBLIC_ORIGIN` 设为上述内网地址，避免生成指向本机的二维码。
+用内网地址 `http://<主讲机内网 IP>:4173/board/` 打开备用大屏。观众扫码进 `/vote/`。若从 `localhost` 打开大屏，把后端的 `POLL_PUBLIC_ORIGIN` 设为观众可访问的投票站源，避免二维码指向本机。
+
+Slides 可独立构建和发布，见[其接入设置](../README.md#现场彩排)。
 
 ```sh
 uv --directory poll run pollctl open

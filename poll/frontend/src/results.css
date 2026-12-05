@@ -17,7 +17,6 @@
   --result-font: ui-sans-serif, system-ui, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
   --text-result-page-size: clamp(1.75rem, 4vw, 3rem);
   --result-text: clamp(1rem, 2vw, 1.5rem);
-  --text-result-label-size: .875em;
   --result-leading: 1.65;
   color: var(--result-ink);
   font: 400 var(--result-text)/var(--result-leading) var(--result-font);
@@ -31,11 +30,9 @@
   font-size: var(--text-result-page-size);
   line-height: var(--result-leading);
 }
-.lecture-poll--slide { --result-text: var(--body, 30px); --result-font: var(--font-sans); }
 .lecture-poll-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); gap: 2em; align-items: center; }
 .lecture-poll-entry { display: grid; justify-items: center; gap: .25em; text-align: center; }
 .lecture-poll-entry img { display: block; max-inline-size: 100%; block-size: auto; }
-.lecture-poll--slide .lecture-poll-entry img { inline-size: 340px; }
 .lecture-poll-entry p { margin: 0; font-weight: 700; }
 .lecture-poll [hidden] { display: none; }
 .lecture-poll-summary { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .25em .75em; border-block-end: 1px solid var(--result-line); }
@@ -48,13 +45,11 @@
 .lecture-poll-bars li > span:last-child, .lecture-poll-summary strong { font-variant-numeric: tabular-nums; }
 .lecture-poll-track { block-size: .625em; background: color-mix(in srgb, var(--result-blue) 12%, #fcfbf7); }
 .lecture-poll-track i { display: block; block-size: 100%; background: var(--result-blue); transition: inline-size .25s ease-out; }
-.poll-backup { font-size: var(--text-result-label-size); color: var(--result-muted); text-underline-offset: .2em; }
-.poll-manual { border: 1px solid var(--result-line); padding: .25em .5em; background: transparent; color: var(--result-ink); font: inherit; cursor: pointer; }
 .lecture-poll--phone { --result-text: var(--text-body-size); --result-leading: var(--text-body-leading); margin-block-start: 1rem; }
 .lecture-poll--phone .lecture-poll-grid { display: block; }
 .lecture-poll--phone .lecture-poll-entry { display: none; }
 @media (max-width: 42rem) {
-  .lecture-poll:not(.lecture-poll--slide) .lecture-poll-grid { grid-template-columns: 1fr; gap: 1em; }
+  .lecture-poll-grid { grid-template-columns: 1fr; gap: 1em; }
   .poll-board .lecture-poll-entry img { inline-size: 10rem; }
 }
 @media (prefers-reduced-motion: reduce) {

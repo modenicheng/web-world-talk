@@ -8,7 +8,7 @@ from ipaddress import IPv4Address, IPv6Address
 from unicodedata import category
 
 import segno
-from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from fastapi.sse import EventSourceResponse
 from pydantic import BaseModel, ConfigDict, Field
@@ -63,7 +63,14 @@ async def snapshot_changes(store: PollStore) -> AsyncIterable[dict]:
         await asyncio.sleep(0.75)
 
 
-def create_app(store: PollStore, public_origin: str | None = None) -> FastAPI:
+def create_app(
+    store: PollStore, public_origin: str | None = None, slides_origin: str | None = None
+) -> FastAPI:
+    if slides_origin:
+        try:
+            slides_origin = validate_origin(slides_origin.removesuffix("/"))
+        except ValueError as error:
+            raise ValueError(f"Invalid POLL_SLIDES_ORIGIN: {error}") from error
     if public_origin is not None:
         try:
             public_origin = validate_origin(public_origin.removesuffix("/"))
@@ -121,14 +128,20 @@ def create_app(store: PollStore, public_origin: str | None = None) -> FastAPI:
             raise HTTPException(status_code=429 if detail == "question_limit" else 409, detail=detail) from error
         return {"ok": True}
 
+    def allow_slide_reads(request: Request, response: Response):
+        if slides_origin:
+            response.headers.add_vary_header("Origin")
+            if request.headers.get("origin") == slides_origin:
+                response.headers["Access-Control-Allow-Origin"] = slides_origin
+
     @app.get(f"{PREFIX}/snapshot")
-    def snapshot(response: Response):
+    def snapshot(request: Request, response: Response):
+        allow_slide_reads(request, response)
         response.headers["Cache-Control"] = "no-store"
         return store.snapshot()
 
-    @app.get(f"{PREFIX}/events", response_class=EventSourceResponse)
+    @app.get(f"{PREFIX}/events", response_class=EventSourceResponse, dependencies=[Depends(allow_slide_reads)])
     async def events() -> AsyncIterable[dict]:
-        # FastAPI supplies Cache-Control: no-cache, no proxy buffering and idle pings.
         async for snapshot in snapshot_changes(store):
             yield snapshot
 
@@ -155,4 +168,6 @@ def create_app(store: PollStore, public_origin: str | None = None) -> FastAPI:
     return app
 
 
-app = create_app(PollStore.from_env(), os.environ.get("POLL_PUBLIC_ORIGIN"))
+app = create_app(
+    PollStore.from_env(), os.environ.get("POLL_PUBLIC_ORIGIN"), os.environ.get("POLL_SLIDES_ORIGIN")
+)
