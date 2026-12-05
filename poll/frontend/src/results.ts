@@ -1,4 +1,4 @@
-import { pollApi, request, type Snapshot } from './api';
+import { pollApi, subscribeResults, type Snapshot } from './api';
 import './results.css';
 
 const states = { waiting: '尚未开始', open: '投票进行中', closed: '投票已结束' };
@@ -30,9 +30,6 @@ export function mountResults(host: HTMLElement): void {
   const qr = host.querySelector<HTMLImageElement>('[data-poll-qr]');
   const scan = host.querySelector<HTMLElement>('[data-poll-scan]');
   const rows = new Map<string, { label: HTMLElement; fill: HTMLElement; count: HTMLElement }>();
-  let stream: EventSource | undefined;
-  let timer: ReturnType<typeof setTimeout>;
-  let stopped = false;
 
   function setStatus(text: string, tone = '') {
     if (status.textContent !== text) status.textContent = text;
@@ -68,43 +65,9 @@ export function mountResults(host: HTMLElement): void {
     setStatus(tally.hidden ? '暂时连不上投票服务' : '统计暂未更新', 'error');
   }
 
-  function connect() {
-    if (stopped) return;
-    const source = new EventSource(`${pollApi}/events`);
-    stream = source;
-    const retry = () => {
-      clearTimeout(timer);
-      source.close();
-      stale();
-      timer = setTimeout(connect, 2000);
-    };
-    timer = setTimeout(retry, 4500);
-    source.onmessage = event => {
-      clearTimeout(timer);
-      render(JSON.parse(event.data) as Snapshot);
-      timer = setTimeout(retry, 7500);
-    };
-    source.onerror = retry;
-  }
-
-  async function poll() {
-    try {
-      const snapshot = await request<Snapshot>('/snapshot');
-      if (!stopped) render(snapshot);
-    } catch { if (!stopped) stale(); }
-    if (!stopped) timer = setTimeout(poll, 3000);
-  }
-
-  function stop() {
-    stopped = true;
-    clearTimeout(timer);
-    stream?.close();
-  }
-
   if (qr && link && scan) {
     qr.addEventListener('load', () => { link.hidden = scan.hidden = false; });
     qr.addEventListener('error', () => { qr.removeAttribute('src'); link.hidden = scan.hidden = true; });
   }
-  window.addEventListener('pagehide', event => { if (!event.persisted) stop(); });
-  if (qr) connect(); else void poll();
+  subscribeResults(render, stale);
 }

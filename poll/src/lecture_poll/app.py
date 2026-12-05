@@ -3,8 +3,10 @@ import os
 import re
 from collections.abc import AsyncIterable
 from contextlib import asynccontextmanager
+from hmac import compare_digest
 from io import BytesIO
 from ipaddress import IPv4Address, IPv6Address
+from typing import Literal
 from unicodedata import category
 
 import segno
@@ -16,6 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from .store import OPTIONS, QUESTION, PollStore, SubmissionRejected
 
 PREFIX = "/api/poll"
+CONTROL_PATH = "/control/poll/state"
 SESSION_COOKIE = "lecture_poll_session"
 ORIGIN_RE = re.compile(r"(https?)://(\[[0-9a-f:.]+\]|[a-z\d.-]+)(?::(\d{1,5}))?", re.I | re.ASCII)
 DNS_LABEL_RE = re.compile(r"[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?", re.I | re.ASCII)
@@ -50,17 +53,8 @@ def validate_origin(value: str) -> str:
     return f"{scheme.lower()}://{host.lower()}" + (f":{int(port)}" if port else "")
 
 
-async def snapshot_changes(store: PollStore) -> AsyncIterable[dict]:
-    previous = None
-    last_sent = 0.0
-    clock = asyncio.get_running_loop().time
-    while True:
-        snapshot = await run_in_threadpool(store.snapshot)
-        now = clock()
-        if snapshot != previous or now - last_sent >= 3:
-            previous, last_sent = snapshot, now
-            yield snapshot
-        await asyncio.sleep(0.75)
+class StateChange(BaseModel):
+    state: Literal["open", "closed"]
 
 
 def create_app(
@@ -83,6 +77,15 @@ def create_app(
         yield
 
     app = FastAPI(openapi_url=None, redirect_slashes=False, lifespan=lifespan)
+    changes = asyncio.Event()
+    write_lock = asyncio.Lock()
+    latest: dict | None = None
+
+    def notify_change():
+        nonlocal latest, changes
+        latest = None
+        wake, changes = changes, asyncio.Event()
+        wake.set()
 
     @app.get(f"{PREFIX}/ballot")
     def get_ballot(request: Request, response: Response):
@@ -106,13 +109,26 @@ def create_app(
         }
 
     @app.post(f"{PREFIX}/ballot")
-    def post_ballot(vote: Vote, request: Request):
+    async def post_ballot(vote: Vote, request: Request):
         try:
-            return {"voted_for": store.vote(request.cookies.get(SESSION_COOKIE), vote.option_id)}
+            async with write_lock:
+                if await run_in_threadpool(store.vote, request.cookies.get(SESSION_COOKIE), vote.option_id):
+                    notify_change()
         except SubmissionRejected as error:
             detail = str(error)
             status = 422 if detail == "invalid_option" else 409
             raise HTTPException(status_code=status, detail=detail) from error
+        return {"voted_for": vote.option_id}
+
+    @app.post(CONTROL_PATH)
+    async def set_poll_state(change: StateChange, request: Request):
+        auth = request.headers.get("authorization", "").encode()
+        token = await run_in_threadpool(store.control_token)
+        if not compare_digest(auth, f"Bearer {token}".encode()):
+            raise HTTPException(status_code=403, detail="forbidden")
+        async with write_lock:
+            if await run_in_threadpool(store.set_state, change.state):
+                notify_change()
 
     @app.post(f"{PREFIX}/questions", status_code=201)
     def post_question(question: QuestionSubmission, request: Request):
@@ -142,8 +158,14 @@ def create_app(
 
     @app.get(f"{PREFIX}/events", response_class=EventSourceResponse, dependencies=[Depends(allow_slide_reads)])
     async def events() -> AsyncIterable[dict]:
-        async for snapshot in snapshot_changes(store):
+        nonlocal latest
+        while True:
+            async with write_lock:
+                if latest is None:
+                    latest = await run_in_threadpool(store.snapshot)
+                snapshot, wake = latest, changes
             yield snapshot
+            await wake.wait()
 
     @app.get(f"{PREFIX}/qr.svg")
     def qr_code(request: Request):

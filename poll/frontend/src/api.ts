@@ -5,6 +5,37 @@ export type Snapshot = { question: string; state: PollState; options: (Option & 
 
 export const pollApi = '/api/poll';
 
+export function subscribeResults(onSnapshot: (snapshot: Snapshot) => void, onError: () => void): () => void {
+  let source: EventSource;
+  let timer: ReturnType<typeof setTimeout>;
+
+  function connect() {
+    source = new EventSource(`${pollApi}/events`);
+    const retry = () => {
+      clearTimeout(timer);
+      source.close();
+      timer = setTimeout(connect, 2000);
+      onError();
+    };
+    timer = setTimeout(retry, 4500);
+    source.onmessage = event => {
+      clearTimeout(timer);
+      onSnapshot(JSON.parse(event.data) as Snapshot);
+    };
+    source.onerror = retry;
+  }
+
+  function stop() {
+    clearTimeout(timer);
+    source.close();
+    window.removeEventListener('pagehide', pagehide);
+  }
+  function pagehide(event: PageTransitionEvent) { if (!event.persisted) stop(); }
+  window.addEventListener('pagehide', pagehide);
+  connect();
+  return stop;
+}
+
 export async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 4500);

@@ -2,6 +2,7 @@ import asyncio
 import json
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 from threading import Barrier
 from xml.etree import ElementTree
 
@@ -9,8 +10,9 @@ import fastapi.routing
 import pytest
 import segno
 from fastapi.testclient import TestClient
+from httpx import ASGITransport, AsyncClient
 
-from lecture_poll.app import PREFIX, SESSION_COOKIE, create_app
+from lecture_poll.app import CONTROL_PATH, PREFIX, SESSION_COOKIE, create_app
 from lecture_poll.cli import main
 from lecture_poll.store import PollStore, SubmissionRejected
 
@@ -35,7 +37,17 @@ def test_ballot_workflow_uses_same_database_as_cli(store, monkeypatch, capsys):
         assert capsys.readouterr().out.strip() == expected
 
     with TestClient(create_app(store)) as first, TestClient(create_app(store)) as second:
+        class LocalControl:
+            def open(self, request, *, timeout):
+                assert request.full_url == f"http://127.0.0.1:8766{CONTROL_PATH}"
+                response = first.post(CONTROL_PATH, content=request.data, headers=dict(request.header_items()))
+                response.raise_for_status()
+                return nullcontext(response)
+
+        monkeypatch.setattr("lecture_poll.cli.build_opener", lambda proxy: LocalControl())
         command("status", "waiting (0 votes)")
+        denied = first.post(CONTROL_PATH, json={"state": "open"})
+        assert denied.status_code == 403
         no_session = first.post(BALLOT, json={"option_id": "chrome"})
         assert (no_session.status_code, no_session.json()) == (409, {"detail": "session_required"})
         response = first.get(BALLOT)
@@ -159,7 +171,8 @@ def test_concurrent_conflicts_only_record_one_choice(store):
     def vote(option_id):
         start.wait()
         try:
-            return store.vote(session_id, option_id)
+            assert store.vote(session_id, option_id)
+            return option_id
         except SubmissionRejected as error:
             return str(error)
 
@@ -180,7 +193,8 @@ def test_concurrent_votes_and_close_agree_on_committed_counts(store):
     def vote(session_id):
         start.wait()
         try:
-            return store.vote(session_id, "edge")
+            assert store.vote(session_id, "edge")
+            return "edge"
         except SubmissionRejected as error:
             return str(error)
 
@@ -260,6 +274,15 @@ def test_sse_initial_update_idle_ping_reconnect_and_disconnect(store, monkeypatc
     _, session_id, _ = store.ballot(None)
     slides = b"https://slides.example"
     app = create_app(store, slides_origin=slides.decode())
+    read_snapshot = store.snapshot
+    reads = 0
+
+    def counted_snapshot():
+        nonlocal reads
+        reads += 1
+        return read_snapshot()
+
+    monkeypatch.setattr(store, "snapshot", counted_snapshot)
 
     async def test_stream():
         async def connect():
@@ -303,21 +326,42 @@ def test_sse_initial_update_idle_ping_reconnect_and_disconnect(store, monkeypatc
             assert body.startswith(b"data: ") and body.endswith(b"\n\n")
             return json.loads(body.removeprefix(b"data: "))
 
-        receive, disconnect = await connect()
-        try:
-            assert await snapshot(receive) == store.snapshot()
-            assert (await receive())["body"].startswith(b":")  # No redundant data event.
-            store.set_state("open")
-            assert await snapshot(receive) == store.snapshot()
-            store.vote(session_id, "safari")
-            assert await snapshot(receive) == store.snapshot()
-        finally:
-            await disconnect()
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://poll.example") as client:
+            auth = {"Authorization": f"Bearer {store.control_token()}"}
+            client.cookies.set(SESSION_COOKIE, session_id)
+            receive, disconnect = await connect()
+            other, disconnect_other = await connect()
+            try:
+                assert await snapshot(receive) == await snapshot(other) == read_snapshot()
+                # Stay idle across the old 750 ms database polling interval.
+                for _ in range(7):
+                    assert (await receive())["body"].startswith(b":")
+                assert reads == 1, "idle SSE must not keep querying the database"
 
-        store.set_state("closed")
+                assert (await client.post(CONTROL_PATH, json={"state": "open"}, headers=auth)).is_success
+                assert await snapshot(receive) == await snapshot(other) == read_snapshot()
+                assert reads == 2
+                assert (await client.post(BALLOT, json={"option_id": "safari"})).is_success
+                assert await snapshot(receive) == await snapshot(other) == read_snapshot()
+                assert reads == 3
+
+                # An identical retry and a rejected vote leave the result unchanged.
+                assert (await client.post(BALLOT, json={"option_id": "safari"})).is_success
+                assert (await client.post(BALLOT, json={"option_id": "edge"})).status_code == 409
+                assert (await client.post(CONTROL_PATH, json={"state": "open"}, headers=auth)).is_success
+                assert (await receive())["body"].startswith(b":")
+
+                assert (await client.post(CONTROL_PATH, json={"state": "closed"}, headers=auth)).is_success
+                assert await snapshot(receive) == await snapshot(other) == read_snapshot()
+                assert reads == 4
+            finally:
+                await disconnect_other()
+                await disconnect()
+
         receive, disconnect = await connect()
         try:
-            assert await snapshot(receive) == store.snapshot()
+            assert await snapshot(receive) == read_snapshot()
+            assert reads == 4
         finally:
             await disconnect()
 

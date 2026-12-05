@@ -41,6 +41,13 @@ class PollStore:
                 """)
             db.execute("INSERT OR IGNORE INTO poll (id, state) VALUES (1, 'waiting')")
             db.execute("""
+                CREATE TABLE IF NOT EXISTS poll_control (
+                    id INTEGER PRIMARY KEY CHECK (id = 1),
+                    token TEXT NOT NULL
+                )
+                """)
+            db.execute("INSERT OR IGNORE INTO poll_control (id, token) VALUES (1, ?)", (token_urlsafe(32),))
+            db.execute("""
                 CREATE TABLE IF NOT EXISTS ballot (
                     session_id TEXT NOT NULL PRIMARY KEY,
                     option_id TEXT
@@ -79,7 +86,7 @@ class PollStore:
                 ).rowcount:
                     return self._state(db), new_id, None
 
-    def vote(self, session_id: str | None, option_id: str) -> str:
+    def vote(self, session_id: str | None, option_id: str) -> bool:
         if option_id not in OPTIONS:
             raise SubmissionRejected("invalid_option")
         if session_id is None:
@@ -94,7 +101,7 @@ class PollStore:
             if row is None:
                 raise SubmissionRejected("session_required")
             if row[0] == option_id:
-                return option_id
+                return False
             if row[0] is not None:
                 raise SubmissionRejected("already_voted")
             if self._state(db) != "open":
@@ -103,7 +110,7 @@ class PollStore:
                 "UPDATE ballot SET option_id = ? WHERE session_id = ?",
                 (option_id, session_id),
             )
-        return option_id  # The commit succeeded before acknowledging the vote.
+        return True  # The commit succeeded before announcing the vote.
 
     def submit_question(self, session_id: str | None, text: str):
         with closing(self._connect()) as db, db:
@@ -125,10 +132,14 @@ class PollStore:
         with closing(self._connect()) as db:
             return db.execute("SELECT id, text FROM question ORDER BY id").fetchall()
 
-    def set_state(self, state: str):
+    def control_token(self) -> str:
+        with closing(self._connect()) as db:
+            return db.execute("SELECT token FROM poll_control WHERE id = 1").fetchone()[0]
+
+    def set_state(self, state: str) -> bool:
         with closing(self._connect()) as db, db:
             db.execute("BEGIN IMMEDIATE")
-            db.execute("UPDATE poll SET state = ? WHERE id = 1", (state,))
+            return bool(db.execute("UPDATE poll SET state = ? WHERE id = 1 AND state != ?", (state, state)).rowcount)
 
     def snapshot(self):
         with closing(self._connect()) as db, db:

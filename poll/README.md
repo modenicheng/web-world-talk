@@ -31,11 +31,11 @@ uv --directory poll run pollctl status
 uv --directory poll run pollctl questions
 ```
 
-初始未开票；`close` 不清票，也不关闭匿名提问。`questions` 只在讲者终端查看，挑选后口头回答。
+初始未开票；先启动 FastAPI，再开票。FastAPI 用单进程，`open` / `close` 通过本机后端提交状态变更。`close` 不清票，也不关闭匿名提问。`questions` 只在讲者终端查看，挑选后口头回答。
 
 ## 讲到后端和数据库时
 
-- **看请求**：在手机页或另一浏览器窗口的 Network 中看 `POST /api/poll/ballot` 和 `GET /api/poll/snapshot`，投屏只截业务字段。另开无痕窗口可投测试票。
+- **看请求**：在手机页的 Network 中看 `POST /api/poll/ballot` 和 `GET /api/poll/events`；需要单次 JSON 响应时单独打开 `/api/poll/snapshot`。投屏只截业务字段。
 - **停后端**：只停 Uvicorn，保留 Vite。让已投票的手机停留在结果页，另开一个窗口刷新投票页，对比旧统计与取数失败。用原命令重启 Uvicorn，票数恢复。
 - **看记录**：在 SQLite 工具里对 `ballot` 表运行 `SELECT option_id FROM ballot WHERE option_id IS NOT NULL;`，只投屏选项列。
 

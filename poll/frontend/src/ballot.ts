@@ -1,4 +1,4 @@
-import { request, type Ballot } from './api';
+import { request, subscribeResults, type Ballot } from './api';
 import { mountResults, resultsMarkup } from './results';
 import './ballot.css';
 
@@ -13,7 +13,7 @@ const questions = document.querySelector<HTMLDetailsElement>('.questions')!;
 const questionForm = questions.querySelector('form')!;
 const questionStatus = questions.querySelector<HTMLElement>('[data-question-status]')!;
 let ballot: Ballot | undefined;
-let waitingTimer: ReturnType<typeof setTimeout>;
+let stopWaiting: (() => void) | undefined;
 let loading = false;
 let submitting = false;
 let renderedOptions = '';
@@ -55,7 +55,17 @@ function render(next: Ballot) {
   form.hidden = next.state !== 'open';
   if (next.state === 'waiting') {
     message('投票尚未开始');
-    waitingTimer = setTimeout(() => void refresh(), 3000);
+    stopWaiting ??= subscribeResults(snapshot => {
+      if (snapshot.state === 'waiting') {
+        message('投票尚未开始');
+        retry.hidden = true;
+      } else {
+        void refresh();
+      }
+    }, () => {
+      message('暂时连不上，检查网络后再试。', true);
+      retry.hidden = false;
+    });
     return;
   }
   if (next.state === 'closed') {
@@ -82,7 +92,8 @@ function render(next: Ballot) {
 
 async function refresh() {
   if (loading || submitting) return;
-  clearTimeout(waitingTimer);
+  stopWaiting?.();
+  stopWaiting = undefined;
   loading = true;
   retry.disabled = true;
   try {

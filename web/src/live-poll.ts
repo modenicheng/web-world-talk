@@ -69,7 +69,6 @@ function mountOpening(opening: HTMLElement, origin: string): void {
         stream.onerror = retry;
         stream.onmessage = (event: MessageEvent<string>) => {
             clearTimeout(timer);
-            timer = setTimeout(retry, 7500);
             const snapshot = JSON.parse(event.data) as Snapshot;
             if (event.data !== previous) {
                 total.textContent = `${snapshot.total} 票`;
