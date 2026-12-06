@@ -18,17 +18,16 @@ function pollOrigin(value: string): string | undefined {
     } catch { /* 地址无效。 */ }
 }
 
-function qrLink(origin: string, forQuestions = false): HTMLAnchorElement {
-    const label = forQuestions ? '扫码提问' : '扫码投票';
+function qrLink(origin: string): HTMLAnchorElement {
     const link = document.createElement('a');
     const image = document.createElement('img');
-    link.href = `${origin}/vote/${forQuestions ? '#question' : ''}`;
+    link.href = `${origin}/vote/`;
     link.className = 'poll-qr';
     image.alt = '';
     image.hidden = true;
     image.addEventListener('load', () => { image.hidden = false; });
-    image.src = `${origin}/api/poll/qr.svg${forQuestions ? '?entry=questions' : ''}`;
-    link.append(image, label);
+    image.src = `${origin}/api/poll/qr.svg`;
+    link.append(image, '扫码投票');
     return link;
 }
 
@@ -131,7 +130,6 @@ export function mountSlidePoll(): void {
     const form = dialog.querySelector('form')!;
     const input = form.querySelector('input')!;
     const opening = document.querySelector<HTMLElement>('[data-opening-poll]');
-    const questions = document.querySelector('[data-question-entry]');
     const fallback = location.hostname ? pollOrigin(`${location.protocol}//${location.hostname}:4173`) : undefined;
     let origin = fallback;
     try {
@@ -139,13 +137,9 @@ export function mountSlidePoll(): void {
     } catch { /* 禁用本地存储时使用默认地址。 */ }
 
     let unmountOpening: (() => void) | undefined;
-    let questionLink: HTMLAnchorElement | undefined;
     function render() {
         unmountOpening?.();
-        questionLink?.remove();
         unmountOpening = opening && origin ? mountOpening(opening, origin) : undefined;
-        questionLink = questions && origin ? qrLink(origin, true) : undefined;
-        if (questionLink) questions?.prepend(questionLink);
         input.value = origin ?? '';
     }
 

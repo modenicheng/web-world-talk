@@ -45,7 +45,7 @@ const nodes = {
     'local-file':          { text: '本机 HTML 文件', layer: 4, tone: 'data', narrow: [130, 612], wide: [1604, 510], width: 180, first: 'S0', last: 'S4' },
     ingress:               { text: 'HTTPS 入口 / 反代', layer: 2, tone: 'access', narrow: [325, 304], wide: [793, 328], width: 220, first: 'S5' },
     'load-balancer':       { text: '负载均衡', layer: 2, tone: 'access', narrow: [325, 377], wide: [793, 412], width: 180, first: 'S7' },
-    'api-adapter':         { text: 'API 网关 / BFF', layer: 2, tone: 'access', narrow: [325, 454], wide: [793, 496], width: 200, first: 'S9' },
+    'api-adapter':         { text: 'API 网关', layer: 2, tone: 'access', narrow: [325, 454], wide: [793, 496], width: 180, first: 'S9' },
     'static-origin':       { text: '静态文件服务', layer: 3, tone: 'app', narrow: [130, 527], wide: [1208, 188], width: 180, first: 'S1' },
     backend:               { text: '投票后端', layer: 3, tone: 'app', narrow: [325, 527], wide: [1208, 496], width: 180, first: 'S2', last: 'S6' },
     'backend-replicas':    { text: '多个后端实例', layer: 3, tone: 'app', narrow: [325, 527], wide: [1208, 496], width: 180, first: 'S7', last: 'S7' },

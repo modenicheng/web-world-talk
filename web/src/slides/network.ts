@@ -1,9 +1,85 @@
-import { teaching, revealAt, compare, flow, tile, note, code } from './_templates.js';
+import { teaching, stepOnly, revealAt, compare, flow, tile, note, code } from './_templates.js';
 import localhostMeme from '../assets/memes/localhost-vibe-coder.png';
 import localhostPost from '../../../assets/localhost-meme.png';
 import checkMyWebsite from '../../../assets/memes/check-my-website.jpeg';
-import { browserLogos } from './_icons.js';
+import { browserLogos, outlineIcon } from './_icons.js';
 import '../../styles/network.css';
+
+function lanVennVisual(): string {
+    return `<svg class="lan-venn-svg" viewBox="0 0 880 620" role="img" aria-label="局域网与公网关系维恩图：左侧绿色圆代表活动 Wi-Fi 局域网 192.168.1.0/24，内含观众手机与主讲机；右侧蓝灰圆代表公网互联网，Wi-Fi 路由器位于两圆交界处；切到移动数据时手机进入右侧公网，无法直接路由到左侧内网地址。">
+      <defs>
+        <clipPath id="venn-lan-clip"><circle cx="290" cy="316" r="248"/></clipPath>
+      </defs>
+      <!-- 两圆域 -->
+      <circle class="venn-circle venn-lan" cx="290" cy="316" r="248"/>
+      <circle class="venn-circle venn-pub" cx="614" cy="316" r="248"/>
+      <circle class="venn-overlap" cx="614" cy="316" r="248" clip-path="url(#venn-lan-clip)"/>
+
+      <!-- 区域标题 -->
+      <text class="venn-region-title venn-region-title--lan" x="225" y="132" text-anchor="middle">活动 Wi-Fi · 局域网</text>
+      <text class="venn-region-sub" x="225" y="160" text-anchor="middle">192.168.1.0/24</text>
+      <text class="venn-region-title venn-region-title--pub" x="678" y="132" text-anchor="middle">互联网 · 公网</text>
+      <text class="venn-region-sub" x="678" y="160" text-anchor="middle">公网可路由地址</text>
+      <text class="venn-overlap-label" x="452" y="218" text-anchor="middle">边界交集</text>
+
+      <!-- 局域网内部转发连线（Step 1 高亮） -->
+      <g class="venn-lan-route">
+        <path class="venn-route-line" d="M 278 262 Q 364 276 410 302" pathLength="1"/>
+        <path class="venn-route-arrow" d="M 401 291 L 411 303 L 396 303"/>
+        <path class="venn-route-line venn-route-line--second" d="M 412 342 Q 354 398 282 414" pathLength="1"/>
+        <path class="venn-route-arrow" d="M 294 405 L 281 414 L 296 419"/>
+        <rect x="294" y="246" width="90" height="28" rx="4" fill="var(--slide-bg)" opacity=".92"/>
+        <text class="venn-route-text" x="339" y="266" text-anchor="middle">扫码请求</text>
+        <rect x="308" y="380" width="90" height="28" rx="4" fill="var(--slide-bg)" opacity=".92"/>
+        <text class="venn-route-text" x="353" y="400" text-anchor="middle">内网转发</text>
+      </g>
+
+      <!-- 切移动数据后的阻断路径（Step 2 高亮） -->
+      <g class="venn-mobile-route">
+        <path class="venn-route-blocked" d="M 624 276 Q 584 288 544 306"/>
+        <path class="venn-route-blocked-x" d="M 575 280 l 18 18 m 0 -18 l -18 18"/>
+        <rect x="556" y="330" width="168" height="32" rx="4" fill="var(--fault-bg)" stroke="var(--fault)"/>
+        <text class="venn-blocked-text" x="640" y="352" text-anchor="middle">无法路由私有 IP</text>
+      </g>
+
+      <!-- 主讲机 · 投票站（常驻左圆内） -->
+      <g class="venn-node tone-app" transform="translate(182 432)">
+        <rect x="-102" y="-44" width="204" height="88" rx="6"/>
+        ${outlineIcon('device-desktop', -88, -32, 24)}
+        <text class="venn-node-title" x="-56" y="-14">主讲机 · 投票站</text>
+        <text class="venn-node-ip" x="-88" y="14">192.168.1.42</text>
+        <text class="venn-node-sub" x="-88" y="34">:4173/vote/</text>
+      </g>
+
+      <!-- Wi-Fi 路由器（常驻两圆交界处） -->
+      <g class="venn-node tone-access" transform="translate(452 316)">
+        <rect x="-86" y="-44" width="172" height="88" rx="6"/>
+        ${outlineIcon('router', -72, -31, 24)}
+        <text class="venn-node-title" x="-40" y="-13">Wi-Fi 路由器</text>
+        <text class="venn-node-ip" x="-72" y="14">192.168.1.1</text>
+        <text class="venn-node-sub" x="-72" y="34">内网 ↔ 公网出口</text>
+      </g>
+
+      <!-- 观众手机：随步骤从左圆平滑滑动到右圆 -->
+      <g class="venn-phone-mover">
+        <g class="venn-node venn-phone tone-client">
+          <rect x="-90" y="-38" width="180" height="76" rx="6"/>
+          ${outlineIcon('device-mobile', -76, -26, 24)}
+          <text class="venn-node-title" x="-44" y="-8">观众手机</text>
+          <text class="venn-node-ip venn-phone-ip--lan" x="-76" y="20">192.168.1.23</text>
+          <text class="venn-node-ip venn-phone-ip--pub" x="-76" y="20">移动数据（公网）</text>
+        </g>
+      </g>
+
+      <!-- 远端公网网站示意 -->
+      <g class="venn-node tone-net venn-remote" transform="translate(716 446)">
+        <rect x="-86" y="-34" width="172" height="68" rx="6"/>
+        ${outlineIcon('world', -72, -22, 22)}
+        <text class="venn-node-title" x="-42" y="-5">公网网站</text>
+        <text class="venn-node-sub" x="-72" y="20">如 bilibili.com</text>
+      </g>
+    </svg>`;
+}
 
 export const networkSlides = [
     // P16
@@ -61,25 +137,34 @@ export const networkSlides = [
         chapter: 3,
         title: '同一个局域网里，手机怎么找到投票电脑？',
         layout: 'demo',
-        body: `<div class="stack">
-          <figure class="lan-topology" aria-label="局域网示意图：观众手机经 Wi-Fi 路由器访问主讲机，投票请求不经过互联网">
-            <div class="lan-outside">${tile('互联网（公网）', '', 'net', 'world')}<p>访问公网网站的路径</p></div>
-            <div class="lan-boundary">
-              <div class="lan-heading"><h3 class="mini-heading">活动 Wi-Fi · 局域网示意</h3><p>本例网段 <code>192.168.1.0/24</code></p></div>
-              <div class="lan-path">
-                ${tile('观众手机', '<code><b>192.168.1</b>.23</code>', 'client', 'device-mobile')}
-                <div class="lan-arrow"><span>扫码请求</span><i aria-hidden="true"></i></div>
-                <div class="lan-gateway">${tile('Wi-Fi 路由器', '<code><b>192.168.1</b>.1</code>（内网侧）', 'access', 'router')}</div>
-                <div class="lan-arrow"><span>在内网转发</span><i aria-hidden="true"></i></div>
-                ${tile('主讲机 · 投票站', '<code><b>192.168.1</b>.42</code><span>投票入口 <code>:4173/vote/</code></span>', 'app', 'device-desktop')}
-              </div>
-              <div class="lan-subnet"><p><strong>怎么认出同一网段？</strong> 本例 <code>/24</code> 表示前三段 <code>192.168.1</code> 相同，最后一段区分设备。</p><p>可分给设备的地址：<code>192.168.1.1</code> ～ <code>192.168.1.254</code></p></div>
-            </div>
-            <figcaption class="caption">常见私有 IPv4 地址范围：<code>10.x.x.x</code>、<code>172.16.x.x</code>～<code>172.31.x.x</code>、<code>192.168.x.x</code></figcaption>
+        body: `<div class="lan-split" data-step-still>
+          <figure class="lan-venn-panel">
+            ${lanVennVisual()}
+            <figcaption class="caption">常见私有 IPv4：<code>10.x.x.x</code>、<code>172.16.x.x</code>～<code>172.31.x.x</code>、<code>192.168.x.x</code></figcaption>
           </figure>
-          ${note('框内扫码不经过公网；切到移动数据，不能用这个私有 IP 直接找到主讲机。')}
+          <div class="lan-explain">
+            <div class="lan-card lan-card--step0">
+              <p class="visual-label">① 为什么是同一个“圈”？</p>
+              <p>手机 <code>192.168.1.23</code>、路由器 <code>.1</code>、主讲机 <code>.42</code> 落在同一网段 <code>192.168.1.0/24</code>。</p>
+              <p class="caption">本例 <code>/24</code> 表示前三段相同（像楼号），最后一段 <code>.1</code>～<code>.254</code> 区分设备（像房间号）。</p>
+            </div>
+            <div class="lan-card lan-card--step1">
+              <p class="visual-label">② 路由器踩在交集上</p>
+              <p>扫码请求留在左圆：手机 → 路由器 → 主讲机，<strong>不用出门去公网</strong>。</p>
+              <p class="caption">只有刷公网网站时，路由器才会替你跨到右边的互联网。</p>
+            </div>
+            <div class="lan-card lan-card--step2">
+              <p class="visual-label">③ 关 Wi-Fi 改用移动数据呢？</p>
+              <p>手机跳进了右边的公网，和主讲机不再同圈；公网不会把私有地址 <code>192.168.1.42</code> 路由回教室。</p>
+            </div>
+            <div class="lan-step-notes">
+              ${stepOnly(0, note('先认网段：前三段相同，说明三台设备都在这个局域网里。'))}
+              ${stepOnly(1, note('同网扫码不经过公网；路由器同时连着内网和公网。'))}
+              ${stepOnly(2, note('切到移动数据后手机离开局域网，必须有公网入口才能连上。'))}
+            </div>
+          </div>
         </div>`,
-        notes: `<p>从框和三个图标讲起：这是一张简化的活动 Wi-Fi 图，不是现场校园网拓扑。<code>.23</code> 是观众手机，<code>.1</code> 是 Wi-Fi 路由器的内网地址，<code>.42</code> 是主讲机。先让听众找三个地址相同的部分，再揭晓本例 <code>/24</code> 固定前三段 <code>192.168.1</code>，最后一段用来区分设备。<code>.0</code> 代表网段本身，<code>.255</code> 是广播地址，不分给单台设备；别把“看前三段”当成适用于所有网段的规则。</p><p>沿实线走一遍：手机扫 <code>http://192.168.1.42:4173/vote/</code>，经路由器的 Wi-Fi 接入和内网转发到主讲机，不用沿虚线出互联网。顺口提醒：同 Wi-Fi 也可能被隔离或防火墙挡住，服务也得接收内网连接。</p><p>问：关 Wi-Fi，改走移动数据还能用这条链接吗？别的网络也可以有一台 <code>.42</code>，公网不会把这个私有地址直接路由回教室；校外访问需要另给公网入口。只在彩排验证为内网模式时现场切网，否则照图讲。</p>`,
+        notes: `<p>用三步推进维恩图：① 先看左圆和三台设备，让观众找出共同前缀 <code>192.168.1</code>，再解释本例 <code>/24</code> 固定前三段、最后一段 <code>.1</code>～<code>.254</code> 区分设备（<code>.0</code> 是网段、<code>.255</code> 是广播；别把“看前三段”当成所有网段的通则）。</p><p>② 点下一步：亮出局域网内转发路径，路由器正好踩在局域网与公网的交界处——扫码投票一直在左圆里完成，不需要互联网；顺口提醒同 Wi-Fi 也可能被隔离或防火墙挡住，服务也得监听内网连接。</p><p>③ 再点下一步：手机平滑滑出局域网进入右侧公网（切移动数据），红色阻断提示公网不会路由私有 IP，自然引出下一页的公网入口与域名。只在彩排验证为内网模式时现场切网，否则照图讲。</p>`,
     }),
     // P20
     teaching({

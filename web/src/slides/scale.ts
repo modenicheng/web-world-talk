@@ -115,11 +115,6 @@ const cascade: DistributionFrame[] = [
     { online: 0, title: '五台都失效，切流失去作用', explanation: '已无可用路径，请求停在调度端，无法下发。' },
 ];
 
-function processBoundary(label: string, contents: string): string {
-    return `<div class="process-boundary">
-      <p class="visual-label">${label}</p>${contents}</div>`;
-}
-
 function destinations(): string {
     return `<div class="service-destinations">
       ${tile('账号', '', 'app', 'device-desktop')}${tile('稿件', '', 'app', 'file-code')}${tile('评论', '', 'app', 'api')}
@@ -127,14 +122,13 @@ function destinations(): string {
 }
 
 function apiRoute(mediated: boolean): string {
-    const connector = (paths: string) => `<svg aria-hidden="true" viewBox="0 0 440 50" width="100%" height="50" class="service-connector">
+    const connector = (paths: string) => `<svg aria-hidden="true" viewBox="0 0 440 42" width="100%" height="42" class="service-connector">
       <path d="${paths}" fill="none" stroke="var(--access)" stroke-width="2.5"/>
     </svg>`;
-    const line = connector('M220 0 V44 m-6 -6 l6 6 l6 -6');
-    const branch = connector('M220 0 V22 H74 V44 m-6 -6 l6 6 l6 -6 M220 22 V44 m-6 -6 l6 6 l6 -6 M220 22 H366 V44 m-6 -6 l6 6 l6 -6');
+    const line = connector('M220 0 V36 m-6 -6 l6 6 l6 -6');
+    const branch = connector('M220 0 V19 H74 V36 m-6 -6 l6 6 l6 -6 M220 19 V36 m-6 -6 l6 6 l6 -6 M220 19 H366 V36 m-6 -6 l6 6 l6 -6');
     return `${tile('视频页', '', 'client', 'video')}
-      ${mediated ? `${line}${tile('API 网关', '统一接入、转发，可做鉴权和限流', 'access', 'router')}
-        ${line}${tile('BFF', '为当前页面聚合、裁剪数据', 'app', 'api')}` : ''}
+      ${mediated ? `${line}${tile('API 网关', '统一接入、转发与鉴权限流，按页面聚合数据', 'access', 'router')}` : ''}
       ${branch}${destinations()}`;
 }
 
@@ -147,6 +141,122 @@ const figurePanel = `<figure class="incident-figure">
           <p class="caption">11 月 12 日，横轴为 UTC。红色＝异常；浅蓝＝无健康数据（网关无响应）。</p>
         </figcaption>
       </figure>`;
+
+function ddosVisual(): string {
+    const attackPaths = [
+        'M 134 42 C 260 42 320 68 418 76',
+        'M 134 92 C 258 92 316 110 418 116',
+        'M 134 148 C 258 148 316 138 418 136',
+        'M 134 198 C 260 198 320 170 418 164',
+    ];
+    const legitPaths = [
+        'M 134 120 H 418',
+        'M 588 120 H 810',
+    ];
+    return `<svg class="ddos-diagram" viewBox="0 0 980 240" role="img" aria-label="DDoS 边缘清洗动画：左侧大量红色异常请求与绿色正常请求同时涌入，中间 CDN 边缘节点拦截并清洗异常流量，仅放行正常请求回源站。">
+      <!-- 左侧源头 -->
+      <g class="tone-fault">
+        <rect x="14" y="18" width="120" height="70" rx="5" fill="var(--fault-bg)" stroke="var(--fault)" stroke-width="1.6"/>
+        <text x="74" y="48" text-anchor="middle" font-size="19" font-weight="700" fill="var(--fault)">异常流量</text>
+        <text x="74" y="72" text-anchor="middle" font-size="15" fill="var(--fault)">海量垃圾请求</text>
+      </g>
+      <g class="tone-app">
+        <rect x="14" y="96" width="120" height="48" rx="5" fill="var(--app-bg)" stroke="var(--app)" stroke-width="1.6"/>
+        <text x="74" y="126" text-anchor="middle" font-size="19" font-weight="700" fill="var(--app)">正常用户</text>
+      </g>
+      <g class="tone-fault">
+        <rect x="14" y="152" width="120" height="70" rx="5" fill="var(--fault-bg)" stroke="var(--fault)" stroke-width="1.6"/>
+        <text x="74" y="182" text-anchor="middle" font-size="19" font-weight="700" fill="var(--fault)">异常流量</text>
+        <text x="74" y="206" text-anchor="middle" font-size="15" fill="var(--fault)">分散涌向入口</text>
+      </g>
+
+      <!-- 轨道线 -->
+      <g fill="none">
+        ${attackPaths.map((d) => `<path d="${d}" class="ddos-attack-track"/>`).join('')}
+        <path d="${legitPaths[0]}" class="ddos-legit-track"/>
+        <path d="${legitPaths[1]}" class="ddos-legit-track"/>
+        <path d="M 800 113 L 810 120 L 800 127" stroke="var(--app)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+
+      <!-- 动态数据包：异常红菱形在盾牌边缘被拦截消散；正常绿圆点穿过盾牌到达源站 -->
+      <g aria-hidden="true">
+        ${attackPaths.map((d, i) => [0, 1, 2].map((k) => `<g class="ddos-packet ddos-packet--attack" style="--ddos-path: path('${d}'); --ddos-delay: ${i * 220 + k * 720}ms">
+          <path d="M 0 -6.5 L 6.5 0 L 0 6.5 L -6.5 0 Z"/>
+        </g>`).join('')).join('')}
+        ${[0, 1, 2].map((k) => `<circle class="ddos-packet ddos-packet--legit-in" r="6" style="--ddos-path: path('${legitPaths[0]}'); --ddos-delay: ${k * 900}ms"/>`).join('')}
+        ${[0, 1, 2].map((k) => `<circle class="ddos-packet ddos-packet--legit-out" r="6" style="--ddos-path: path('${legitPaths[1]}'); --ddos-delay: ${k * 900 + 380}ms"/>`).join('')}
+        ${[76, 116, 136, 164].map((y, i) => `<g class="ddos-block-burst" transform="translate(414 ${y})" style="--ddos-delay: ${i * 220 + 620}ms">
+          <path d="M -6 -6 L 6 6 M 6 -6 L -6 6"/>
+        </g>`).join('')}
+      </g>
+
+      <!-- 中间 CDN 边缘清洗节点 -->
+      <g class="tone-access">
+        <rect x="422" y="34" width="166" height="172" rx="8" fill="var(--access-bg)" stroke="var(--access)" stroke-width="2.4"/>
+        <g color="var(--access)">${outlineIcon('shield-lock', 491, 56, 28)}</g>
+        <text x="505" y="112" text-anchor="middle" font-size="21" font-weight="700" fill="var(--access)">CDN 边缘节点</text>
+        <text x="505" y="142" text-anchor="middle" font-size="16" fill="var(--muted)">分散吸收 · 限流清洗</text>
+        <text x="505" y="172" text-anchor="middle" font-size="15" font-weight="600" fill="var(--fault)">× 拦截垃圾请求</text>
+      </g>
+
+      <!-- 右侧标签与源站 -->
+      <text x="699" y="103" text-anchor="middle" font-size="16" font-weight="600" fill="var(--app)">仅放行合法回源</text>
+      <g class="tone-app">
+        <rect x="812" y="64" width="154" height="112" rx="6" fill="var(--app-bg)" stroke="var(--app)" stroke-width="2"/>
+        <g color="var(--app)">${outlineIcon('server', 876, 82, 26)}</g>
+        <text x="889" y="132" text-anchor="middle" font-size="21" font-weight="700" fill="var(--app)">源站受保护</text>
+        <text x="889" y="158" text-anchor="middle" font-size="15" fill="var(--muted)">正常处理业务</text>
+      </g>
+    </svg>`;
+}
+
+function archCompareVisual(kind: 'monolith' | 'micro'): string {
+    if (kind === 'monolith') {
+        return `<svg class="arch-compare-svg arch-compare-svg--monolith" viewBox="0 0 540 310" role="img" aria-label="单体进程动画：投票、留言、发通知跑在同一个后端进程内。当发通知模块崩溃时，整个进程停止，投票与留言一起不可用。">
+          <g class="ac-frame ac-monolith-frame">
+            <rect x="148" y="16" width="374" height="278" rx="8"/>
+            <text class="ac-frame-title" x="168" y="46">同一个后端进程 · 一起发布</text>
+            <text class="ac-crash-badge" x="168" y="46">× 整个后端进程崩溃，全部停机</text>
+          </g>
+          ${[
+              { y: 84, label: '投票', sub: '校验、计票', cls: 'ac-mod--vote' },
+              { y: 164, label: '留言', sub: '接收留言', cls: 'ac-mod--msg' },
+              { y: 244, label: '发通知', sub: '处理消息', cls: 'ac-mod--notify' },
+          ].map(({ y, label, sub, cls }, i) => `
+            <path class="ac-track ac-track--${i}" d="M 18 ${y} H 178"/>
+            <path class="ac-arrow ac-track--${i}" d="M 170 ${y - 6} L 178 ${y} L 170 ${y + 6}"/>
+            <circle class="ac-dot ac-dot--mono-${i}" r="5.5" style="--ac-path: path('M 18 ${y} H 178'); --ac-delay: ${i * 320}ms"/>
+            <g class="ac-block-x ac-block-x--mono-${i}" transform="translate(132 ${y})"><path d="M -7 -7 L 7 7 M 7 -7 L -7 7"/></g>
+            <g class="ac-unit ${cls}" transform="translate(182 ${y - 28})">
+              <rect width="318" height="56" rx="5"/>
+              <text class="ac-unit-name" x="18" y="34">${label}</text>
+              <text class="ac-unit-sub" x="114" y="34">${sub}</text>
+              <text class="ac-unit-state ac-state-ok" x="300" y="34" text-anchor="end">运行中</text>
+              <text class="ac-unit-state ac-state-down" x="300" y="34" text-anchor="end">${i === 2 ? '× 异常崩溃' : '× 跟着停机'}</text>
+            </g>
+          `).join('')}
+        </svg>`;
+    }
+    return `<svg class="arch-compare-svg arch-compare-svg--micro" viewBox="0 0 540 310" role="img" aria-label="微服务进程动画：投票、留言、发通知分别在三个独立进程中运行。发通知进程故障时，投票与留言仍照常接单；但若存在同步依赖，故障仍可能沿调用链回传。">
+      ${[
+          { y: 66, title: '投票进程', sub: '校验、计票', cls: 'ac-proc--vote', failed: false },
+          { y: 158, title: '留言进程', sub: '接收留言', cls: 'ac-proc--msg', failed: false },
+          { y: 250, title: '通知进程', sub: '处理消息', cls: 'ac-proc--notify', failed: true },
+      ].map(({ y, title, sub, cls, failed }, i) => `
+        <path class="ac-track ac-track--micro-${i}" d="M 18 ${y} H 158"/>
+        <path class="ac-arrow ac-track--micro-${i}" d="M 150 ${y - 6} L 158 ${y} L 150 ${y + 6}"/>
+        <circle class="ac-dot ac-dot--micro-${i}" r="5.5" style="--ac-path: path('M 18 ${y} H 158'); --ac-delay: ${i * 320}ms"/>
+        ${failed ? `<g class="ac-block-x ac-block-x--micro-notify" transform="translate(114 ${y})"><path d="M -7 -7 L 7 7 M 7 -7 L -7 7"/></g>` : ''}
+        <g class="ac-proc ${cls}" transform="translate(162 ${y - 38})">
+          <rect width="360" height="76" rx="7"/>
+          <text class="ac-unit-name" x="18" y="32">${title}</text>
+          <text class="ac-unit-sub" x="18" y="58">${sub}</text>
+          <text class="ac-unit-state ac-state-ok" x="342" y="44" text-anchor="end">运行中</text>
+          <text class="ac-unit-state ac-state-down" x="342" y="44" text-anchor="end">${failed ? '× 单独故障' : '✓ 照常接单'}</text>
+        </g>
+      `).join('')}
+    </svg>`;
+}
 
 function cdnVisual(): string {
     const cities = ['北京', '上海', '广州'];
@@ -183,9 +293,14 @@ export const scale = [
             { stage: 'S6', focus: ['frontend', 'cdn', 'media-origin', 'frontend-cdn', 'cdn-media-origin'], label: '把可复用内容放到离用户更近的边缘节点' },
         ],
         body: `<div class="stack" data-step-still>
-          ${stepOnly(0, '<p class="visual-label">三地用户都向远端源站取同一份内容：路远易白屏、源站先吃紧</p>')}
-          ${stepOnly(1, '<p class="visual-label">加入 CDN（内容分发网络）：先问附近边缘节点</p>')}
-          ${cdnVisual()}
+          <div class="cdn-intro-top">
+            <figure class="cdn-meme"><img src="${cdnAustraliaMeme}" width="515" height="640" alt="面试梗图：网页在澳大利亚加载 80 毫秒，在印度加载 600 毫秒，回答说把用户送到澳大利亚。" /><figcaption class="caption">搬不动用户，就把内容搬近。</figcaption></figure>
+            <div class="cdn-diagram-wrap">
+              ${stepOnly(0, '<p class="visual-label">三地都直连远端源站：路远易白屏、源站先吃紧</p>')}
+              ${stepOnly(1, '<p class="visual-label">加入 CDN（内容分发网络）：先问附近边缘节点</p>')}
+              ${cdnVisual()}
+            </div>
+          </div>
           <div class="cdn-usecases">
             ${tile('前端页面资源', 'HTML / CSS / JS 几乎不变', 'client', 'file-code')}
             ${tile('大包体与视频', '《原神》包体、图片、视频', 'data', 'video')}
@@ -193,104 +308,79 @@ export const scale = [
           </div>
           ${note('先把不怎么变的流量挡在源站之外：缩短路程、省下源站带宽。')}
         </div>`,
-        notes: `<p><strong>35:00–37:00｜</strong>先回扣关后端和公网部署：前后端分离后，前端文件对所有用户几乎一样，只有业务数据在变。人多了，为什么还要自己的源站反复把同一份前端发十万遍？远端用户打开慢、半天白屏，怎么加快？</p><p>大文件同理：比如《原神》几十 GB 的游戏包体下载，或高清视频，全都直连源站既扛不住带宽，也保证不了各地下载速度；榜单、配置这类对秒级实时不敏感的 API 也可以短时缓存。推进到边缘节点：命中直接返回，未命中才回源。地名仅用来展示地理分布。</p>`,
+        notes: `<p><strong>35:00–37:00｜</strong>先用左边的澳洲面试梗图开场：“网页在澳大利亚 80ms、印度 600ms 怎么改？把用户运到澳大利亚。”搬不动用户，所以把内容搬到用户旁边。</p><p>再回扣前后端分离和公网部署：前端文件发布后几乎不变，只有业务数据在变。人多了，为什么还要源站把同一份前端发十万遍？大文件同理：比如《原神》几十 GB 的游戏包体下载或高清视频，全都直连源站既扛不住带宽，也保证不了各地下载速度；榜单、公告这类低时效 API 也可短时缓存。推进到边缘节点：命中直接返回，未命中才回源。地名仅用来展示地理分布。</p>`,
     }),
     // P23
     teaching({
         title: 'CDN 能兜住什么，又兜不住什么？', chapter: 4,
         arch: { stage: 'S6', focus: ['frontend', 'cdn', 'frontend-cdn', 'ingress', 'backend'], label: 'CDN 挡在前面；动态裁决仍回源站' },
         body: `<div class="stack">
-          <div class="cdn-defense-layout">
-            <figure class="cdn-meme"><img src="${cdnAustraliaMeme}" width="515" height="640" alt="面试梗图：网页在澳大利亚加载 80 毫秒，在印度加载 600 毫秒，回答说把用户送到澳大利亚。" /><figcaption class="caption">搬不动用户，就把内容搬近。</figcaption></figure>
-            <div class="stack">
-              <div class="ddos-box">
-                <p class="visual-label">有人发起 DDoS 攻击怎么办？</p>
-                <p><strong>DDoS（分布式拒绝服务）</strong>：攻击者控制大量设备，同时向入口灌入海量垃圾请求，企图占满带宽或计算资源，让正常用户进不来。</p>
-                ${flow(tile('海量异常流量', '分散涌向各地节点', 'fault', 'network'), tile('CDN 边缘吸收过滤', '按规则清洗、限流', 'access', 'shield-lock'), tile('源站受保护', '只收合法回源请求', 'app', 'server'))}
-              </div>
-              <div class="cdn-limits">
-                ${tile('CDN 能替你扛的', '静态文件、大文件下载、可缓存数据、边缘清洗部分攻击流量', 'access')}
-                ${tile('仍必须回源站的', '投票提交、登录鉴权、扣款等需要后端实时裁决与写库的操作', 'app')}
-              </div>
-            </div>
+          <div class="ddos-box">
+            <p class="visual-label">有人发起 DDoS 攻击怎么办？</p>
+            <p><strong>DDoS（分布式拒绝服务）</strong>：攻击者控制大量设备，同时向入口灌入海量垃圾请求，企图占满带宽或计算资源，让正常用户进不来。</p>
+            ${ddosVisual()}
           </div>
-          ${note('CDN 先替源站减负并吸收部分攻击，但不代替后端算账，也不能防住所有攻击。')}
+          <div class="cdn-limits">
+            ${tile('CDN 能替你扛的', '静态文件、大文件下载、可缓存数据，以及边缘清洗一部分攻击流量', 'access')}
+            ${tile('仍必须回源站的', '投票提交、登录鉴权、扣款等需要后端实时裁决与写库的操作', 'app')}
+          </div>
         </div>`,
-        notes: `<p><strong>37:00–39:00｜</strong>先用左边的澳洲梗图轻松收一下「为什么叫就近分发」：把用户运到澳大利亚显然不现实，所以用 CDN 把内容副本放到用户附近。</p><p>再引出 DDoS（Distributed Denial of Service，分布式拒绝服务）：攻击者操控很多机器同时发垃圾请求把入口堵死。CDN 分布在各地、带宽大，可以在边缘先吸收、限流、过滤掉一部分异常流量，并隐藏源站真实地址；但遇到超大流量、绕过 CDN 直打源站 IP，或打向无法缓存的动态接口时，并不能靠 CDN 一劳永逸。</p><p>过渡：可缓存的流量分走了，剩下的都是必须由后端实时处理的请求——如果投票和业务请求本身还是多到一台扛不住呢？</p>`,
+        notes: `<p><strong>37:00–39:00｜</strong>引出 DDoS（Distributed Denial of Service，分布式拒绝服务）：攻击者操控很多机器同时发垃圾请求把入口堵死。CDN 分布在各地、带宽大，可以在边缘先吸收、限流、过滤掉一部分异常流量，并隐藏源站真实地址；但遇到超大流量、绕过 CDN 直打源站 IP，或打向无法缓存的动态接口时，并不能靠 CDN 一劳永逸。</p><p>明确边界：投票提交、登录鉴权、扣款等必须回源站由后端实时裁决。过渡：静态和可缓存流量分走了，剩下的动态投票请求还是多到一台后端忙不过来，靠多跑几台加负载均衡怎么扛、坏一台又怎么接住？</p>`,
     }),
     // P24
-    teaching({
-        title: '一台忙不过来：升级一台，还是多跑几台？', chapter: 4,
-        arch: [{ stage: 'S6', focus: ['backend'], label: '动态业务仍由一台后端承担' }, { stage: 'S7', focus: ['load-balancer', 'backend-replicas', 'database', 'load-balancer-backend-replicas', 'backend-replicas-database'], label: '对外仍是同一个入口' }],
-        body: `<div class="stack">
-          <p class="visual-label">剩下的动态投票请求还是越来越多</p>
-          ${stepOnly(0, flow(tile('动态请求持续增加', '', 'client'), tile('单台后端到达容量上限', '后续请求等待', 'app')))}
-          ${revealAt(1, compare(
-              `<div class="mini-heading">纵向扩展</div>
-                ${tile('一台换成更强的一台', '增加 CPU、内存等单机资源', 'app')}
-                <p class="caption">改动少；仍有单机上限，也仍怕这一台坏掉。</p>`,
-              `<div class="mini-heading">横向扩展</div>
-                ${tile('同一后端运行多份', '由负载均衡分配请求', 'app')}
-                <p class="caption">能分摊请求；票数仍须写入同一份可信记录。</p>`,
-          ))}
-          ${revealAt(1, note('后端多跑几台，不等于数据库也扩了容。'))}
-        </div>`,
-        notes: `<p><strong>39:00–40:30｜</strong>静态文件和大内容已由 CDN 分流，但每一次提交投票都必须回后端校验和记账。访问量大到一台后端忙不过来怎么办？</p><p>纵向是给一台加资源，横向是多跑同一应用。负载均衡负责分配，票数不能由各台在内存各记各的。比较完转到下一页，看坏一台时请求怎么走。</p>`,
-    }),
-    // P25
     teaching({
         title: '坏一台，剩下的机器能接住吗？', chapter: 4, layout: 'demo',
         arch: { stage: 'S7', focus: ['load-balancer', 'backend-replicas', 'load-balancer-backend-replicas'], label: '负载均衡把请求分给多个后端' },
         body: `<div class="stack" data-step-still>
-          <p class="visual-label">案例：投票后端故障转移</p>
+          <p class="visual-label">案例：多台投票后端分担请求与故障转移</p>
           ${failover.map((frame, i) => stepOnly(i, distribution('投票实例', backendCount, frame))).join('')}
           <p class="caption">圆点是下发的请求，红色菱形是未获响应的请求。负荷条中线是单台额定容量。</p>
         </div>`,
-        notes: `<p><strong>40:30–41:45｜</strong>依次点：三台正常 → 一台停止响应但尚未摘除 → 健康检查摘除、剩余健康实例接管新请求。每步演示同一批请求，负荷条假设总需求恒定、每个请求代价相同。</p><p>问“用户一定完全无感吗？”不一定：已经发到坏节点的请求可能失败；并且要有容量才能接手。等量请求不代表等量工作，尤其是读统计和写票成本不同的时候。</p>`,
+        notes: `<p><strong>39:00–41:00｜</strong>先用一句话带过扩容：单台动态后端扛不住，就多跑几份（横向扩展），前面放负载均衡把请求分摊出去，票数仍写进同一份共享数据库。再依次点：三台正常 → 一台停止响应但尚未摘除 → 健康检查摘除、剩余健康实例接管新请求。</p><p>问“用户一定完全无感吗？”不一定：已经发到坏节点的请求可能失败；并且要有余量才能接手；后端扩容也不等于数据库自动扩容。</p>`,
     }),
-    // P26
+    // P25
     teaching({
         title: '单体与微服务，差别在进程边界', chapter: 4,
         arch: { stage: 'S8', focus: ['business-services', 'load-balancer-business-services'], label: '把不同职责放进可独立部署的服务' },
-        body: `<div class="stack">
+        body: `<div class="stack" data-step-still>
+          <div class="arch-compare-head">
+            ${stepOnly(0, '<p class="visual-label">① 正常运行时：投票、留言、发通知都在接单</p>')}
+            ${stepOnly(1, '<p class="visual-label fault-text">② 当“发通知”模块发生崩溃：看左右两边的区别</p>')}
+          </div>
           ${compare(
               `<div class="mini-heading">单体</div>
-              ${processBoundary('一个后端进程 · 一起发布', `<div class="process-units">${tile('投票', '', 'app')}${tile('留言', '', 'app')}${tile('发通知', '', 'app')}</div>`)}
-              <p class="caption">模块可以分开写，但进程崩溃可能一起停。</p>`,
+              ${archCompareVisual('monolith')}
+              <p class="caption">模块可以分开写，但共用一个进程，崩溃可能一起停。</p>`,
               `<div class="mini-heading">微服务</div>
-              <div class="process-units">
-                ${processBoundary('投票进程', '校验、计票')}
-                ${processBoundary('留言进程', '接收留言')}
-                ${processBoundary('通知进程', '处理消息')}
-              </div>
-              <p class="caption">可以各自发布；同步依赖仍可传递故障。</p>`,
+              ${archCompareVisual('micro')}
+              <p class="caption">可以各自独立部署；若存在同步依赖仍可传递故障。</p>`,
           )}
           <p class="caption">B 站稿件生产：大单体 → 分层架构 → 微服务。</p>
         </div>`,
         source: sourceLink(qcon, 'QCon 上海 2024 · B 站稿件生产架构演进'),
-        notes: `<p><strong>41:45–43:30｜</strong>指框：单体是多个模块共用一个进程/部署单元，不代表代码全在一个文件里；右边是可独立运行和部署的服务。也可以横向复制单体，这与按功能拆服务是两件事。</p><p>留十秒判断：必须等到通知发完，才告诉用户投票成功吗？共享进程退出会影响其余模块；拆开后若投票同步等待通知，故障仍可传回。合理隔离才有收益，代价是网络通信、联调、运维。</p><p>QCon 例子是稿件生产系统的公开演进，不是 B 站全站拓扑；左图的投票业务只是教学模型。</p>`,
+        notes: `<p><strong>41:00–43:00｜</strong>先停在正常运行帧：左边单体是三个模块共用一个进程/部署单元，右边微服务是三个独立进程。推进到故障帧：假设“发通知”崩了——左边整个进程停机、投票和留言请求全被拦下；右边只有通知进程挂了，投票和留言照常接单。</p><p>留十秒判断：必须等到通知发完，才告诉用户投票成功吗？若投票同步等待通知，故障仍可传回。合理隔离才有收益，代价是网络通信、联调、运维。QCon 例子是稿件生产系统的公开演进，不是 B 站全站拓扑。</p>`,
     }),
-    // P27
+    // P26
     teaching({
         title: '服务拆开了，谁来给页面拼数据？', chapter: 4, layout: 'interactive',
         arch: [
-            { stage: 'S8', focus: ['browser', 'business-services'], label: '业务已拆分，还没有增加适配层' },
-            { stage: 'S9', focus: ['ingress', 'api-adapter', 'business-services'], label: '统一接入，按页面需要编排数据' },
+            { stage: 'S8', focus: ['browser', 'business-services'], label: '业务已拆分，客户端直接找各服务' },
+            { stage: 'S9', focus: ['ingress', 'api-adapter', 'business-services'], label: '经 API 网关统一接入并聚合数据' },
         ],
-        body: `<div class="stack">
+        body: `<div class="stack api-gateway-slide">
           <p class="visual-label">同一个视频页需要账号、稿件、评论</p>
           ${compare(
               `<div class="mini-heading">客户端直接请求</div>${apiRoute(false)}
                 <p class="caption">手机分别调用，再自己拼结果。</p>`,
-              `<div class="mini-heading">统一接入与适配</div>
+              `<div class="mini-heading">引入 API 网关</div>
                 <div class="api-reveal">
                   ${stepOnly(0, `<p class="caption">能不能让同一个请求拿到页面需要的数据？</p>`)}
-                  ${revealAt(1, `${apiRoute(true)}<p class="caption">客户端只对接面向页面的接口。</p>`, { reserve: true })}
+                  ${revealAt(1, `${apiRoute(true)}<p class="caption">客户端只对接统一入口，由网关转发、鉴权并聚合数据。</p>`, { reserve: true })}
                 </div>`,
           )}
         </div>`,
         source: sourceLink(bilibiliApi, 'B 站工程分享 · API 网关从 0 到 1 的演进'),
-        notes: `<p><strong>43:30–44:45｜</strong>先停在直连状态：三个服务、三个请求，谁做聚合？推进到统一入口。API 网关负责通用的接入、路由和策略；BFF（Backend for Frontend，面向前端的后端）按这个终端或页面的需要组数据。职责不等同，工程上不一定是两个独立部署。</p><p>示意对照不是内部拓扑。收束：终端不必了解所有内部依赖，但更多流量会依赖统一入口。</p>`,
+        notes: `<p><strong>43:00–44:30｜</strong>先停在直连状态：三个服务、三个请求，手机挨个调用再自己拼结果，太繁琐。推进到 API 网关：由 API 网关统一接入、转发、做鉴权与限流，并按页面需要把账号、稿件、评论等数据聚合好再返回。</p><p>示意对照不是内部拓扑。收束：终端不必了解所有内部依赖，但更多流量会依赖这一层统一入口。</p>`,
     }),
     // P28
     teaching({

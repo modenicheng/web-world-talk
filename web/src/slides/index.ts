@@ -32,12 +32,15 @@ const links = [
     ['2021.07.13 我们是这样崩的', '哔哩哔哩技术官方复盘 · 授权转载', 'https://cloud.tencent.cn/developer/article/2251012'],
     ['Post Incident Report for Microsoft 365', 'Microsoft · EX1550543 / MO1550821 · 2026-11-20 · 公开镜像，第 7 页 Figure 1', 'https://www.365fanatic.com/wp-content/uploads/2026/11/postincidentreport-mo1550821.pdf?utm_source=chatgpt.com#page=7'],
 ];
-const questionSlide = teaching({ chapter: 6, layout: 'interactive', title: '你还有什么想弄明白的问题？',
+const questionSlide = teaching({ chapter: 6, layout: 'interactive', title: '谢谢大家',
     body: `<div class="question-and-sources">
-      <div class="poll-entry" data-question-entry><p class="mini-heading">举手提问</p></div>
+      <div class="closing-thanks">
+        <p class="closing-lead">欢迎现场举手提问与交流</p>
+        <p class="caption">从一次点击出发，祝你把看到的每一页都拆明白。</p>
+      </div>
       <section aria-labelledby="sources-title"><h2 class="visual-label" id="sources-title">参考资料</h2>
         <ol class="sources">${links.map(([title, caption, link], i) => `<li><span class="ref">[${i + 1}]</span><div><a href="${link}" target="_blank" rel="noopener noreferrer">${title}</a><p class="caption">${caption}</p></div></li>`).join('')}</ol>
       </section></div>`,
-    notes: '<p><strong>55:00–60:00｜</strong>先读两三个筛过的问题，再邀请现场提问。参考资料在本页底部，不占用问答时间。</p>' });
+    notes: '<p><strong>55:00–60:00｜</strong>致谢并邀请现场举手提问与交流。参考资料保留在页面底部。</p>' });
 
 export default [...opening, ...application, ...dataSlides, ...networkSlides, ...scale, ...mediaSlides, panorama, diagnostics, questionSlide];
