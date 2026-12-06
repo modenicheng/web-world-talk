@@ -1,5 +1,5 @@
 // Keep unchanged content still. Match the visual pieces in adjacent frames before revealing the next one.
-const visualUnit = '.tile, .metric, .caption, .mini-heading, .takeaway, .browser-preview, .film-segment, .media-diagram, .distribution-availability, .distribution-demand, .distribution-peer';
+const visualUnit = '.tile, .metric, .caption, .mini-heading, .takeaway, .browser-preview, .distribution-availability, .distribution-demand, .distribution-peer';
 export const motionPreference = window.matchMedia('(prefers-reduced-motion: no-preference)');
 const easing = 'cubic-bezier(.22, .7, .25, 1)';
 

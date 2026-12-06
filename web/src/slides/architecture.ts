@@ -52,13 +52,13 @@ const nodes = {
     'business-services':   { text: '业务服务群', layer: 3, tone: 'app', narrow: [325, 527], wide: [1208, 496], width: 180, first: 'S8' },
     database:              { text: '数据库', layer: 4, tone: 'data', narrow: [325, 612], wide: [1604, 496], width: 180, first: 'S3' },
     cdn:                   { text: 'CDN 边缘节点', layer: 2, tone: 'access', narrow: [558, 310], wide: [793, 99], width: 176, first: 'S6' },
-    'media-origin':        { text: '内容 / 媒体源站', layer: 4, tone: 'data', narrow: [558, 612], wide: [1604, 99], width: 196, first: 'S6' },
+    'media-origin':        { text: '静态与文件源站', layer: 4, tone: 'data', narrow: [558, 612], wide: [1604, 99], width: 196, first: 'S6' },
 } satisfies Record<string, NodeSpec>;
 type NodeId = keyof typeof nodes;
 const nodeIcons: Record<NodeId, OutlineIcon> = {
     phone: 'device-mobile', 'phone-peer': 'device-desktop', browser: 'browser', frontend: 'code', network: 'world', dns: 'search',
     'local-file': 'file-code', ingress: 'shield-lock', 'load-balancer': 'network', 'api-adapter': 'api', 'static-origin': 'file-code',
-    backend: 'server', 'backend-replicas': 'server', 'business-services': 'server', database: 'database', cdn: 'cloud', 'media-origin': 'video',
+    backend: 'server', 'backend-replicas': 'server', 'business-services': 'server', database: 'database', cdn: 'cloud', 'media-origin': 'file-code',
 };
 type Port = 'top' | 'right' | 'bottom' | 'left';
 type Route = readonly [Port, readonly Point[], Port];

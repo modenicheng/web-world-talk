@@ -1,5 +1,4 @@
 import '../../styles/scale.css';
-import figureAsset from '../assets/evidence/microsoft-figure-1.png';
 import cdnAustraliaMeme from '../assets/memes/cdn-australia.webp';
 import { teaching, stepOnly, revealAt, compare, flow, tile, note } from './_templates.js';
 import { outlineIcon } from './_icons.js';
@@ -7,8 +6,7 @@ import { outlineIcon } from './_icons.js';
 const qcon = 'https://qcon.infoq.cn/2024/shanghai/presentation/6138';
 const bilibiliApi = 'https://cloud.tencent.com/developer/article/2022190';
 const bilibiliIncident = 'https://cloud.tencent.cn/developer/article/2251012';
-const msReport = 'https://www.365fanatic.com/wp-content/uploads/2026/11/postincidentreport-mo1550821.pdf?utm_source=chatgpt.com';
-const msFigure = `${msReport}#page=7`;
+const msReport = 'https://www.365fanatic.com/wp-content/uploads/2026/11/postincidentreport-mo1550821.pdf';
 
 const sourceLink = (url: string, text: string) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${text}</a>`;
 
@@ -85,7 +83,7 @@ function distribution(prefix: string, total: number, frame: DistributionFrame): 
           ${peers.map((peer) => peer.dots).join('')}
           <rect x="380" y="8" width="240" height="62" rx="8" fill="${colors.live}" stroke="${colors.route}"/>
           <g color="${colors.route}">${outlineIcon('network', 432, 26, 26)}</g>
-          <text x="516" y="48" font-size="25" font-weight="650">请求调度</text>
+          <text x="516" y="48" font-size="25" font-weight="650">负载均衡</text>
           ${peers.map((peer) => peer.card).join('')}
         </g>
       </svg>
@@ -97,22 +95,22 @@ const backendCount = 3;
 const gatewayCount = 5;
 
 const failover: DistributionFrame[] = [
-    { online: 3, title: '三个实例共同接单', explanation: '请求从同一入口进入，依次分给三个实例。' },
-    { online: 2, pending: true, title: '一个实例停止响应', explanation: '调度仍把请求发给这台实例，但它已经无法响应。' },
-    { online: 2, title: '摘除故障实例，另外两台接手', explanation: '新请求只走两条可用路径，第三条路径不再接单。' },
+    { online: 3, title: '多跑几份后端，由负载均衡分摊请求（横向扩展）', explanation: '请求从统一入口进入，均匀分给三个相同实例；计票结果仍写入同一份共享数据库。' },
+    { online: 2, pending: true, title: '其中一台停止响应', explanation: '健康检查发现异常前，发往该实例的部分请求会失败或超时。' },
+    { online: 2, title: '摘除故障实例，其余两台接手新请求', explanation: '新流量改走两条健康路径；前提是剩余实例仍有容量余量。' },
 ];
 
 const cascadeFocus = ['ingress', 'load-balancer', 'ingress-load-balancer'];
 const cascadeDegraded = {
-    stage: 'S9', focus: cascadeFocus, status: { 'load-balancer': 'degraded' }, label: '故障在接入层扩散',
+    stage: 'S9', focus: cascadeFocus, status: { 'load-balancer': 'degraded' }, label: '故障在共享接入层扩散',
 } as const;
 
 const cascade: DistributionFrame[] = [
-    { online: 5, title: '五台网关都能接单', explanation: '请求分给五台网关，彼此相同的潜伏缺陷还未触发。' },
-    { online: 4, title: '一台失效，流量转给其余四台', explanation: '请求只沿四条可用路径下发，每台分到的请求变多。' },
-    { online: 2, stressed: true, title: '相同缺陷被触发，只剩两台', explanation: '高负载下又有两台失效，全部请求改走剩下两条路径。' },
-    { online: 1, stressed: true, title: '最后一台接到全部流量', explanation: '所有请求都发往同一台，已超出它的额定容量。' },
-    { online: 0, title: '五台都失效，切流失去作用', explanation: '已无可用路径，请求停在调度端，无法下发。' },
+    { online: 5, title: '五台网关共同接单', explanation: '流量均分给五台网关，共同潜伏的缺陷尚未触发。' },
+    { online: 4, title: '一台失效，流量转给其余四台', explanation: '请求改走四条可用路径，每台分到的负载随之升高。' },
+    { online: 2, stressed: true, title: '相同缺陷在高负载下触发，只剩两台', explanation: '其余机器陆续触发同一缺陷，全部流量压向最后两台。' },
+    { online: 1, stressed: true, title: '最后一台接到全部流量', explanation: '请求已远超单台额定容量，重启后接到积压流量也会再次失效。' },
+    { online: 0, title: '五台全部失效，自动切流反而放大故障', explanation: '冗余能应对独立故障，但无法消除共同缺陷；已存客户数据未受影响。' },
 ];
 
 function destinations(): string {
@@ -132,93 +130,15 @@ function apiRoute(mediated: boolean): string {
       ${branch}${destinations()}`;
 }
 
-const figurePanel = `<figure class="incident-figure">
-        <a href="${msFigure}" target="_blank" rel="noopener noreferrer" aria-label="查看微软最终报告第 7 页原图">
-          <img src="${figureAsset}" alt="微软最终报告 Figure 1：北美网关健康状态逐渐恶化，红色异常和浅蓝色无数据的部分逐渐扩大。" />
-        </a>
-        <figcaption>
-          <div class="mini-heading">北美网关 · Figure 1</div>
-          <p class="caption">11 月 12 日，横轴为 UTC。红色＝异常；浅蓝＝无健康数据（网关无响应）。</p>
-        </figcaption>
-      </figure>`;
-
-function ddosVisual(): string {
-    const attackPaths = [
-        'M 134 42 C 260 42 320 68 418 76',
-        'M 134 92 C 258 92 316 110 418 116',
-        'M 134 148 C 258 148 316 138 418 136',
-        'M 134 198 C 260 198 320 170 418 164',
-    ];
-    const legitPaths = [
-        'M 134 120 H 418',
-        'M 588 120 H 810',
-    ];
-    return `<svg class="ddos-diagram" viewBox="0 0 980 240" role="img" aria-label="DDoS 边缘清洗动画：左侧大量红色异常请求与绿色正常请求同时涌入，中间 CDN 边缘节点拦截并清洗异常流量，仅放行正常请求回源站。">
-      <!-- 左侧源头 -->
-      <g class="tone-fault">
-        <rect x="14" y="18" width="120" height="70" rx="5" fill="var(--fault-bg)" stroke="var(--fault)" stroke-width="1.6"/>
-        <text x="74" y="48" text-anchor="middle" font-size="19" font-weight="700" fill="var(--fault)">异常流量</text>
-        <text x="74" y="72" text-anchor="middle" font-size="15" fill="var(--fault)">海量垃圾请求</text>
-      </g>
-      <g class="tone-app">
-        <rect x="14" y="96" width="120" height="48" rx="5" fill="var(--app-bg)" stroke="var(--app)" stroke-width="1.6"/>
-        <text x="74" y="126" text-anchor="middle" font-size="19" font-weight="700" fill="var(--app)">正常用户</text>
-      </g>
-      <g class="tone-fault">
-        <rect x="14" y="152" width="120" height="70" rx="5" fill="var(--fault-bg)" stroke="var(--fault)" stroke-width="1.6"/>
-        <text x="74" y="182" text-anchor="middle" font-size="19" font-weight="700" fill="var(--fault)">异常流量</text>
-        <text x="74" y="206" text-anchor="middle" font-size="15" fill="var(--fault)">分散涌向入口</text>
-      </g>
-
-      <!-- 轨道线 -->
-      <g fill="none">
-        ${attackPaths.map((d) => `<path d="${d}" class="ddos-attack-track"/>`).join('')}
-        <path d="${legitPaths[0]}" class="ddos-legit-track"/>
-        <path d="${legitPaths[1]}" class="ddos-legit-track"/>
-        <path d="M 800 113 L 810 120 L 800 127" stroke="var(--app)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-      </g>
-
-      <!-- 动态数据包：异常红菱形在盾牌边缘被拦截消散；正常绿圆点穿过盾牌到达源站 -->
-      <g aria-hidden="true">
-        ${attackPaths.map((d, i) => [0, 1, 2].map((k) => `<g class="ddos-packet ddos-packet--attack" style="--ddos-path: path('${d}'); --ddos-delay: ${i * 220 + k * 720}ms">
-          <path d="M 0 -6.5 L 6.5 0 L 0 6.5 L -6.5 0 Z"/>
-        </g>`).join('')).join('')}
-        ${[0, 1, 2].map((k) => `<circle class="ddos-packet ddos-packet--legit-in" r="6" style="--ddos-path: path('${legitPaths[0]}'); --ddos-delay: ${k * 900}ms"/>`).join('')}
-        ${[0, 1, 2].map((k) => `<circle class="ddos-packet ddos-packet--legit-out" r="6" style="--ddos-path: path('${legitPaths[1]}'); --ddos-delay: ${k * 900 + 380}ms"/>`).join('')}
-        ${[76, 116, 136, 164].map((y, i) => `<g transform="translate(414 ${y})"><g class="ddos-block-burst" style="--ddos-delay: ${i * 220 + 620}ms">
-          <path d="M -6 -6 L 6 6 M 6 -6 L -6 6"/>
-        </g></g>`).join('')}
-      </g>
-
-      <!-- 中间 CDN 边缘清洗节点 -->
-      <g class="tone-access">
-        <rect x="422" y="34" width="166" height="172" rx="8" fill="var(--access-bg)" stroke="var(--access)" stroke-width="2.4"/>
-        <g color="var(--access)">${outlineIcon('shield-lock', 491, 56, 28)}</g>
-        <text x="505" y="112" text-anchor="middle" font-size="21" font-weight="700" fill="var(--access)">CDN 边缘节点</text>
-        <text x="505" y="142" text-anchor="middle" font-size="16" fill="var(--muted)">分散吸收 · 限流清洗</text>
-        <text x="505" y="172" text-anchor="middle" font-size="15" font-weight="600" fill="var(--fault)">× 拦截垃圾请求</text>
-      </g>
-
-      <!-- 右侧标签与源站 -->
-      <text x="699" y="103" text-anchor="middle" font-size="16" font-weight="600" fill="var(--app)">仅放行合法回源</text>
-      <g class="tone-app">
-        <rect x="812" y="64" width="154" height="112" rx="6" fill="var(--app-bg)" stroke="var(--app)" stroke-width="2"/>
-        <g color="var(--app)">${outlineIcon('server', 876, 82, 26)}</g>
-        <text x="889" y="132" text-anchor="middle" font-size="21" font-weight="700" fill="var(--app)">源站受保护</text>
-        <text x="889" y="158" text-anchor="middle" font-size="15" fill="var(--muted)">正常处理业务</text>
-      </g>
-    </svg>`;
-}
-
 function archCompareVisual(kind: 'monolith' | 'micro'): string {
     if (kind === 'monolith') {
         const entry = 'M 14 162 H 178';
         const routes = [
             { d: 'M 254 162 H 274 V 88 H 294', y: 88, label: '投票', sub: '校验、计票', cls: 'ac-mod--vote', badge: '× 跟着停机' },
-            { d: 'M 254 162 H 294', y: 162, label: '留言', sub: '接收留言', cls: 'ac-mod--msg', badge: '× 跟着停机' },
-            { d: 'M 254 162 H 274 V 236 H 294', y: 236, label: '发通知', sub: '处理消息', cls: 'ac-mod--notify', badge: '× 异常崩溃' },
+            { d: 'M 254 162 H 294', y: 162, label: '统计', sub: '查询结果', cls: 'ac-mod--msg', badge: '× 跟着停机' },
+            { d: 'M 254 162 H 274 V 236 H 294', y: 236, label: '发通知', sub: '发送消息', cls: 'ac-mod--notify', badge: '× 耗尽内存' },
         ];
-        return `<svg class="arch-compare-svg arch-compare-svg--monolith" viewBox="0 0 540 310" role="img" aria-label="单体进程动画：一路流量进入同一个后端进程，由进程内路由分发到投票、留言、发通知模块。当发通知模块崩溃时，先震动报错，随后整个进程崩溃停机，入口拒绝后续请求。">
+        return `<svg class="arch-compare-svg arch-compare-svg--monolith" viewBox="0 0 540 310" role="img" aria-label="单体进程动画：一路流量进入同一个后端进程，由进程内路由分发到投票、统计、发通知模块。当发通知模块耗尽内存导致致命故障时，整个进程崩溃停机，入口拒绝后续请求。">
           <!-- 单一外部入口流量 -->
           <text class="ac-entry-label" x="14" y="142">用户请求</text>
           <path class="ac-track ac-entry-track" d="${entry}"/>
@@ -231,8 +151,8 @@ function archCompareVisual(kind: 'monolith' | 'micro'): string {
           <g class="ac-monolith-shake">
             <g class="ac-frame ac-monolith-frame">
               <rect x="146" y="16" width="378" height="278" rx="8"/>
-              <text class="ac-frame-title" x="164" y="44">同一个后端进程 · 单一入口</text>
-              <text class="ac-crash-badge" x="164" y="44">× 发通知崩溃 → 整个进程停机</text>
+              <text class="ac-frame-title" x="164" y="44">同一个后端进程 · 共享内存与运行环境</text>
+              <text class="ac-crash-badge" x="164" y="44">× 局部致命错误 → 整个进程停机</text>
             </g>
 
             <!-- 进程内路由分发节点 -->
@@ -261,10 +181,10 @@ function archCompareVisual(kind: 'monolith' | 'micro'): string {
     const entry = 'M 14 162 H 124';
     const routes = [
         { d: 'M 200 162 H 224 V 74 H 254', y: 74, title: '投票进程', sub: '校验、计票', cls: 'ac-proc--vote', failed: false },
-        { d: 'M 200 162 H 254', y: 162, title: '留言进程', sub: '接收留言', cls: 'ac-proc--msg', failed: false },
-        { d: 'M 200 162 H 224 V 250 H 254', y: 250, title: '通知进程', sub: '处理消息', cls: 'ac-proc--notify', failed: true },
+        { d: 'M 200 162 H 254', y: 162, title: '统计进程', sub: '查询结果', cls: 'ac-proc--msg', failed: false },
+        { d: 'M 200 162 H 224 V 250 H 254', y: 250, title: '通知进程', sub: '发送消息', cls: 'ac-proc--notify', failed: true },
     ];
-    return `<svg class="arch-compare-svg arch-compare-svg--micro" viewBox="0 0 540 310" role="img" aria-label="微服务进程动画：一路流量经入口路由分发到三个独立进程。通知进程故障时仅该分支受阻，投票进程与留言进程照常接单。">
+    return `<svg class="arch-compare-svg arch-compare-svg--micro" viewBox="0 0 540 310" role="img" aria-label="微服务进程动画：一路流量经入口路由分发到三个独立进程。通知进程发生致命故障时仅该分支受阻，投票进程与统计进程照常接单。">
       <!-- 单一外部入口流量 -->
       <text class="ac-entry-label" x="14" y="142">用户请求</text>
       <path class="ac-track ac-micro-entry" d="${entry}"/>
@@ -323,169 +243,137 @@ function cdnVisual(): string {
 }
 
 export const scale = [
-    // P22
+    // P21
     teaching({
-        title: '同样一份文件，非得每次都回源站拿吗？', chapter: 4,
+        title: '同样一份静态文件，每次都要回源站拿吗？', chapter: 4,
         arch: [
-            { stage: 'S5', focus: ['frontend', 'network', 'ingress', 'static-origin'], label: '跨区访问同一台源站，远端用户加载慢' },
-            { stage: 'S5', focus: ['frontend', 'network', 'ingress', 'static-origin'], label: '各地用户都远程找同一台源站' },
+            { stage: 'S5', focus: ['frontend', 'network', 'ingress', 'static-origin'], label: '各地访问同一台源站，路远且带宽吃紧' },
+            { stage: 'S5', focus: ['frontend', 'network', 'ingress', 'static-origin'], label: '三地直连远端源站，重复传输同一份内容' },
             { stage: 'S6', focus: ['frontend', 'cdn', 'media-origin', 'frontend-cdn', 'cdn-media-origin'], label: '把可复用内容放到离用户更近的边缘节点' },
         ],
         body: `<div class="stack cdn-intro-stage" data-step-still>
           <div class="cdn-intro-top">
             <figure class="cdn-meme"><img src="${cdnAustraliaMeme}" width="515" height="640" alt="面试梗图：网页在澳大利亚加载 80 毫秒，在印度加载 600 毫秒，回答说把用户送到澳大利亚。" /></figure>
             <div class="cdn-diagram-wrap">
-              ${stepOnly(0, '<p class="visual-label">先想想：如果遇到图里的情况，你会怎么解决？</p>', { reserve: true })}
-              ${stepOnly(1, '<p class="visual-label">三地都直连远端源站：路远易白屏、源站先吃紧</p>')}
+              ${stepOnly(0, '<p class="visual-label">同一套页面在不同地区打开速度差很多，常见做法是什么？</p>', { reserve: true })}
+              ${stepOnly(1, '<p class="visual-label">各地直连远端源站：网络往返长、源站带宽先吃紧</p>')}
               ${stepOnly(2, '<p class="visual-label">加入 CDN（内容分发网络）：先问附近边缘节点</p>')}
               ${cdnVisual()}
             </div>
           </div>
           <div class="cdn-usecases">
-            ${tile('前端页面资源', 'HTML / CSS / JS 几乎不变', 'client', 'file-code')}
-            ${tile('大包体与视频', '《原神》包体、图片、视频', 'data', 'video')}
-            ${tile('低时效 API', '榜单、公告等短时可缓存数据', 'access', 'api')}
+            ${tile('前端页面资源', 'HTML / CSS / JS 发布后很少变', 'client', 'file-code')}
+            ${tile('大包体与图片视频', '游戏安装包、图片、视频文件', 'data', 'video')}
+            ${tile('低时效公共数据', '榜单、公告等短时可缓存结果', 'access', 'api')}
           </div>
-          <div class="cdn-takeaway">${note('先把不怎么变的流量挡在源站之外：缩短路程、省下源站带宽。')}</div>
+          <div class="cdn-takeaway">${note('CDN 负责把不变内容挡在边缘，也能分担一部分突发或异常流量；但提交投票、登录、扣款这类实时业务仍必须回源站由后端处理。')}</div>
         </div>`,
-        notes: `<p><strong>35:00–37:00｜</strong>分三步展开：① 先全区抛出澳洲面试梗图：“网页在澳大利亚 80ms、印度 600ms，怎么改？”留 10 秒问大家有什么解法。② 点下一步，梗图平滑缩回左侧，亮出三地直连源站的问题与三类可复用场景（前后端分离后的静态前端、《原神》几十 GB 包体与视频、低时效 API）。③ 再点下一步，加入 CDN 边缘缓存：命中就近返回，未命中才回源。地名仅用来展示地理分布。</p>`,
+        notes: `<p><strong>36:30–39:00｜</strong>分三步展开：① 先全区展示澳洲延迟梗图（80ms vs 600ms，回答“把用户送到澳大利亚”），停几秒让现场笑完。② 点下一步，梗图归位到左侧，亮出三地直连源站的问题与三类可复用场景（前后端分离后的静态前端、《原神》几十 GB 包体或视频、低时效榜单/公告）。③ 再点下一步，加入 CDN 边缘缓存：命中就近返回，未命中才回源。</p><p>收束边界：CDN 不仅缩短网络 I/O 往返、节省源站带宽，遇到突发流量或部分异常攻击流量时也能在边缘先挡掉一部分；但像提交投票、登录鉴权、下单扣款这类实时裁决绝不能交给缓存。引出下一页：把能缓存的流量挡在外面后，剩下的动态投票请求一台后端还是忙不过来，怎么办？</p>`,
+    }),
+    // P22
+    teaching({
+        title: '一台后端忙不过来，或者坏了一台怎么办？', chapter: 4, layout: 'demo',
+        arch: { stage: 'S7', focus: ['load-balancer', 'backend-replicas', 'load-balancer-backend-replicas', 'database'], label: '负载均衡把动态请求分给多台后端，共用数据库' },
+        body: `<div class="stack" data-step-still>
+          <p class="visual-label">案例：三台投票后端分担请求与故障转移</p>
+          ${failover.map((frame, i) => stepOnly(i, distribution('投票实例', backendCount, frame))).join('')}
+          <p class="caption">圆点是下发的请求，红色菱形是未获响应的请求。负荷条中线表示单台额定容量；后端加机器不等于数据库自动扩容。</p>
+        </div>`,
+        notes: `<p><strong>39:00–41:30｜</strong>先停在 Step 0 讲清横向扩展与负载均衡：把同一套投票后端多跑几份，前面放负载均衡按规则派发请求；票数依然写入同一份共享数据库，不能各记各的，后端多跑几台也不等于数据库自动扩容。</p><p>再推进到 Step 1 和 Step 2：一台停止响应 → 尚未摘除时发往该节点的请求会失败 → 健康检查将其摘除后，新请求转由剩余健康实例接手。强调两个前提：已经发到故障节点的请求仍可能失败；其余实例必须还有容量余量。</p>`,
     }),
     // P23
     teaching({
-        title: 'CDN 能兜住什么，又兜不住什么？', chapter: 4,
-        arch: { stage: 'S6', focus: ['frontend', 'cdn', 'frontend-cdn', 'ingress', 'backend'], label: 'CDN 挡在前面；动态裁决仍回源站' },
-        body: `<div class="stack">
-          <div class="ddos-box">
-            <p class="visual-label">有人发起 DDoS 攻击怎么办？</p>
-            <p><strong>DDoS（分布式拒绝服务）</strong>：攻击者控制大量设备，同时向入口灌入海量垃圾请求，企图占满带宽或计算资源，让正常用户进不来。</p>
-            ${ddosVisual()}
+        title: '功能越来越多，全写在一个程序里行不行？', chapter: 4,
+        arch: { stage: 'S8', focus: ['business-services', 'load-balancer-business-services'], label: '把不同职责拆成独立运行的服务' },
+        body: `<div class="stack" data-step-still>
+          <div class="arch-compare-head">
+            ${stepOnly(0, '<p class="visual-label">① 正常运行时：请求经入口分发到投票、统计、发通知</p>')}
+            ${stepOnly(1, '<p class="visual-label fault-text">② 发通知耗尽内存导致致命崩溃：单体整进程停机，微服务只停通知进程</p>')}
           </div>
-          <div class="cdn-limits">
-            ${tile('CDN 能替你扛的', '静态文件、大文件下载、可缓存数据，以及边缘清洗一部分攻击流量', 'access')}
-            ${tile('仍必须回源站的', '投票提交、登录鉴权、扣款等需要后端实时裁决与写库的操作', 'app')}
-          </div>
+          ${compare(
+              `<div class="mini-heading">单体应用</div>
+              ${archCompareVisual('monolith')}
+              <p class="caption">所有功能跑在同一进程里，结构简单；但局部致命错误可能拖垮整个服务。</p>`,
+              `<div class="mini-heading">微服务</div>
+              ${archCompareVisual('micro')}
+              <p class="caption">各功能独立运行、各自扩容与隔离；同时增加了网络通信、联调与运维成本。</p>`,
+          )}
+          <p class="caption">B 站稿件生产演进案例：大单体 → 分层架构 → 微服务。</p>
         </div>`,
-        notes: `<p><strong>37:00–39:00｜</strong>引出 DDoS（Distributed Denial of Service，分布式拒绝服务）：攻击者操控很多机器同时发垃圾请求把入口堵死。CDN 分布在各地、带宽大，可以在边缘先吸收、限流、过滤掉一部分异常流量，并隐藏源站真实地址；但遇到超大流量、绕过 CDN 直打源站 IP，或打向无法缓存的动态接口时，并不能靠 CDN 一劳永逸。</p><p>明确边界：投票提交、登录鉴权、扣款等必须回源站由后端实时裁决。过渡：静态和可缓存流量分走了，剩下的动态投票请求还是多到一台后端忙不过来，靠多跑几台加负载均衡怎么扛、坏一台又怎么接住？</p>`,
+        source: sourceLink(qcon, 'QCon 上海 2024 · B 站稿件生产架构演进'),
+        notes: `<p><strong>41:30–44:00｜</strong>先停在 Step 0：小项目把所有功能写在一个单体程序里通常最省事。但像 B 站视频页背后有账号、稿件、评论、弹幕、推荐等不同业务，团队规模和迭代节奏差异变大后，拆成独立运行的微服务有助于分工和按需扩容。</p><p>推进到 Step 1 看故障对照：假设“发通知”模块出现内存泄漏把进程打崩，单体里投票和统计会跟着一起停机；微服务里只有通知进程停摆，投票和统计照常接单。</p><p>留约 10 秒提问：发通知变慢或失败时，系统必须等通知发完才告诉用户投票成功吗？如果投票同步等待通知，故障依然会沿着调用链传回去。同时点明代价：拆分不是免费的，会带来跨进程通信、联调和运维复杂度。</p>`,
     }),
     // P24
     teaching({
-        title: '坏一台，剩下的机器能接住吗？', chapter: 4, layout: 'demo',
-        arch: { stage: 'S7', focus: ['load-balancer', 'backend-replicas', 'load-balancer-backend-replicas'], label: '负载均衡把请求分给多个后端' },
-        body: `<div class="stack" data-step-still>
-          <p class="visual-label">案例：多台投票后端分担请求与故障转移</p>
-          ${failover.map((frame, i) => stepOnly(i, distribution('投票实例', backendCount, frame))).join('')}
-          <p class="caption">圆点是下发的请求，红色菱形是未获响应的请求。负荷条中线是单台额定容量。</p>
+        title: '服务拆开以后，页面怎么拿齐数据？', chapter: 4, layout: 'interactive',
+        arch: [
+            { stage: 'S8', focus: ['browser', 'business-services'], label: '业务已拆分，客户端直接找各服务' },
+            { stage: 'S9', focus: ['ingress', 'load-balancer', 'api-adapter', 'business-services'], label: '共享接入层：入口、负载均衡与 API 网关' },
+        ],
+        body: `<div class="stack api-gateway-slide">
+          <p class="visual-label">同一个视频页需要账号、稿件、评论等多个服务的数据</p>
+          ${compare(
+              `<div class="mini-heading">客户端直接逐个请求</div>${apiRoute(false)}
+                <p class="caption">终端分别调用多个服务，再自行拼装结果。</p>`,
+              `<div class="mini-heading">引入 API 网关</div>
+                <div class="api-reveal">
+                  ${stepOnly(0, `<p class="caption">服务拆细后，能否由统一入口代为转发并拼好数据？</p>`)}
+                  ${revealAt(1, `${apiRoute(true)}<p class="caption">客户端只对接统一入口，由网关负责转发、鉴权限流与数据聚合。</p>`, { reserve: true })}
+                </div>`,
+          )}
+          ${revealAt(1, note('公网入口（反代）、负载均衡与 API 网关同属<strong>共享接入层</strong>：随规模依次承担接流量、分流量、拼数据的职责。'), { reserve: true })}
         </div>`,
-        notes: `<p><strong>39:00–41:00｜</strong>先用一句话带过扩容：单台动态后端扛不住，就多跑几份（横向扩展），前面放负载均衡把请求分摊出去，票数仍写进同一份共享数据库。再依次点：三台正常 → 一台停止响应但尚未摘除 → 健康检查摘除、剩余健康实例接管新请求。</p><p>问“用户一定完全无感吗？”不一定：已经发到坏节点的请求可能失败；并且要有余量才能接手；后端扩容也不等于数据库自动扩容。</p>`,
+        source: sourceLink(bilibiliApi, 'B 站工程分享 · API 网关从 0 到 1 的演进'),
+        notes: `<p><strong>44:00–45:30｜</strong>先停在 Step 0：业务拆开后，一个视频页要找账号、稿件、评论三个服务。如果让手机客户端分别去调、自己拼结果，不仅繁琐，后端一改动前端就得跟着改。</p><p>推进到 Step 1 引入 API 网关，并顺势把右侧地图里的三个紫色节点归拢成一个直观概念：前面的公网 HTTPS 入口（反向代理）、负载均衡和这里的 API 网关，本质上都在<strong>共享接入层</strong>工作——先管接进流量，机器多了管分摊流量，服务拆细了管鉴权限流和拼数据。顺着这句收束自然引出下一页：这么多业务都共用这层接入入口，万一入口自己出问题会怎样？</p>`,
     }),
     // P25
     teaching({
-        title: '单体与微服务，差别在进程边界', chapter: 4,
-        arch: { stage: 'S8', focus: ['business-services', 'load-balancer-business-services'], label: '把不同职责放进可独立部署的服务' },
-        body: `<div class="stack" data-step-still>
-          <div class="arch-compare-head">
-            ${stepOnly(0, '<p class="visual-label">① 正常运行时：请求由统一入口路由到各功能模块</p>')}
-            ${stepOnly(1, '<p class="visual-label fault-text">② 发通知发生异常崩溃：单体整进程停机，微服务只停通知进程</p>')}
-          </div>
-          ${compare(
-              `<div class="mini-heading">单体</div>
-              ${archCompareVisual('monolith')}
-              <p class="caption">所有功能跑在同一个进程里，局部崩溃会拖垮整个服务。</p>`,
-              `<div class="mini-heading">微服务</div>
-              ${archCompareVisual('micro')}
-              <p class="caption">各功能跑在独立进程中，可以各自发布、局部隔离。</p>`,
-          )}
-          <p class="caption">B 站稿件生产：大单体 → 分层架构 → 微服务。</p>
-        </div>`,
-        source: sourceLink(qcon, 'QCon 上海 2024 · B 站稿件生产架构演进'),
-        notes: `<p><strong>41:00–43:00｜</strong>先停在正常运行帧：左边单体是一路请求进入同一进程、由进程内路由分发到投票/留言/发通知；右边微服务是一路请求经入口路由分别发往三个独立进程。推进到故障帧：先是「发通知」异常崩溃并震动，左边立刻连带整个后端进程停机、入口拒接后续请求；右边只有通知进程故障，投票与留言照常接单。</p><p>口头可留十秒判断：必须等到通知发完，才告诉用户投票成功吗？若投票同步等待通知，故障仍可传回；拆分也会带来网络通信、联调与运维成本。QCon 例子是稿件生产系统的公开演进，不是 B 站全站拓扑。</p>`,
-    }),
-    // P26
-    teaching({
-        title: '服务拆开了，谁来给页面拼数据？', chapter: 4, layout: 'interactive',
-        arch: [
-            { stage: 'S8', focus: ['browser', 'business-services'], label: '业务已拆分，客户端直接找各服务' },
-            { stage: 'S9', focus: ['ingress', 'api-adapter', 'business-services'], label: '经 API 网关统一接入并聚合数据' },
-        ],
-        body: `<div class="stack api-gateway-slide">
-          <p class="visual-label">同一个视频页需要账号、稿件、评论</p>
-          ${compare(
-              `<div class="mini-heading">客户端直接请求</div>${apiRoute(false)}
-                <p class="caption">手机分别调用，再自己拼结果。</p>`,
-              `<div class="mini-heading">引入 API 网关</div>
-                <div class="api-reveal">
-                  ${stepOnly(0, `<p class="caption">能不能让同一个请求拿到页面需要的数据？</p>`)}
-                  ${revealAt(1, `${apiRoute(true)}<p class="caption">客户端只对接统一入口，由网关转发、鉴权并聚合数据。</p>`, { reserve: true })}
-                </div>`,
-          )}
-        </div>`,
-        source: sourceLink(bilibiliApi, 'B 站工程分享 · API 网关从 0 到 1 的演进'),
-        notes: `<p><strong>43:00–44:30｜</strong>先停在直连状态：三个服务、三个请求，手机挨个调用再自己拼结果，太繁琐。推进到 API 网关：由 API 网关统一接入、转发、做鉴权与限流，并按页面需要把账号、稿件、评论等数据聚合好再返回。</p><p>示意对照不是内部拓扑。收束：终端不必了解所有内部依赖，但更多流量会依赖这一层统一入口。</p>`,
-    }),
-    // P28
-    teaching({
-        title: 'B 站 2021：业务拆开，共享入口仍会故障', chapter: 4, layout: 'case',
-        arch: { stage: 'S9', focus: ['ingress', 'load-balancer', 'ingress-load-balancer', 'business-services'], status: { 'load-balancer': 'offline' }, label: '故障发生在共享接入层，不是各业务同时出错' },
+        title: 'B 站 2021：业务拆开了，共享入口还是会出故障', chapter: 4, layout: 'case',
+        arch: { stage: 'S9', focus: ['ingress', 'load-balancer', 'ingress-load-balancer', 'business-services'], status: { 'load-balancer': 'offline' }, label: '故障发生在共享接入层，而非各业务同时出错' },
         body: `<div class="stack">
           <p class="visual-label">2021 年 7 月 13 日 · 共享接入层故障</p>
           ${flow(
-              tile('特殊发布模式', '一个实例权重短暂变为字符串 “0”', 'app', 'server'),
-              tile('停止条件失效', '代码未把字符串 “0” 当作数值 0', 'fault', 'code'),
-              tile('接入层卡住', '调度陷入死循环，相关 CPU 达 100%', 'fault', 'network'),
+              tile('一次特殊发布', '产生了一条未按预期处理的异常权重配置', 'app', 'server'),
+              tile('调度陷入死循环', '入口负载均衡代码没有正确退出循环', 'fault', 'code'),
+              tile('共享入口打满', '接入层 CPU 飙升至 100%，无法继续转发', 'fault', 'network'),
           )}
-          ${note('入口处理不了请求，下游业务即使没有各自出错，用户也可能访问不到。')}
+          ${note('业务已经拆成多个独立服务，但所有流量都经过同一层共享入口；入口卡死时，下游业务即使没坏也无法访问。')}
         </div>`,
         source: sourceLink(bilibiliIncident, '哔哩哔哩技术《2021.07.13 我们是这样崩的》（授权转载）'),
-        notes: `<p><strong>约 40 秒｜</strong>对照图里的负载均衡：特殊发布产生字符串形式的零权重，算法没按数值零退出，进入异常循环，主机房共享接入层无法正常处理请求。只讲机制，不展示 Lua 或复现步骤。</p><p>多活帮助一些核心功能较早恢复，不是所有业务都立即恢复。过渡：如果故障后的自动转移把压力送到了具有相同缺陷的机器，会怎样？</p>`,
+        notes: `<p><strong>45:30–47:00｜</strong>直接对照右侧地图高亮的负载均衡：2021 年 7 月 13 日 B 站事故并不是视频、评论、账号同时写出了 bug，而是一次特殊发布把异常权重配置（字符串形式的零权重）传进了共享接入层的负载均衡算法，算法没有按数值 0 退出而陷入死循环，把接入层 CPU 打到 100%。</p><p>主线聚焦因果，不展开 Lua 代码细节（留给问答补充）。结论很直接：微服务能隔离部分业务故障，但只要多个业务共用同一个接入层，共用入口本身就是关键依赖。过渡：下面看一个更反直觉的案例——原本用来救场的“自动切流”，怎么反而把故障放大了？</p>`,
     }),
-    // P29
+    // P26
     teaching({
         title: 'Microsoft 365：三个条件撞上一个潜伏缺陷', chapter: 4, layout: 'case',
-        arch: { stage: 'S9', focus: ['ingress', 'load-balancer', 'business-services'], status: { ingress: 'degraded' }, label: '压力集中到共享接入层' },
+        arch: { stage: 'S9', focus: ['ingress', 'load-balancer', 'business-services'], status: { ingress: 'degraded' }, label: '异常压力集中到共享网关层' },
         body: `<div class="stack">
-          <p class="visual-label">2026 年 11 月 12–13 日 · 主要影响 Exchange Online</p>
-          ${tile('潜伏缺陷', '7 月起部署的 Windows 更新在特定网关配置下引入锁竞争', 'fault')}
-          <div class="mini-heading">11 月 12 日，三个条件叠加</div>
+          <p class="visual-label">2026 年 11 月 12–13 日 · 主要影响 Exchange Online 等服务（持续近 24 小时）</p>
+          ${tile('潜伏缺陷（2026 年 7 月起）', '一次系统更新在特定网关配置下引入了并发锁竞争——像多个操作反复争抢同一把钥匙，平时流量低时并未暴露', 'fault')}
+          <div class="mini-heading">11 月 12 日，三个条件同时叠加</div>
           <div class="incident-factors">
-            ${tile('流量转入', '01:07 UTC 美东 Teams 路由问题触发切流', 'net')}
-            ${tile('余量变少', '例行维护时近 14% 容量离线', 'net')}
-            ${tile('需求上升', '北美工作日访问高峰到来', 'net')}
+            ${tile('额外流量转入', '美东 Teams 网络路由异常触发流量切换', 'net')}
+            ${tile('可用余量减少', '例行维护期间约 14% 网关容量离线', 'net')}
+            ${tile('访问高峰到来', '北美工作日业务请求持续攀升', 'net')}
           </div>
-          ${note('并发操作争抢同一把锁，网关耗尽计算资源，开始失去响应。')}
+          ${note('三个条件叠加把负载推过临界点，网关在激烈争抢中耗尽算力并失去响应。')}
         </div>`,
         source: sourceLink(`${msReport}#page=6`, '微软最终事故报告 · EX1550543 / MO1550821，第 6–8 页（公开镜像）'),
-        notes: `<p><strong>诱因不等于根因。</strong>7 月起部署的是 Windows 更新，问题出在特定网关配置；11 月的切流、维护和流量高峰叠加，才将潜伏锁竞争放大。近 14% 是例行维护时的容量口径，不是此刻用户的失败比例。</p><p>用一句话解释锁竞争：“多个人等着用同一把钥匙”。别说 Teams 自己出了并发故障；这里的路由问题是触发因素之一。下一页演示触发后为什么继续扩大。</p>`,
+        notes: `<p><strong>47:00–49:00｜</strong>区分诱因与根因：根因是 7 月起逐步部署的系统更新在特定网关配置下留下了潜伏缺陷——并发锁竞争，通俗说就是“多个操作反复抢同一把钥匙”，平时余量充足时潜伏了几个月都没事。</p><p>到了 11 月 12 日，三件事撞到了一起：美东 Teams 路由问题把流量切了过来、例行维护正好下线了约 14% 的容量、北美工作日高峰到来。压力把潜伏缺陷激发出来，网关开始失去响应。主线不纠缠 UTC 时刻表和多核硬件细节，下一页直接看触发之后为什么越扩越大。</p>`,
     }),
-    // P30
+    // P27
     teaching({
         title: '自动切流，为什么把故障越推越远？', chapter: 4, layout: 'demo',
         arch: [
-            { stage: 'S9', focus: cascadeFocus, label: '接入层正常' },
+            { stage: 'S9', focus: cascadeFocus, label: '五台网关正常分担' },
             cascadeDegraded, cascadeDegraded, cascadeDegraded,
             { stage: 'S9', focus: cascadeFocus, status: { 'load-balancer': 'offline' }, label: '接入层无节点可接手' },
         ],
         body: `<div class="stack" data-step-still>
-          <p class="visual-label">案例：五台网关分摊流量</p>
+          <p class="visual-label">案例：五台带有相同潜伏缺陷的网关（对照 P22 健康故障转移）</p>
           ${cascade.map((frame, i) => stepOnly(i, distribution('网关', gatewayCount, frame))).join('')}
-          <p class="caption">假设流量不变、均分给存活节点；负荷条中线是单台额定容量，百分比不是 CPU 使用率。</p>
+          <p class="caption">假设总流量不变、均分给存活节点；负荷条中线为单台额定容量。微软事故中北美受影响网关最严重时超 80% 无响应，随后切流扩散至其他区域。</p>
         </div>`,
-        source: sourceLink(`${msReport}#page=6`, '微软最终事故报告 · 扩散机制见第 6–8 页（公开镜像）'),
-        notes: `<p><strong>五帧只演因果：</strong>5 台正常 → 1 台失效 → 剩余节点接手后陆续触发相同缺陷 → 更少节点承担更多请求 → 无节点可接手。这里假设总需求等于两台额定容量，40%、50%、100%、200% 分别是理论分摊需求，不是实测，也不表示超过某个固定阈值必然失效。</p><p>联系微软报告：先区内、再跨区转移；其他区域同样存在缺陷。部分节点重启后接到积压流量，又失去响应。对照上一例投票后端故障转移：那次有健康且有余量的接手方，这次没有这样的保证。</p>`,
-    }),
-    // P31
-    teaching({
-        title: '冗余为什么不等于可靠性？', chapter: 4, layout: 'case',
-        arch: { stage: 'S9', focus: ['ingress', 'load-balancer', 'api-adapter', 'business-services'], label: '看共享依赖，也看接手容量和恢复路径' },
-        body: `<div class="stack incident-panel">
-          ${figurePanel}
-          <div aria-label="事故时间线" class="incident-timeline">
-            <div><div class="mini-heading">11 月 12 日 16:20 UTC</div><p class="caption">客户影响窗口起点。</p></div>
-            <div><div class="mini-heading">随后扩散</div><p class="caption">区内转移后，切流到其他区域。</p></div>
-            <div><div class="mini-heading">11 月 13 日 16:10 UTC</div><p class="caption">客户影响窗口结束。</p></div>
-          </div>
-          ${note('冗余能应对独立故障，但不能天然消除共同故障原因。')}
-        </div>`,
-        source: sourceLink(msFigure, 'Microsoft · 2026-11-20 最终报告，Figure 1（公开镜像，第 7 页）'),
-        notes: `<p><strong>到 47:30 切媒体。</strong>有原图才指原图，否则只提示链接。图记录 11 月 12 日北美网关机器健康，横轴可见刻度 16:15–17:45 UTC。绿为健康、红为异常、灰为不在服务、浅蓝为没有健康指标数据（报告图注解释为无响应）。报告第 8 页称后续低谷北美网关服务器超过 80% 无响应；不可从图读出这个数，也不是全球服务、用户或邮件的比例。</p><p>主要影响 Exchange Online 并波及相关功能。11 月 12 日 16:20 到 11 月 13 日 16:10 UTC 是客户影响窗口；随后仍在监控和处理积压邮件，11 月 14 日 04:15 UTC 才正式宣告解决。已存客户数据未受影响；排队的企业邮件最终全部送达，部分发往长期不活跃个人邮箱的邮件超期退回。</p><p>结论：用贴近生产的负荷压测切流，给接手侧留余量、控流量，并演练恢复。超时时只讲结论，再切媒体。${sourceLink(`${msReport}#page=2`, '影响范围与邮件：第 2–3 页')} · ${sourceLink(`${msReport}#page=5`, '影响窗口：第 5 页')} · ${sourceLink(`${msReport}#page=8`, '北美低谷：第 8 页')}</p>`,
+        source: sourceLink(`${msReport}#page=6`, '微软最终事故报告 · 扩散机制第 6–8 页，Figure 1 见第 7 页（公开镜像）'),
+        notes: `<p><strong>49:00–52:00｜</strong>五帧逐步演示雪崩效应：5 台正常 → 1 台失效 → 流量转给剩下 4 台，负载升高触发同一缺陷 → 只剩 2 台、1 台 → 全部失效。这里的 40%–200% 是教学模型里的理论负荷，用来呈现因果，不是实测 CPU。</p><p>直接对照前面 P22 的投票故障转移：P22 能接住，是因为其余实例健康且有余量；而这里所有网关都带着同一个潜伏缺陷，本意用来救场的自动切流把更高压力压向同区、再压向其他区域，甚至部分节点重启后刚接到积压流量就再次失效。</p><p>两起事故合在一起收束第四幕：增加机器、拆分服务、自动切流都在解决真实问题，但也会引入新的共享依赖与失效模式；冗余能应对独立故障，不能消除共同缺陷。同时顺口区分可用性与数据安全：微软该次事故中客户已存数据未受损，排队的企业邮件最终全部送达。</p>`,
     }),
 ];

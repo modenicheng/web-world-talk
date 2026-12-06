@@ -4,8 +4,8 @@ import type { Slide } from '../core/types.js';
 import { architecture, type Architecture } from './architecture.js';
 import { outlineIcon, type OutlineIcon } from './_icons.js';
 
-export const chapters = ['开场', '构建应用', '保存数据', '连接网络', '扩展服务', '传输视频', '总结与问答', '参考资料'] as const;
-type Chapter = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
+export const chapters = ['开场', '构建应用', '保存数据', '连接网络', '扩展服务', '总结与问答'] as const;
+type Chapter = 0 | 1 | 2 | 3 | 4 | 5;
 type Layout = 'standard' | 'demo' | 'case' | 'wide' | 'interactive';
 type Tone = 'client' | 'net' | 'access' | 'app' | 'data' | 'fault';
 interface TeachingSlide {
@@ -28,9 +28,9 @@ export const code = (html: string) => `<pre class="code-block"><code>${html}</co
 
 export function teaching({ title, chapter, body, notes, arch, layout = 'standard', source }: TeachingSlide): Slide {
     const chapterName = chapters[chapter];
-    const chapterLabel = chapter >= 1 && chapter <= 5 ? `第${'一二三四五'[chapter - 1]}幕 / ${chapterName}` : chapterName;
-    const last = chapter >= 6 ? 5 : chapter;
-    const segments = chapters.slice(1, 6).map((name, i) => {
+    const chapterLabel = chapter >= 1 && chapter <= 4 ? `第${'一二三四'[chapter - 1]}幕 / ${chapterName}` : chapterName;
+    const last = chapter >= 5 ? 4 : chapter;
+    const segments = chapters.slice(1, 5).map((name, i) => {
         const current = chapter === i + 1;
         return `<span${current ? ' aria-current="step"' : ''} class="act${current ? ' current' : i + 1 <= last ? ' passed' : ''}"><i aria-hidden="true"></i><span>${name}</span></span>`;
     }).join('');
@@ -45,10 +45,10 @@ export function teaching({ title, chapter, body, notes, arch, layout = 'standard
     return {
         title, section: chapterName, notes,
         html: `<article class="teaching layout-${layout}${map ? ' with-arch' : ''}">
-          <header class="slide-head"><span>${chapterLabel}</span><span>理解 Web 世界 <i></i> 从一次投票到网络与音视频</span></header>
+          <header class="slide-head"><span>${chapterLabel}</span><span>理解 Web 世界 <i></i> 从一次投票到大型服务</span></header>
           <h1>${title}</h1>
           <div class="teaching-grid"><div class="slide-body">${body}${source ? `<p class="slide-source">${source}</p>` : ''}</div>${map ? `<aside class="slide-architecture" aria-label="当前系统架构">${map}</aside>` : ''}</div>
-          <footer class="slide-foot"><div class="acts" aria-label="五幕进度">${segments}</div><span class="page-index">P{{page}} <span>/ {{total}}</span></span></footer>
+          <footer class="slide-foot"><div class="acts" aria-label="四幕进度">${segments}</div><span class="page-index">P{{page}} <span>/ {{total}}</span></span></footer>
         </article>`,
     };
 }

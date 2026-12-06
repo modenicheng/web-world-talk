@@ -5,7 +5,6 @@
 .localhost-gallery .localhost-meme img { height: 128px; }
 .localhost-gallery figure:first-child { justify-self: end; }
 .localhost-gallery figure:nth-child(2) { justify-self: start; }
-.campus-demo .flow > .flow-item > .tile { min-height: 100px; display: flex; flex-direction: column; justify-content: center; }
 .localhost-answer { display: grid; }
 .localhost-answer > * { grid-area: 1 / 1; }
 .localhost-answer .comparison > div:first-child { padding-right: 24px; }
@@ -17,16 +16,14 @@
 .port-diagram { border: 1px solid var(--line); padding: 14px 20px; }
 .port-diagram legend { padding: 0 10px; }
 .port-services { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.campus-routes { grid-template-columns: minmax(0, 39fr) minmax(0, 61fr); }
-.campus-routes { --tile-icon-size: 100px; --tile-icon-bottom: -22px; }
-.campus-routes .tile strong { white-space: nowrap; }
 .deployment-routes { grid-template-columns: minmax(0, 30fr) minmax(0, 70fr); }
 .deployment-routes .tile { min-height: 136px; display: flex; flex-direction: column; justify-content: center; }
 .deployment-routes .tile strong { white-space: nowrap; }
 /* === 三层 IP 可达范围嵌套维恩图（左图 + 右文字说明，平滑逐层展开） === */
 .ip-scope-split { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); gap: 24px; align-items: center; }
-.ip-venn-panel { display: grid; gap: 10px; min-width: 0; justify-items: center; }
-.ip-venn-svg { display: block; width: 100%; max-width: 500px; height: auto; }
+.ip-venn-panel { display: grid; gap: 8px; min-width: 0; justify-items: center; }
+.ip-venn-caption { margin: 0; font-size: 20px; text-align: center; }
+.ip-venn-svg { display: block; width: 100%; max-width: 470px; height: auto; }
 .ip-venn-svg text { font-family: var(--font-sans); }
 
 .ip-ring {

@@ -22,3 +22,11 @@
 .hook-browser { display: flex; align-items: center; gap: 10px; }
 .poll-bar:has(input) { grid-template-columns: 200px minmax(0,1fr) 110px; }
 .poll-bar input { min-width: 0; text-align: end; font-family: var(--font-mono); border: 1px solid var(--line); background: var(--paper); color: var(--ink); padding: 3px 5px; }
+
+/* P03：互联网 / Web / 浏览器三层承载结构（非流水线箭头） */
+.concept-layers { display: grid; gap: 14px; }
+.concept-layer { display: grid; }
+.concept-layer--top { width: 78%; margin: 0 auto; }
+.concept-layer--mid { width: 89%; margin: 0 auto; }
+.concept-layer--base { width: 100%; }
+.concept-layers .tile { padding: 16px 20px; }

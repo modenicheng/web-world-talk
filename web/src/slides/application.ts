@@ -12,7 +12,7 @@ const htmlFile = `<span class="code-tag">&lt;!doctype html&gt;</span>
   <span class="code-tag">&lt;/head&gt;</span>
   <span class="code-tag">&lt;body&gt;</span>
     <span class="code-tag">&lt;h1&gt;</span>浏览器投票<span class="code-tag">&lt;/h1&gt;</span>
-    <span class="code-tag">&lt;p&gt;</span>你最常用哪个浏览器？<span class="code-tag">&lt;/p&gt;</span>
+    <span class="code-tag">&lt;p&gt;</span>平时最常使用哪个浏览器？<span class="code-tag">&lt;/p&gt;</span>
     <span class="code-tag">&lt;button&gt;</span>选 Chrome<span class="code-tag">&lt;/button&gt;</span>
   <span class="code-tag">&lt;/body&gt;</span>
 <span class="code-tag">&lt;/html&gt;</span>`;
@@ -22,7 +22,7 @@ function browserPreview(layer: 'html' | 'css' | 'js' = 'html'): string {
     return `<div class="browser-preview${styled ? ' styled' : ''}">
       <p class="visual-label">同一页的显示效果</p>
       <p class="preview-title">浏览器投票</p>
-      <p class="preview-question">你最常用哪个浏览器？</p>
+      <p class="preview-question">平时最常使用哪个浏览器？</p>
       ${layer === 'js' ? '<button type="button" class="preview-button" data-local-choice aria-pressed="false">选 Chrome</button><p class="preview-answer" hidden><strong>已选 Chrome</strong>（本机反馈）</p>' : '<span class="preview-button">选 Chrome</span>'}
     </div>`;
 }
@@ -65,7 +65,7 @@ export const application = [
     // P05
     teaching({
         chapter: 1,
-        title: '同一台电脑，同一份 HTML，两条路径',
+        title: '同一份 HTML，直接打开和经服务程序打开',
         arch: [
             { stage: 'S0', focus: ['browser', 'browser-local-file', 'local-file'], label: '直接读文件' },
             { stage: 'S0', focus: ['browser'], label: '还是同一台电脑上的浏览器' },
@@ -84,14 +84,14 @@ export const application = [
                   <g class="http-request"><text x="115" y="21">HTTP 请求</text><path d="M12 35H218m-8-6 8 6-8 6"/><circle cx="18" cy="35" r="6"/></g>
                   <g class="http-response"><text x="115" y="74">HTTP 响应</text><path d="M218 88H12m8-6-8 6 8 6"/><circle cx="212" cy="88" r="6"/></g>
                 </svg>`, { reserve: true })}</div>
-                ${revealAt(2, tile('静态文件服务', '', 'app', 'server'), { reserve: true })}
+                ${revealAt(2, tile('静态文件服务', '运行中的程序（进程）', 'app', 'server'), { reserve: true })}
                 ${revealAt(2, tile('同一个文件', '读取 index.html', 'data', 'file-code'), { reserve: true })}
               </div></div>`, { reserve: true })}
           </fieldset>
           ${revealAt(2, code('<span class="code-program">python</span> <span class="code-flag">-m</span> <span class="code-module">http.server</span> <span class="code-number">8000</span>'), { reserve: true })}
-          ${revealAt(3, note('页面看起来一样；静态文件服务只发文件，不负责计票。'), { reserve: true })}
+          ${revealAt(3, note('页面内容相同，取得方式不同；静态文件服务只发文件，不负责计票。'), { reserve: true })}
         </div>`,
-        notes: `<p>先点出第 1 条路径，再在独立的演示目录运行命令并打开第 2 个标签。两条路径都在讲者电脑上，不是把文件上传了，也不需要外网。</p><p>进程就是程序的一次运行；“服务器”可以指提供服务的计算机，也可以指这个提供内容的程序。独立目录只放示例文件，不在个人目录启动服务。</p>`,
+        notes: `<p>先点出第 1 条路径，再在独立演示目录运行命令并打开第 2 个标签。两条路径都在同一台电脑上，不是上传到了外部网站，也不需要外网。<code>localhost:8000</code> 暂且理解为这台电脑上的临时入口，第三幕专门拆解。</p><p>顺带明确两个基础词：硬盘里存放的是程序，启动后占着内存正在运行的一次实例叫进程；“服务器”在不同语境下既可以指运行服务的计算机，也可以指这个响应请求的服务程序。</p>`,
     }),
     // P06
     teaching({
@@ -118,52 +118,52 @@ export const application = [
     // P07
     teaching({
         chapter: 1,
-        title: '改成 999999，别人的票数会变吗？',
+        title: '把票数改成 999999，别人的屏幕会变吗？',
         layout: 'demo',
         arch: [
             { stage: 'S1', focus: ['browser', 'frontend'], label: '两份视图，不同设备' },
-            { stage: 'S1', focus: ['frontend'], label: '只改讲者的显示' },
+            { stage: 'S1', focus: ['frontend'], label: '只改当前浏览器的本地显示' },
             { stage: 'S1', focus: ['browser', 'frontend'], label: '刷新后重新取数' },
         ],
         body: `<div class="stack" data-step-still>
-          ${stepOnly(0, voteViews(9, '修改前：和手机一致', '修改前：两边都是 9 票'))}
-          ${stepOnly(1, voteViews(999999, '在 F12 的 Elements 中改本地文字', '仍是 9 票；没有收到新投票', true))}
+          ${stepOnly(0, voteViews(9, '修改前：两台设备一致', '修改前：两边都是 9 票'))}
+          ${stepOnly(1, voteViews(999999, '用 F12 页面检查工具改本地显示', '仍是 9 票；没有收到新投票', true))}
           ${stepOnly(2, voteViews(9, '刷新：重新读取共享统计', '一直是 9 票'))}
-          ${revealAt(2, note('改的是我看到的数字，不是大家共享的投票记录。'))}
+          ${revealAt(2, note('F12 改的是当前设备收到的页面副本，不是大家共享的投票记录。'))}
         </div>`,
-        notes: `<p>投屏并排两份经过验收的视图，先让大家猜，再在讲者自己的 Elements 面板里只改显示数字。查看另一份视图，最后刷新恢复。全程不发改数请求。</p><p>没有脱敏实录就使用三个教学状态。若此时有人确实新投了票，刷新显示的是当时的最新共享统计，不要求恰好等于老数字。引出：谁记录共享的票？</p>`,
+        notes: `<p>先说明 F12 是浏览器自带的页面检查工具，可以查看和临时修改已经下载到本机的网页内容。投屏并排两份视图，在讲者浏览器的 Elements 面板里只把显示数字改成 999999，对照另一台设备，最后刷新恢复。全程不发改数请求。</p><p>若此时现场有人新投了票，刷新后显示的是最新共享统计，不要求恰好等于老数字。引出下一问：共享票数由谁维护、规则由谁校验？</p>`,
     }),
     // P08
     teaching({
         chapter: 1,
-        title: '不同设备，读同一份投票结果',
+        title: '多台设备，读写同一份投票结果',
         arch: { stage: 'S2', focus: ['frontend', 'frontend-backend', 'backend'], label: '多份前端，共同的后端' },
         body: `<div class="stack">
           <div><p class="visual-label">提交投票</p>${flow(tile('手机前端', '发送选择', 'client'), tile('共享的投票后端', '验规则、记票', 'app'))}</div>
           <div><p class="visual-label">查询统计</p>${flow(tile('大屏 / 另一部手机', '读取并展示', 'client'), tile('同一个后端', '提供共享统计', 'app'))}</div>
-          ${note('前后端按职责区分，可以同机。能不能投、这票算不算，由后端判断。')}
+          ${note('前后端按职责区分，可以同机运行。能不能投、这票算不算，由后端判断。')}
         </div>`,
-        notes: `<p>不必想象手机直接连大屏：手机把选择交给投票后端；大屏也问这个后端要统计。这里不承诺轮询、推送或其他统计更新方式，以现场抓包为准。</p><p>浏览器可由用户控制。页面隐藏一个按钮，并不等于后台有权限检查。后端应自己判断请求；这也不等于后端规则一定正确或数据一定能恢复。</p>`,
+        notes: `<p>手机并没有直接连大屏：手机把选择交给投票后端；大屏也向这个后端查询统计。这里不承诺轮询、推送或其他统计更新方式，以现场抓包为准。</p><p>客户端设备可由用户控制，页面上隐藏按钮不等于后台做了权限检查。后端应独立校验请求；同时后端存在不代表规则天然无错或数据天然不丢。</p>`,
     }),
     // P09
     teaching({
         chapter: 1,
-        title: '从 Network 的三处观察 API',
+        title: '前端和后端怎么交换数据？',
         layout: 'demo',
-        arch: { stage: 'S2', focus: ['frontend', 'frontend-backend', 'backend'], label: '通过约定交换数据' },
+        arch: { stage: 'S2', focus: ['frontend', 'frontend-backend', 'backend'], label: '通过接口约定交换数据' },
         body: `<div class="stack">
-          <p class="visual-label">案例：投票 API</p>
+          <p class="visual-label">在浏览器 Network（网络）面板观察一次投票请求</p>
           <table class="proof-table" aria-label="Network 中的请求入口、请求体和响应示意">
-            <thead><tr><th scope="col">看哪里</th><th scope="col">提交一票</th><th scope="col">查询统计</th></tr></thead>
+            <thead><tr><th scope="col">观察位置</th><th scope="col">提交一票（POST）</th><th scope="col">查询统计（GET）</th></tr></thead>
             <tbody>
-              <tr><th scope="row">① Headers<br>方法和地址</th><td><code>${apiExample.submit}</code></td><td><code>${apiExample.lookup}</code></td></tr>
-              <tr><th scope="row">② Payload<br>送了什么</th><td><code>${apiExample.payload}</code></td><td>这次查询无请求体</td></tr>
-              <tr><th scope="row">③ Response<br>回了什么</th><td><code>${apiExample.accepted}</code></td><td><code>${apiExample.stats}</code></td></tr>
+              <tr><th scope="row">① 发给谁、做什么<br><span class="caption">Headers · 请求地址与方式</span></th><td><code>${apiExample.submit}</code></td><td><code>${apiExample.lookup}</code></td></tr>
+              <tr><th scope="row">② 带去了什么数据<br><span class="caption">Payload · 请求正文</span></th><td><code>${apiExample.payload}</code></td><td>查询无需附带正文</td></tr>
+              <tr><th scope="row">③ 返回了什么结果<br><span class="caption">Response · 响应内容</span></th><td><code>${apiExample.accepted}</code></td><td><code>${apiExample.stats}</code></td></tr>
             </tbody>
           </table>
-          ${note('API 是程序之间的接口约定：发到哪、发什么、怎样读返回。JSON 只是数据格式。')}
+          ${note('API 是程序之间的接口约定（发到哪、带什么、怎么读返回）；AI 应用调用大模型也遵循同类思路。JSON 是一种便于程序读写的数据格式。')}
         </div>`,
-        notes: `<p>如有验收的脱敏素材：测试场次清空 Network 后操作一次，依次指出真实方法和地址、送出的数据、回来的内容；返回状态码在 Headers，响应正文在 Response。若查询没有请求体，就如实指出。</p><p>不能切到 Network 时用本页。<code>${apiExample.submit}</code>、<code>${apiExample.lookup}</code> 和 JSON 字段取自演示应用；投屏只展示本次请求必要的字段。不要展示身份标识、凭据或整段原始请求。不用柱状图举例：传的是数据，图由前端画。</p>`,
+        notes: `<p>如有验收的脱敏素材：测试场次清空 Network 后操作一次，依次指明发给谁、带去了什么、回来了什么；<code>POST</code> 表示提交数据，<code>GET</code> 表示查询数据，返回正文通常是 JSON 文本，传的是数据而不是画好的柱状图。</p><p>顺口用学生熟悉的例子类比：AI 应用把问题发给大模型服务、Agent 调用外部工具，底层同样是通过 API 约定协作。投屏不展示身份标识、凭据或整段原始请求。</p>`,
     }),
     // P10
     teaching({

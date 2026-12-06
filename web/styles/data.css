@@ -30,19 +30,39 @@
 @keyframes restart-arrival { 0%, 75% { opacity: .2; } to { opacity: 1; } }
 
 /* === 排队与并发：同一条时间轴 === */
-.request-timing { border: 1px solid var(--light-line); background: var(--paper); }
+.request-timing { border: 1px solid var(--light-line); background: var(--paper); padding: 10px 8px 6px; }
 .request-timing svg { display: block; width: 100%; }
+.timing-legend text { fill: var(--muted); font-size: 18px; font-weight: 600; }
+.timing-legend .legend-io { fill: var(--data-bg); stroke: var(--data); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.timing-legend .legend-cpu { fill: var(--app-bg); stroke: var(--app); stroke-width: 1.5; }
+.timing-legend .legend-b { fill: var(--client-bg); stroke: var(--client); stroke-width: 1.5; }
 .timing-label { fill: var(--ink); font-size: var(--body); font-weight: 700; }
+.timing-sub { fill: var(--muted); font-size: 19px; }
 .timing-detail { fill: var(--muted); font-size: var(--label); }
 .timing-rule, .timing-guide, .timing-axis { fill: none; stroke: var(--line); stroke-width: 2; }
 .timing-guide { stroke-dasharray: 5 5; }
+.timing-guide--warn { stroke: var(--fault); stroke-width: 2.2; }
+.timing-warn { fill: var(--fault); font-size: 19px; font-weight: 700; }
 .timing-axis { stroke: var(--muted); }
 .timing-a { color: var(--app); --timing-fill: var(--app-bg); }
 .timing-b { color: var(--client); --timing-fill: var(--client-bg); }
 .timing-wait { color: var(--data); --timing-fill: var(--data-bg); }
 .request-timing .timing-wait rect { stroke-dasharray: 6 4; }
-.request-timing g rect { fill: var(--timing-fill); stroke: currentColor; stroke-width: 1.5; }
-.request-timing g text { fill: currentColor; font-size: var(--label); font-weight: 600; }
+.request-timing g rect:not(.legend-io):not(.legend-cpu):not(.legend-b) { fill: var(--timing-fill); stroke: currentColor; stroke-width: 1.5; }
+.request-timing .timing-a text,
+.request-timing .timing-b text,
+.request-timing .timing-wait text { fill: currentColor; font-size: 20px; font-weight: 600; }
+.timing-concurrent { opacity: 1; transform: translateY(0); transition: opacity .42s cubic-bezier(.22, .7, .25, 1), transform .42s cubic-bezier(.22, .7, .25, 1); }
+.slide[data-step="0"] .timing-concurrent { opacity: .12; transform: translateY(8px); }
+.timing-takeaway { min-height: 64px; }
+@media screen and (prefers-reduced-motion: no-preference) {
+    .slide.active[data-step="1"] .timing-b-overlap { animation: timing-slide-in .48s cubic-bezier(.22, .7, .25, 1) .14s both; }
+    .slide.active[data-step="1"] .timing-b-tail { animation: timing-slide-in .44s cubic-bezier(.22, .7, .25, 1) .28s both; }
+}
+@keyframes timing-slide-in {
+    from { opacity: 0; transform: translateX(-18px); }
+    to { opacity: 1; transform: translateX(0); }
+}
 
 /* === 并发计数：请求和共享存储的时序 === */
 .race-sequence { display: grid; gap: 14px; min-width: 0; }

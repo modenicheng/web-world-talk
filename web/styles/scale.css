@@ -32,6 +32,7 @@
 .cdn-usecases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .cdn-usecases .tile { padding: 11px 14px; }
 .cdn-usecases .tile-with-icon > .outline-icon { width: 24px; height: 24px; margin-bottom: 4px; }
+.cdn-takeaway .takeaway { font-size: 25px; line-height: 1.42; }
 .cdn-meme {
     position: relative; z-index: 3; display: grid;
     transform-origin: left top;
@@ -56,51 +57,6 @@
 @media (prefers-reduced-motion: reduce) {
     .cdn-meme, .cdn-diagram-wrap, .cdn-usecases, .cdn-takeaway { transition-delay: 0s !important; }
 }
-.ddos-box { display: grid; gap: 12px; padding: 16px 20px; border: 1px solid var(--line); border-radius: 3px; background: var(--paper); }
-.ddos-box .visual-label { margin: 0; }
-.ddos-box > p:not(.visual-label) { font-size: var(--label); line-height: 1.45; }
-.ddos-diagram { display: block; width: 100%; max-height: 250px; }
-.ddos-diagram text { font-family: var(--font-sans); }
-.ddos-attack-track { stroke: rgba(161, 47, 43, .36); stroke-width: 2; stroke-dasharray: 5 5; }
-.ddos-legit-track { stroke: var(--app); stroke-width: 2.6; }
-.ddos-packet { opacity: 0; }
-.ddos-packet--attack path { fill: var(--fault); stroke: var(--paper); stroke-width: 1.5; }
-.ddos-packet--legit-in, .ddos-packet--legit-out { fill: var(--app); stroke: var(--paper); stroke-width: 2; }
-.ddos-block-burst { opacity: 0; }
-.ddos-block-burst path { fill: none; stroke: var(--fault); stroke-width: 3; stroke-linecap: round; }
-@media screen and (prefers-reduced-motion: no-preference) {
-    .slide.active .ddos-packet {
-        offset-path: var(--ddos-path);
-        offset-rotate: 0deg;
-    }
-    .slide.active .ddos-packet--attack { animation: ddos-attack-hit 2.16s linear var(--ddos-delay) infinite both; }
-    .slide.active .ddos-packet--legit-in { animation: ddos-legit-pass 2.7s linear var(--ddos-delay) infinite both; }
-    .slide.active .ddos-packet--legit-out { animation: ddos-legit-pass 2.7s linear var(--ddos-delay) infinite both; }
-    .slide.active .ddos-block-burst { animation: ddos-burst 2.16s ease-out var(--ddos-delay) infinite both; }
-}
-@media (prefers-reduced-motion: reduce) {
-    .ddos-block-burst { opacity: .9; }
-}
-@keyframes ddos-attack-hit {
-    0% { offset-distance: 0%; opacity: 0; }
-    8%, 82% { opacity: 1; }
-    92% { offset-distance: 100%; opacity: 0; }
-    100% { offset-distance: 100%; opacity: 0; }
-}
-@keyframes ddos-legit-pass {
-    0% { offset-distance: 0%; opacity: 0; }
-    8%, 88% { opacity: 1; }
-    100% { offset-distance: 100%; opacity: 0; }
-}
-@keyframes ddos-burst {
-    0%, 78% { opacity: 0; transform: scale(.6); }
-    86% { opacity: 1; transform: scale(1.25); }
-    100% { opacity: 0; transform: scale(.7); }
-}
-.cdn-limits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.cdn-limits .tile { padding: 14px 16px; }
-.cdn-limits .tile strong { font-size: var(--body); }
-.cdn-limits .tile span { font-size: var(--label); line-height: 1.42; }
 
 /* === 单体 vs 微服务 双侧故障可视化动画（单一入口 + 崩溃时序 + shake） === */
 .arch-compare-head .visual-label { margin-bottom: 0; }
@@ -265,10 +221,3 @@
 .service-connector { display: block; }
 .api-reveal { display: grid; grid-template-columns: minmax(0, 1fr); }
 .api-reveal > * { grid-area: 1 / 1; }
-.incident-figure { display: grid; grid-template-columns: minmax(0,1fr) 235px; gap: 18px; align-items: center; }
-.incident-figure img { display: block; width: 100%; max-height: 354px; object-fit: contain; object-position: left center; }
-.incident-figure figcaption { display: grid; gap: 8px; }
-.incident-figure .mini-heading { font-size: var(--body); }
-.incident-panel { gap: 14px; }
-.incident-timeline { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
-.incident-timeline .mini-heading { font-size: var(--body); margin: 0 0 4px; }
