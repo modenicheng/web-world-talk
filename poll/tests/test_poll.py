@@ -18,7 +18,6 @@ from lecture_poll.store import PollStore, SubmissionRejected
 
 BALLOT = f"{PREFIX}/ballot"
 SNAPSHOT = f"{PREFIX}/snapshot"
-QUESTIONS = f"{PREFIX}/questions"
 EVENTS = f"{PREFIX}/events"
 QR = f"{PREFIX}/qr.svg"
 
@@ -52,7 +51,7 @@ def test_ballot_workflow_uses_same_database_as_cli(store, monkeypatch, capsys):
         assert (no_session.status_code, no_session.json()) == (409, {"detail": "session_required"})
         response = first.get(BALLOT)
         assert response.json() == {
-            "question": "你平时最常使用哪个浏览器？",
+            "question": "平时最常使用哪个浏览器？",
             "state": "waiting",
             "options": [
                 {"id": "chrome", "label": "Chrome"},
@@ -88,7 +87,7 @@ def test_ballot_workflow_uses_same_database_as_cli(store, monkeypatch, capsys):
         command("open", "open (1 votes)")
         assert second.post(BALLOT, json={"option_id": "other"}).status_code == 200
         assert second.get(SNAPSHOT).json() == {
-            "question": "你平时最常使用哪个浏览器？",
+            "question": "平时最常使用哪个浏览器？",
             "state": "open",
             "options": [
                 {"id": "chrome", "label": "Chrome", "count": 1},
@@ -133,33 +132,11 @@ def test_invalid_post_payloads_do_not_cast_votes(store):
         assert client.get(SNAPSHOT).json()["total"] == 0
 
 
-def test_questions_remain_open_after_vote_closes_and_are_read_only_by_cli(
-    store, monkeypatch, capsys
-):
+def test_question_endpoints_are_gone(store):
     with TestClient(create_app(store)) as client:
-        store.set_state("closed")
-        no_session = client.post(QUESTIONS, json={"text": "Why?"})
-        assert (no_session.status_code, no_session.json()) == (409, {"detail": "session_required"})
         client.get(BALLOT)
-        for text in ("", "   ", "\x1b", "x\0", "a" * 301, 1):
-            assert client.post(QUESTIONS, json={"text": text}).status_code == 422
-        for text in ("  为什么？ ", "one\ntwo\x1b[31m", "last"):
-            response = client.post(QUESTIONS, json={"text": text})
-            assert (response.status_code, response.json()) == (201, {"ok": True})
-        capped = client.post(QUESTIONS, json={"text": "one too many"})
-        assert (capped.status_code, capped.json()) == (429, {"detail": "question_limit"})
-        assert client.get(QUESTIONS).status_code == 405
-        assert client.get(SNAPSHOT).json()["total"] == 0
-        with TestClient(create_app(store)) as another:
-            another.get(BALLOT)
-            assert another.post(QUESTIONS, json={"text": "new browser"}).status_code == 201
-
-    monkeypatch.setenv("POLL_DB", str(store.path))
-    monkeypatch.setattr(sys, "argv", ["pollctl", "questions"])
-    main()
-    assert capsys.readouterr().out.splitlines() == [
-        "1. 为什么？", "2. one two [31m", "3. last", "4. new browser"
-    ]
+        assert client.post(f"{PREFIX}/questions", json={"text": "Why?"}).status_code == 404
+        assert client.get(f"{PREFIX}/questions").status_code == 404
 
 
 def test_concurrent_conflicts_only_record_one_choice(store):
@@ -235,12 +212,11 @@ def test_qr_encodes_only_the_absolute_vote_url(store, monkeypatch, configured, h
     monkeypatch.setattr(segno, "make_qr", record_target)
     with TestClient(create_app(store, configured), base_url="https://poll.example") as client:
         response = client.get(f"{QR}?url=https://ignored.example/", headers={"Host": host})
-        questions = client.get(f"{QR}?entry=questions", headers={"Host": host})
-    assert response.status_code == questions.status_code == 200
+    assert response.status_code == 200
     assert response.headers["Content-Type"].startswith("image/svg+xml")
     assert "set-cookie" not in response.headers
     assert ElementTree.fromstring(response.content).tag == "{http://www.w3.org/2000/svg}svg"
-    assert seen == [expected, f"{expected}#question"]
+    assert seen == [expected]
 
 
 def test_qr_rejects_malformed_origins(store):

@@ -111,20 +111,6 @@ legend {
   overflow-wrap: anywhere;
 }
 .ballot-status strong { display: block; color: var(--blue); font-weight: var(--weight-bold); }
-.questions { margin-block-start: 1.5rem; border-block-start: 1px solid var(--line); padding-block-start: .75rem; }
-.questions summary { color: var(--blue); cursor: pointer; min-block-size: 2.75rem; }
-.questions textarea {
-  display: block;
-  inline-size: 100%;
-  padding: .5rem .75rem;
-  background: transparent;
-  border: 1px solid var(--line);
-  border-radius: .25rem;
-  color: inherit;
-  font: inherit;
-  resize: vertical;
-}
-.questions [role='status']:not(:empty) { margin-block-start: .5rem; }
 .sr-only {
   position: absolute;
   inline-size: 1px;

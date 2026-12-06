@@ -7,13 +7,12 @@ from hmac import compare_digest
 from io import BytesIO
 from ipaddress import IPv4Address, IPv6Address
 from typing import Literal
-from unicodedata import category
 
 import segno
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from fastapi.sse import EventSourceResponse
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict
 
 from .store import OPTIONS, QUESTION, PollStore, SubmissionRejected
 
@@ -27,11 +26,6 @@ DNS_LABEL_RE = re.compile(r"[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?", re.I | re.ASCII)
 class Vote(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     option_id: str
-
-
-class QuestionSubmission(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
-    text: str = Field(min_length=1, max_length=300)
 
 
 def validate_origin(value: str) -> str:
@@ -130,20 +124,6 @@ def create_app(
             if await run_in_threadpool(store.set_state, change.state):
                 notify_change()
 
-    @app.post(f"{PREFIX}/questions", status_code=201)
-    def post_question(question: QuestionSubmission, request: Request):
-        text = question.text.strip()
-        if not text or not any(not c.isspace() and not category(c).startswith("C") for c in text):
-            raise HTTPException(status_code=422, detail="invalid_question")
-        if "\0" in text or any(category(c) == "Cs" for c in text):
-            raise HTTPException(status_code=422, detail="invalid_question")
-        try:
-            store.submit_question(request.cookies.get(SESSION_COOKIE), text)
-        except SubmissionRejected as error:
-            detail = str(error)
-            raise HTTPException(status_code=429 if detail == "question_limit" else 409, detail=detail) from error
-        return {"ok": True}
-
     def allow_slide_reads(request: Request, response: Response):
         if slides_origin:
             response.headers.add_vary_header("Origin")
@@ -179,8 +159,7 @@ def create_app(
             except ValueError as error:
                 raise HTTPException(status_code=400, detail="invalid_host") from error
         svg = BytesIO()
-        target = "/vote/#question" if request.query_params.get("entry") == "questions" else "/vote/"
-        segno.make_qr(f"{origin}{target}").save(svg, kind="svg", light="white", dark="black")
+        segno.make_qr(f"{origin}/vote/").save(svg, kind="svg", light="white", dark="black")
         return Response(
             svg.getvalue(),
             media_type="image/svg+xml",

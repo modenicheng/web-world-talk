@@ -4,7 +4,7 @@ from contextlib import closing
 from pathlib import Path
 from secrets import token_urlsafe
 
-QUESTION = "你平时最常使用哪个浏览器？"
+QUESTION = "平时最常使用哪个浏览器？"
 OPTIONS = {
     "chrome": "Chrome",
     "edge": "Edge",
@@ -53,18 +53,6 @@ class PollStore:
                     option_id TEXT
                 )
                 """)
-            db.execute("""
-                CREATE TABLE IF NOT EXISTS question (
-                    id INTEGER PRIMARY KEY,
-                    text TEXT NOT NULL CHECK (length(text) BETWEEN 1 AND 300)
-                )
-                """)
-            db.execute("""
-                CREATE TABLE IF NOT EXISTS question_allowance (
-                    session_id TEXT NOT NULL PRIMARY KEY,
-                    used INTEGER NOT NULL CHECK (used BETWEEN 1 AND 3)
-                )
-                """)
 
     def ballot(self, session_id: str | None):
         with closing(self._connect()) as db, db:
@@ -111,26 +99,6 @@ class PollStore:
                 (option_id, session_id),
             )
         return True  # The commit succeeded before announcing the vote.
-
-    def submit_question(self, session_id: str | None, text: str):
-        with closing(self._connect()) as db, db:
-            db.execute("BEGIN IMMEDIATE")
-            if db.execute(
-                "SELECT 1 FROM ballot WHERE session_id = ?", (session_id,)
-            ).fetchone() is None:
-                raise SubmissionRejected("session_required")
-            quota = db.execute("""
-                INSERT INTO question_allowance (session_id, used) VALUES (?, 1)
-                ON CONFLICT (session_id) DO UPDATE SET used = used + 1 WHERE used < 3
-                """, (session_id,))
-            if quota.rowcount == 0:
-                raise SubmissionRejected("question_limit")
-            # Store text separately so the presenter cannot link it to a ballot.
-            db.execute("INSERT INTO question (text) VALUES (?)", (text,))
-
-    def questions(self):
-        with closing(self._connect()) as db:
-            return db.execute("SELECT id, text FROM question ORDER BY id").fetchall()
 
     def control_token(self) -> str:
         with closing(self._connect()) as db:

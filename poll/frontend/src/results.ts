@@ -4,7 +4,7 @@ import './results.css';
 const states = { waiting: '尚未开始', open: '投票进行中', closed: '投票已结束' };
 
 export function resultsMarkup(view: 'board' | 'phone' = 'board'): string {
-  const title = view === 'board' ? '<h1 data-poll-title>你平时最常使用哪个浏览器？</h1>' : '';
+  const title = view === 'board' ? '<h1 data-poll-title>平时最常使用哪个浏览器？</h1>' : '';
   const entry = view === 'phone' ? '' : `<div class="lecture-poll-entry">
     <a href="/vote/" data-poll-link aria-label="打开投票页" hidden><img alt="投票二维码" data-poll-qr width="264" height="264"></a>
     <p data-poll-scan hidden>扫码投票</p>

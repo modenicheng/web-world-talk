@@ -9,9 +9,6 @@ const submit = form.querySelector('button')!;
 const status = document.querySelector<HTMLElement>('[data-status]')!;
 const retry = document.querySelector<HTMLButtonElement>('[data-retry]')!;
 const results = document.querySelector<HTMLElement>('[data-phone-results]')!;
-const questions = document.querySelector<HTMLDetailsElement>('.questions')!;
-const questionForm = questions.querySelector('form')!;
-const questionStatus = questions.querySelector<HTMLElement>('[data-question-status]')!;
 let ballot: Ballot | undefined;
 let stopWaiting: (() => void) | undefined;
 let loading = false;
@@ -42,15 +39,9 @@ function showResults() {
 }
 
 function render(next: Ballot) {
-  const firstLoad = !ballot;
   ballot = next;
   title.textContent = next.question;
   retry.hidden = true;
-  questions.hidden = false;
-  if (firstLoad && location.hash === '#question') {
-    questions.open = true;
-    questions.scrollIntoView({ block: 'nearest' });
-  }
   if (next.voted_for) return confirmed(next.voted_for);
   form.hidden = next.state !== 'open';
   if (next.state === 'waiting') {
@@ -142,24 +133,6 @@ form.addEventListener('submit', async event => {
     submit.disabled = !form.querySelector(':checked');
     submit.textContent = '投出这一票';
   }
-});
-questionForm.addEventListener('submit', async event => {
-  event.preventDefault();
-  const input = questionForm.querySelector('textarea')!;
-  const button = questionForm.querySelector('button')!;
-  const text = input.value.trim();
-  if (!text || button.disabled) return;
-  button.disabled = true;
-  questionStatus.textContent = '正在发送…';
-  try {
-    await request('/questions', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }),
-    });
-    if (input.value.trim() === text) input.value = '';
-    questionStatus.textContent = '已发送';
-  } catch (error) {
-    questionStatus.textContent = error instanceof Error && error.message === 'question_limit' ? '已达提问上限' : '没收到确认，请再试。';
-  } finally { button.disabled = false; }
 });
 retry.addEventListener('click', () => void refresh());
 document.addEventListener('visibilitychange', () => {

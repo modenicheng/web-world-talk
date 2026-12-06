@@ -28,10 +28,9 @@ Slides 可独立构建和发布，见[其接入设置](../README.md#现场彩排
 uv --directory poll run pollctl open
 uv --directory poll run pollctl close
 uv --directory poll run pollctl status
-uv --directory poll run pollctl questions
 ```
 
-初始未开票；先启动 FastAPI，再开票。FastAPI 用单进程，`open` / `close` 通过本机后端提交状态变更。`close` 不清票，也不关闭匿名提问。`questions` 只在讲者终端查看，挑选后口头回答。
+初始未开票；先启动 FastAPI，再开票。FastAPI 用单进程，`open` / `close` 通过本机后端提交状态变更。`close` 不清票。
 
 ## 讲到后端和数据库时
 

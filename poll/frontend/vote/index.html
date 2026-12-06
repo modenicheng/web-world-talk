@@ -9,7 +9,7 @@
   <main class="ballot">
     <header class="ballot-heading">
       <p class="ballot-context">现场投票</p>
-      <h1>你平时最常使用哪个浏览器？</h1>
+      <h1>平时最常使用哪个浏览器？</h1>
     </header>
     <form hidden>
       <fieldset>
@@ -21,15 +21,6 @@
     <div class="ballot-status" role="status" data-status>正在连接投票服务…</div>
     <button class="action action--secondary" type="button" data-retry hidden>重新连接</button>
     <section data-phone-results aria-label="投票结果" hidden></section>
-    <details id="question" class="questions" hidden>
-      <summary>匿名提问</summary>
-      <form data-question-form>
-        <label class="sr-only" for="question-text">你的问题</label>
-        <textarea id="question-text" name="question" rows="3" maxlength="300" required placeholder="你的问题"></textarea>
-        <button class="action action--secondary" type="submit">发送问题</button>
-        <p role="status" data-question-status></p>
-      </form>
-    </details>
     <noscript><p>请启用 JavaScript 后重新打开投票页。</p></noscript>
   </main>
   <script type="module" src="/src/ballot.ts"></script>
