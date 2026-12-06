@@ -17,7 +17,7 @@ type Layer = 0 | 1 | 2 | 3 | 4;
 const stages: Stage[] = ['hook', 'S0', 'S1', 'S2', 'S3', 'S4', 'S5a', 'S5', 'S6', 'S7', 'S8', 'S9'];
 const stageNames: Record<Stage, string> = {
     hook: '开场 · 两台设备', S0: '本地网页', S1: '静态 Web 服务', S2: '动态 Web 应用', S3: '持久化数据',
-    S4: '局域网访问', S5a: '域名与公网', S5: '公网部署', S6: '横向扩展', S7: '拆分业务服务', S8: '统一 API 接入', S9: '内容分发',
+    S4: '局域网访问', S5a: '域名与公网', S5: '公网部署', S6: '边缘分发 · CDN', S7: '横向扩展', S8: '拆分业务服务', S9: '统一 API 接入',
 };
 const layers = ['用户设备', '网络', '接入层', '应用层', '数据与内容'];
 const order = (stage: Stage) => stages.indexOf(stage);
@@ -44,15 +44,15 @@ const nodes = {
     dns:                   { text: 'DNS 解析', layer: 1, tone: 'net', narrow: [126, 228], wide: [465, 188], width: 155, first: 'S5a' },
     'local-file':          { text: '本机 HTML 文件', layer: 4, tone: 'data', narrow: [130, 612], wide: [1604, 510], width: 180, first: 'S0', last: 'S4' },
     ingress:               { text: 'HTTPS 入口 / 反代', layer: 2, tone: 'access', narrow: [325, 304], wide: [793, 328], width: 220, first: 'S5' },
-    'load-balancer':       { text: '负载均衡', layer: 2, tone: 'access', narrow: [325, 377], wide: [793, 412], width: 180, first: 'S6' },
-    'api-adapter':         { text: 'API 网关 / BFF', layer: 2, tone: 'access', narrow: [325, 454], wide: [793, 496], width: 200, first: 'S8' },
+    'load-balancer':       { text: '负载均衡', layer: 2, tone: 'access', narrow: [325, 377], wide: [793, 412], width: 180, first: 'S7' },
+    'api-adapter':         { text: 'API 网关 / BFF', layer: 2, tone: 'access', narrow: [325, 454], wide: [793, 496], width: 200, first: 'S9' },
     'static-origin':       { text: '静态文件服务', layer: 3, tone: 'app', narrow: [130, 527], wide: [1208, 188], width: 180, first: 'S1' },
-    backend:               { text: '投票后端', layer: 3, tone: 'app', narrow: [325, 527], wide: [1208, 496], width: 180, first: 'S2', last: 'S5' },
-    'backend-replicas':    { text: '多个后端实例', layer: 3, tone: 'app', narrow: [325, 527], wide: [1208, 496], width: 180, first: 'S6', last: 'S6' },
-    'business-services':   { text: '业务服务群', layer: 3, tone: 'app', narrow: [325, 527], wide: [1208, 496], width: 180, first: 'S7' },
+    backend:               { text: '投票后端', layer: 3, tone: 'app', narrow: [325, 527], wide: [1208, 496], width: 180, first: 'S2', last: 'S6' },
+    'backend-replicas':    { text: '多个后端实例', layer: 3, tone: 'app', narrow: [325, 527], wide: [1208, 496], width: 180, first: 'S7', last: 'S7' },
+    'business-services':   { text: '业务服务群', layer: 3, tone: 'app', narrow: [325, 527], wide: [1208, 496], width: 180, first: 'S8' },
     database:              { text: '数据库', layer: 4, tone: 'data', narrow: [325, 612], wide: [1604, 496], width: 180, first: 'S3' },
-    cdn:                   { text: 'CDN 边缘节点', layer: 2, tone: 'access', narrow: [558, 310], wide: [793, 99], width: 176, first: 'S9' },
-    'media-origin':        { text: '媒体源站 / 存储', layer: 4, tone: 'data', narrow: [558, 612], wide: [1604, 99], width: 196, first: 'S9' },
+    cdn:                   { text: 'CDN 边缘节点', layer: 2, tone: 'access', narrow: [558, 310], wide: [793, 99], width: 176, first: 'S6' },
+    'media-origin':        { text: '内容 / 媒体源站', layer: 4, tone: 'data', narrow: [558, 612], wide: [1604, 99], width: 196, first: 'S6' },
 } satisfies Record<string, NodeSpec>;
 type NodeId = keyof typeof nodes;
 const nodeIcons: Record<NodeId, OutlineIcon> = {
@@ -75,17 +75,17 @@ const edges: Edge[] = [
     { from: 'network', to: 'static-origin', first: 'S4', last: 'S5a', narrow: ['bottom', [[325, 265], [130, 265]], 'top'] },
     { from: 'network', to: 'ingress', first: 'S5', wide: ['right', [], 'left'] },
     { from: 'ingress', to: 'static-origin', first: 'S5', narrow: ['left', [[130, 304]], 'top'], wide: ['right', [[1025, 328], [1025, 188]], 'left'] },
-    { from: 'ingress', to: 'backend', first: 'S5', last: 'S5' },
-    { from: 'backend', to: 'database', first: 'S3', last: 'S5' },
-    { from: 'ingress', to: 'load-balancer', first: 'S6' },
-    { from: 'load-balancer', to: 'backend-replicas', first: 'S6', last: 'S6' },
-    { from: 'backend-replicas', to: 'database', first: 'S6', last: 'S6' },
-    { from: 'load-balancer', to: 'business-services', first: 'S7', last: 'S7' },
-    { from: 'load-balancer', to: 'api-adapter', first: 'S8' },
-    { from: 'api-adapter', to: 'business-services', first: 'S8', wide: ['right', [], 'left'] },
-    { from: 'business-services', to: 'database', first: 'S7', wide: ['right', [], 'left'] },
-    { from: 'frontend', to: 'cdn', first: 'S9', narrow: ['right', [[558, 129]], 'top'], wide: ['right', [[288, 328], [288, 99]], 'left'] },
-    { from: 'cdn', to: 'media-origin', first: 'S9', wide: ['right', [], 'left'], dashed: true },
+    { from: 'ingress', to: 'backend', first: 'S5', last: 'S6' },
+    { from: 'backend', to: 'database', first: 'S3', last: 'S6' },
+    { from: 'ingress', to: 'load-balancer', first: 'S7' },
+    { from: 'load-balancer', to: 'backend-replicas', first: 'S7', last: 'S7' },
+    { from: 'backend-replicas', to: 'database', first: 'S7', last: 'S7' },
+    { from: 'load-balancer', to: 'business-services', first: 'S8', last: 'S8' },
+    { from: 'load-balancer', to: 'api-adapter', first: 'S9' },
+    { from: 'api-adapter', to: 'business-services', first: 'S9', wide: ['right', [], 'left'] },
+    { from: 'business-services', to: 'database', first: 'S8', wide: ['right', [], 'left'] },
+    { from: 'frontend', to: 'cdn', first: 'S6', narrow: ['right', [[558, 129]], 'top'], wide: ['right', [[288, 328], [288, 99]], 'left'] },
+    { from: 'cdn', to: 'media-origin', first: 'S6', wide: ['right', [], 'left'], dashed: true },
 ];
 
 const defaultRoute: Route = ['bottom', [], 'top'];
@@ -112,9 +112,9 @@ const layoutByStage: Partial<Record<Stage, Partial<Record<NodeId, Point>>>> = {
     S4: { browser: [412, 64], frontend: [412, 151], network: [412, 265], 'static-origin': [155, 421], backend: [412, 421], 'local-file': [155, 565], database: [412, 565] },
     S5a: { browser: [412, 64], frontend: [412, 151], network: [412, 265], dns: [155, 265], 'static-origin': [155, 421], backend: [412, 421], database: [412, 565] },
     S5: { browser: [420, 67], frontend: [420, 150], network: [420, 238], dns: [160, 238], ingress: [420, 333], 'static-origin': [160, 477], backend: [420, 477], database: [420, 595] },
-    S6: { browser: [414, 65], frontend: [414, 145], network: [414, 225], dns: [160, 225], ingress: [414, 308], 'load-balancer': [414, 394], 'static-origin': [160, 505], 'backend-replicas': [414, 505], database: [414, 594] },
-    S7: { browser: [414, 65], frontend: [414, 145], network: [414, 225], dns: [160, 225], ingress: [414, 308], 'load-balancer': [414, 394], 'static-origin': [160, 505], 'business-services': [414, 505], database: [414, 594] },
-    S8: { browser: [411, 58], frontend: [411, 128], network: [411, 205], dns: [155, 205], ingress: [411, 280], 'load-balancer': [411, 359], 'api-adapter': [411, 435], 'static-origin': [155, 515], 'business-services': [411, 515], database: [411, 599] },
+    S6: { browser: [325, 58], frontend: [325, 130], network: [325, 215], dns: [128, 215], ingress: [325, 304], cdn: [558, 304], 'static-origin': [127, 477], backend: [325, 477], database: [325, 603], 'media-origin': [558, 603] },
+    S7: { browser: [325, 58], frontend: [325, 130], network: [325, 215], dns: [128, 215], ingress: [325, 304], cdn: [558, 304], 'load-balancer': [325, 394], 'static-origin': [127, 505], 'backend-replicas': [325, 505], database: [325, 603], 'media-origin': [558, 603] },
+    S8: { browser: [325, 58], frontend: [325, 130], network: [325, 215], dns: [128, 215], ingress: [325, 304], cdn: [558, 304], 'load-balancer': [325, 394], 'static-origin': [127, 505], 'business-services': [325, 505], database: [325, 603], 'media-origin': [558, 603] },
     S9: { browser: [325, 58], frontend: [325, 130], network: [325, 215], dns: [128, 215], ingress: [325, 304], cdn: [558, 304], 'load-balancer': [325, 380], 'api-adapter': [325, 454], 'static-origin': [127, 522], 'business-services': [325, 522], database: [325, 603], 'media-origin': [558, 603] },
 };
 const earlyDiagram = (stage: Stage) => inStage(stage, 'S0', 'S3');

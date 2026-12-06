@@ -1,18 +1,6 @@
-/* === 内容分发、播放器和视频时序 === */
+/* === 播放器和视频时序 === */
 .media-diagram { width: 100%; display: block; color: var(--ink); }
 .media-diagram text { fill: currentColor; font: 500 var(--label) var(--font-sans); }
-.media-diagram .svg-small { font-size: var(--caption); fill: var(--muted); }
-.media-diagram .svg-main { stroke: var(--client); fill: none; stroke-width: 4; }
-.media-diagram .svg-dash { stroke: var(--muted); stroke-dasharray: 7 6; fill: none; stroke-width: 2; }
-.cdn-miss-arrow { stroke: var(--muted); fill: none; stroke-width: 2; }
-.cdn-packet { fill: var(--client); stroke: var(--paper); stroke-width: 2; opacity: 0; }
-.cdn-packet--origin { fill: var(--data); }
-.cdn-cache { color: var(--access); }
-.cdn-cache rect { fill: var(--access-bg); stroke: currentColor; }
-.cdn-cache--miss { color: var(--muted); }
-.cdn-cache--miss rect { fill: var(--net-bg); stroke-dasharray: 5 4; }
-.cdn-cached, [data-step="1"] .cdn-direct { display: none; }
-[data-step="1"] .cdn-cached { display: inline; }
 
 .filmstrip {
     --film-gap: 5px;
@@ -68,21 +56,11 @@
 [data-step="3"] .delivery-reply { display: inline; transform: translateX(-440px); }
 
 @media screen and (prefers-reduced-motion: no-preference) {
-    .slide.active[data-step="1"] .cdn-sweep-local { animation: cdn-draw .36s ease-out both; }
-    .slide.active[data-step="1"] .cdn-sweep-origin { animation: cdn-draw .32s .36s ease-out both; }
-    .slide.active .cdn-packet { animation: cdn-packet-travel 3.1s linear calc(.65s + var(--packet-delay, 0ms)) infinite both; }
-    .slide.active .cdn-packet--origin { --packet-distance: 144px; --packet-delay: 1s; }
     .slide.active .film-playhead { transition: left .3s ease-in-out; }
     .slide.active[data-step="1"] .delivery-cursor { animation: delivery-jump .54s ease-out; }
     .slide.active[data-step="2"] .delivery-frame { animation: delivery-wait 3s linear infinite; }
     .slide.active[data-step="3"] .delivery-question { animation: delivery-send 2.4s linear infinite; }
     .slide.active[data-step="3"] .delivery-reply { animation: delivery-return 2.4s linear infinite; }
-}
-@keyframes cdn-draw { from { width: 0; } }
-@keyframes cdn-packet-travel {
-    0% { opacity: 0; transform: translateX(0); }
-    3%, 20% { opacity: 1; }
-    24%, 100% { opacity: 0; transform: translateX(var(--packet-distance, 250px)); }
 }
 @keyframes delivery-jump {
     from { transform: translate(0, 0); }

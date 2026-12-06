@@ -1,5 +1,6 @@
 import '../../styles/scale.css';
 import figureAsset from '../assets/evidence/microsoft-figure-1.png';
+import cdnAustraliaMeme from '../assets/memes/cdn-australia.webp';
 import { teaching, stepOnly, revealAt, compare, flow, tile, note } from './_templates.js';
 import { outlineIcon } from './_icons.js';
 
@@ -103,7 +104,7 @@ const failover: DistributionFrame[] = [
 
 const cascadeFocus = ['ingress', 'load-balancer', 'ingress-load-balancer'];
 const cascadeDegraded = {
-    stage: 'S8', focus: cascadeFocus, status: { 'load-balancer': 'degraded' }, label: '故障在接入层扩散',
+    stage: 'S9', focus: cascadeFocus, status: { 'load-balancer': 'degraded' }, label: '故障在接入层扩散',
 } as const;
 
 const cascade: DistributionFrame[] = [
@@ -147,14 +148,83 @@ const figurePanel = `<figure class="incident-figure">
         </figcaption>
       </figure>`;
 
+function cdnVisual(): string {
+    const cities = ['北京', '上海', '广州'];
+    return `<svg class="cdn-diagram" viewBox="0 0 1000 353" role="img" aria-label="三地用户向远端源站请求同一份内容，加入 CDN 边缘缓存后改为就近请求，未命中才回源。">
+      <defs><clipPath id="cdn-cache-route"><rect class="cdn-sweep-local" x="187" width="261" height="353"/></clipPath>
+      <clipPath id="cdn-origin-route"><rect class="cdn-sweep-origin" x="656" width="156" height="353"/></clipPath></defs>
+      <g class="cdn-direct">
+        <path d="M189 47H640V162 M189 277H576V162 M189 162H810m-8-6 8 6-8 6" class="svg-main"/>
+        <text class="svg-small" x="290" y="144">每次都远程取同一份内容</text>
+      </g>
+      <g class="cdn-cached">
+        <g clip-path="url(#cdn-cache-route)">
+          <path d="M189 47H446m-8-6 8 6-8 6 M189 162H446m-8-6 8 6-8 6 M189 277H446m-8-6 8 6-8 6" class="svg-main"/>
+        </g>
+        <g clip-path="url(#cdn-origin-route)">
+          <path d="M658 162H810" class="svg-dash"/>
+          <path d="M802 156l8 6-8 6" class="cdn-miss-arrow"/>
+        </g>
+        <text class="svg-small cdn-origin-label" x="734" y="145" text-anchor="middle">未命中才回源</text>
+        <g aria-hidden="true" class="cdn-packets">${cities.map((_, i) => `<circle class="cdn-packet" cx="191" cy="${47 + i * 115}" r="6" style="--packet-delay:${i * 260}ms"/>`).join('')}<circle class="cdn-packet cdn-packet--origin" cx="660" cy="162" r="5"/></g>
+        ${cities.map((_, i) => `<g class="cdn-cache${i === 1 ? ' cdn-cache--miss' : ''}" transform="translate(0 ${i * 115})"><rect x="446" y="20" width="212" height="54" rx="3"/>${outlineIcon(i === 1 ? 'cloud-off' : 'cloud', i === 1 ? 474 : 462, 35, 24)}<text x="568" y="47" dominant-baseline="central" text-anchor="middle">${i === 1 ? '缓存未命中' : '附近边缘缓存'}</text></g>`).join('')}
+      </g>
+      ${cities.map((city, i) => `<g transform="translate(0 ${i * 115})"><rect x="35" y="20" width="154" height="54" rx="3" fill="var(--client-bg)" stroke="var(--client)"/><text x="112" y="55" text-anchor="middle">${city}用户</text></g>`).join('')}
+      <rect x="810" y="135" width="151" height="54" rx="3" fill="var(--data-bg)" stroke="var(--data)"/><text x="885" y="170" text-anchor="middle">源站</text>
+    </svg>`;
+}
+
 export const scale = [
     // P22
     teaching({
-        title: '一台忙不过来：升级一台，还是多跑几台？', chapter: 4,
-        arch: [{ stage: 'S5', focus: ['backend'], label: '一台后端到达容量上限' }, { stage: 'S6', focus: ['load-balancer', 'backend-replicas', 'database', 'load-balancer-backend-replicas', 'backend-replicas-database'], label: '对外仍是同一个入口' }],
+        title: '同样一份文件，非得每次都回源站拿吗？', chapter: 4,
+        arch: [
+            { stage: 'S5', focus: ['frontend', 'network', 'ingress', 'static-origin'], label: '各地用户都远程找同一台源站' },
+            { stage: 'S6', focus: ['frontend', 'cdn', 'media-origin', 'frontend-cdn', 'cdn-media-origin'], label: '把可复用内容放到离用户更近的边缘节点' },
+        ],
+        body: `<div class="stack" data-step-still>
+          ${stepOnly(0, '<p class="visual-label">三地用户都向远端源站取同一份内容：路远易白屏、源站先吃紧</p>')}
+          ${stepOnly(1, '<p class="visual-label">加入 CDN（内容分发网络）：先问附近边缘节点</p>')}
+          ${cdnVisual()}
+          <div class="cdn-usecases">
+            ${tile('前端页面资源', 'HTML / CSS / JS 几乎不变', 'client', 'file-code')}
+            ${tile('大包体与视频', '《原神》包体、图片、视频', 'data', 'video')}
+            ${tile('低时效 API', '榜单、公告等短时可缓存数据', 'access', 'api')}
+          </div>
+          ${note('先把不怎么变的流量挡在源站之外：缩短路程、省下源站带宽。')}
+        </div>`,
+        notes: `<p><strong>35:00–37:00｜</strong>先回扣关后端和公网部署：前后端分离后，前端文件对所有用户几乎一样，只有业务数据在变。人多了，为什么还要自己的源站反复把同一份前端发十万遍？远端用户打开慢、半天白屏，怎么加快？</p><p>大文件同理：比如《原神》几十 GB 的游戏包体下载，或高清视频，全都直连源站既扛不住带宽，也保证不了各地下载速度；榜单、配置这类对秒级实时不敏感的 API 也可以短时缓存。推进到边缘节点：命中直接返回，未命中才回源。地名仅用来展示地理分布。</p>`,
+    }),
+    // P23
+    teaching({
+        title: 'CDN 能兜住什么，又兜不住什么？', chapter: 4,
+        arch: { stage: 'S6', focus: ['frontend', 'cdn', 'frontend-cdn', 'ingress', 'backend'], label: 'CDN 挡在前面；动态裁决仍回源站' },
         body: `<div class="stack">
-          <p class="visual-label">投票请求越来越多</p>
-          ${stepOnly(0, flow(tile('请求持续增加', '', 'client'), tile('单台后端到达容量上限', '后续请求等待', 'app')))}
+          <div class="cdn-defense-layout">
+            <figure class="cdn-meme"><img src="${cdnAustraliaMeme}" width="515" height="640" alt="面试梗图：网页在澳大利亚加载 80 毫秒，在印度加载 600 毫秒，回答说把用户送到澳大利亚。" /><figcaption class="caption">搬不动用户，就把内容搬近。</figcaption></figure>
+            <div class="stack">
+              <div class="ddos-box">
+                <p class="visual-label">有人发起 DDoS 攻击怎么办？</p>
+                <p><strong>DDoS（分布式拒绝服务）</strong>：攻击者控制大量设备，同时向入口灌入海量垃圾请求，企图占满带宽或计算资源，让正常用户进不来。</p>
+                ${flow(tile('海量异常流量', '分散涌向各地节点', 'fault', 'network'), tile('CDN 边缘吸收过滤', '按规则清洗、限流', 'access', 'shield-lock'), tile('源站受保护', '只收合法回源请求', 'app', 'server'))}
+              </div>
+              <div class="cdn-limits">
+                ${tile('CDN 能替你扛的', '静态文件、大文件下载、可缓存数据、边缘清洗部分攻击流量', 'access')}
+                ${tile('仍必须回源站的', '投票提交、登录鉴权、扣款等需要后端实时裁决与写库的操作', 'app')}
+              </div>
+            </div>
+          </div>
+          ${note('CDN 先替源站减负并吸收部分攻击，但不代替后端算账，也不能防住所有攻击。')}
+        </div>`,
+        notes: `<p><strong>37:00–39:00｜</strong>先用左边的澳洲梗图轻松收一下「为什么叫就近分发」：把用户运到澳大利亚显然不现实，所以用 CDN 把内容副本放到用户附近。</p><p>再引出 DDoS（Distributed Denial of Service，分布式拒绝服务）：攻击者操控很多机器同时发垃圾请求把入口堵死。CDN 分布在各地、带宽大，可以在边缘先吸收、限流、过滤掉一部分异常流量，并隐藏源站真实地址；但遇到超大流量、绕过 CDN 直打源站 IP，或打向无法缓存的动态接口时，并不能靠 CDN 一劳永逸。</p><p>过渡：可缓存的流量分走了，剩下的都是必须由后端实时处理的请求——如果投票和业务请求本身还是多到一台扛不住呢？</p>`,
+    }),
+    // P24
+    teaching({
+        title: '一台忙不过来：升级一台，还是多跑几台？', chapter: 4,
+        arch: [{ stage: 'S6', focus: ['backend'], label: '动态业务仍由一台后端承担' }, { stage: 'S7', focus: ['load-balancer', 'backend-replicas', 'database', 'load-balancer-backend-replicas', 'backend-replicas-database'], label: '对外仍是同一个入口' }],
+        body: `<div class="stack">
+          <p class="visual-label">剩下的动态投票请求还是越来越多</p>
+          ${stepOnly(0, flow(tile('动态请求持续增加', '', 'client'), tile('单台后端到达容量上限', '后续请求等待', 'app')))}
           ${revealAt(1, compare(
               `<div class="mini-heading">纵向扩展</div>
                 ${tile('一台换成更强的一台', '增加 CPU、内存等单机资源', 'app')}
@@ -165,23 +235,23 @@ export const scale = [
           ))}
           ${revealAt(1, note('后端多跑几台，不等于数据库也扩了容。'))}
         </div>`,
-        notes: `<p><strong>35:00–36:45｜</strong>先回扣关后端：静态文件独立可达、前端又能处理错误，页面才可以显示提示；显示不等于能投票。转问：访问量大到一台忙不过来怎么办？</p><p>纵向是给一台加资源，横向是多跑同一应用。负载均衡负责分配，票数不能由各台在内存各记各的。比较完转到下一页，看坏一台时请求怎么走。</p>`,
+        notes: `<p><strong>39:00–40:30｜</strong>静态文件和大内容已由 CDN 分流，但每一次提交投票都必须回后端校验和记账。访问量大到一台后端忙不过来怎么办？</p><p>纵向是给一台加资源，横向是多跑同一应用。负载均衡负责分配，票数不能由各台在内存各记各的。比较完转到下一页，看坏一台时请求怎么走。</p>`,
     }),
-    // P23
+    // P25
     teaching({
         title: '坏一台，剩下的机器能接住吗？', chapter: 4, layout: 'demo',
-        arch: { stage: 'S6', focus: ['load-balancer', 'backend-replicas', 'load-balancer-backend-replicas'], label: '负载均衡把请求分给多个后端' },
+        arch: { stage: 'S7', focus: ['load-balancer', 'backend-replicas', 'load-balancer-backend-replicas'], label: '负载均衡把请求分给多个后端' },
         body: `<div class="stack" data-step-still>
           <p class="visual-label">案例：投票后端故障转移</p>
           ${failover.map((frame, i) => stepOnly(i, distribution('投票实例', backendCount, frame))).join('')}
           <p class="caption">圆点是下发的请求，红色菱形是未获响应的请求。负荷条中线是单台额定容量。</p>
         </div>`,
-        notes: `<p><strong>36:45–38:00｜</strong>依次点：三台正常 → 一台停止响应但尚未摘除 → 健康检查摘除、剩余健康实例接管新请求。每步演示同一批请求，负荷条假设总需求恒定、每个请求代价相同。</p><p>问“用户一定完全无感吗？”不一定：已经发到坏节点的请求可能失败；并且要有容量才能接手。等量请求不代表等量工作，尤其是读统计和写票成本不同的时候。</p>`,
+        notes: `<p><strong>40:30–41:45｜</strong>依次点：三台正常 → 一台停止响应但尚未摘除 → 健康检查摘除、剩余健康实例接管新请求。每步演示同一批请求，负荷条假设总需求恒定、每个请求代价相同。</p><p>问“用户一定完全无感吗？”不一定：已经发到坏节点的请求可能失败；并且要有容量才能接手。等量请求不代表等量工作，尤其是读统计和写票成本不同的时候。</p>`,
     }),
-    // P24
+    // P26
     teaching({
         title: '单体与微服务，差别在进程边界', chapter: 4,
-        arch: { stage: 'S7', focus: ['business-services', 'load-balancer-business-services'], label: '把不同职责放进可独立部署的服务' },
+        arch: { stage: 'S8', focus: ['business-services', 'load-balancer-business-services'], label: '把不同职责放进可独立部署的服务' },
         body: `<div class="stack">
           ${compare(
               `<div class="mini-heading">单体</div>
@@ -198,14 +268,14 @@ export const scale = [
           <p class="caption">B 站稿件生产：大单体 → 分层架构 → 微服务。</p>
         </div>`,
         source: sourceLink(qcon, 'QCon 上海 2024 · B 站稿件生产架构演进'),
-        notes: `<p><strong>38:00–40:30｜</strong>指框：单体是多个模块共用一个进程/部署单元，不代表代码全在一个文件里；右边是可独立运行和部署的服务。也可以横向复制单体，这与按功能拆服务是两件事。</p><p>留十秒判断：必须等到通知发完，才告诉用户投票成功吗？共享进程退出会影响其余模块；拆开后若投票同步等待通知，故障仍可传回。合理隔离才有收益，代价是网络通信、联调、运维。</p><p>QCon 例子是稿件生产系统的公开演进，不是 B 站全站拓扑；左图的投票业务只是教学模型。</p>`,
+        notes: `<p><strong>41:45–43:30｜</strong>指框：单体是多个模块共用一个进程/部署单元，不代表代码全在一个文件里；右边是可独立运行和部署的服务。也可以横向复制单体，这与按功能拆服务是两件事。</p><p>留十秒判断：必须等到通知发完，才告诉用户投票成功吗？共享进程退出会影响其余模块；拆开后若投票同步等待通知，故障仍可传回。合理隔离才有收益，代价是网络通信、联调、运维。</p><p>QCon 例子是稿件生产系统的公开演进，不是 B 站全站拓扑；左图的投票业务只是教学模型。</p>`,
     }),
-    // P25
+    // P27
     teaching({
         title: '服务拆开了，谁来给页面拼数据？', chapter: 4, layout: 'interactive',
         arch: [
-            { stage: 'S7', focus: ['browser', 'business-services'], label: '业务已拆分，还没有增加适配层' },
-            { stage: 'S8', focus: ['ingress', 'api-adapter', 'business-services'], label: '统一接入，按页面需要编排数据' },
+            { stage: 'S8', focus: ['browser', 'business-services'], label: '业务已拆分，还没有增加适配层' },
+            { stage: 'S9', focus: ['ingress', 'api-adapter', 'business-services'], label: '统一接入，按页面需要编排数据' },
         ],
         body: `<div class="stack">
           <p class="visual-label">同一个视频页需要账号、稿件、评论</p>
@@ -220,12 +290,12 @@ export const scale = [
           )}
         </div>`,
         source: sourceLink(bilibiliApi, 'B 站工程分享 · API 网关从 0 到 1 的演进'),
-        notes: `<p><strong>40:30–42:00｜</strong>先停在直连状态：三个服务、三个请求，谁做聚合？推进到统一入口。API 网关负责通用的接入、路由和策略；BFF（Backend for Frontend，面向前端的后端）按这个终端或页面的需要组数据。职责不等同，工程上不一定是两个独立部署。</p><p>示意对照不是内部拓扑。收束：终端不必了解所有内部依赖，但更多流量会依赖统一入口。</p>`,
+        notes: `<p><strong>43:30–44:45｜</strong>先停在直连状态：三个服务、三个请求，谁做聚合？推进到统一入口。API 网关负责通用的接入、路由和策略；BFF（Backend for Frontend，面向前端的后端）按这个终端或页面的需要组数据。职责不等同，工程上不一定是两个独立部署。</p><p>示意对照不是内部拓扑。收束：终端不必了解所有内部依赖，但更多流量会依赖统一入口。</p>`,
     }),
-    // P26
+    // P28
     teaching({
         title: 'B 站 2021：业务拆开，共享入口仍会故障', chapter: 4, layout: 'case',
-        arch: { stage: 'S8', focus: ['ingress', 'load-balancer', 'ingress-load-balancer', 'business-services'], status: { 'load-balancer': 'offline' }, label: '故障发生在共享接入层，不是各业务同时出错' },
+        arch: { stage: 'S9', focus: ['ingress', 'load-balancer', 'ingress-load-balancer', 'business-services'], status: { 'load-balancer': 'offline' }, label: '故障发生在共享接入层，不是各业务同时出错' },
         body: `<div class="stack">
           <p class="visual-label">2021 年 7 月 13 日 · 共享接入层故障</p>
           ${flow(
@@ -238,10 +308,10 @@ export const scale = [
         source: sourceLink(bilibiliIncident, '哔哩哔哩技术《2021.07.13 我们是这样崩的》（授权转载）'),
         notes: `<p><strong>约 40 秒｜</strong>对照图里的负载均衡：特殊发布产生字符串形式的零权重，算法没按数值零退出，进入异常循环，主机房共享接入层无法正常处理请求。只讲机制，不展示 Lua 或复现步骤。</p><p>多活帮助一些核心功能较早恢复，不是所有业务都立即恢复。过渡：如果故障后的自动转移把压力送到了具有相同缺陷的机器，会怎样？</p>`,
     }),
-    // P27
+    // P29
     teaching({
         title: 'Microsoft 365：三个条件撞上一个潜伏缺陷', chapter: 4, layout: 'case',
-        arch: { stage: 'S8', focus: ['ingress', 'load-balancer', 'business-services'], status: { ingress: 'degraded' }, label: '压力集中到共享接入层' },
+        arch: { stage: 'S9', focus: ['ingress', 'load-balancer', 'business-services'], status: { ingress: 'degraded' }, label: '压力集中到共享接入层' },
         body: `<div class="stack">
           <p class="visual-label">2026 年 11 月 12–13 日 · 主要影响 Exchange Online</p>
           ${tile('潜伏缺陷', '7 月起部署的 Windows 更新在特定网关配置下引入锁竞争', 'fault')}
@@ -256,13 +326,13 @@ export const scale = [
         source: sourceLink(`${msReport}#page=6`, '微软最终事故报告 · EX1550543 / MO1550821，第 6–8 页（公开镜像）'),
         notes: `<p><strong>诱因不等于根因。</strong>7 月起部署的是 Windows 更新，问题出在特定网关配置；11 月的切流、维护和流量高峰叠加，才将潜伏锁竞争放大。近 14% 是例行维护时的容量口径，不是此刻用户的失败比例。</p><p>用一句话解释锁竞争：“多个人等着用同一把钥匙”。别说 Teams 自己出了并发故障；这里的路由问题是触发因素之一。下一页演示触发后为什么继续扩大。</p>`,
     }),
-    // P28
+    // P30
     teaching({
         title: '自动切流，为什么把故障越推越远？', chapter: 4, layout: 'demo',
         arch: [
-            { stage: 'S8', focus: cascadeFocus, label: '接入层正常' },
+            { stage: 'S9', focus: cascadeFocus, label: '接入层正常' },
             cascadeDegraded, cascadeDegraded, cascadeDegraded,
-            { stage: 'S8', focus: cascadeFocus, status: { 'load-balancer': 'offline' }, label: '接入层无节点可接手' },
+            { stage: 'S9', focus: cascadeFocus, status: { 'load-balancer': 'offline' }, label: '接入层无节点可接手' },
         ],
         body: `<div class="stack" data-step-still>
           <p class="visual-label">案例：五台网关分摊流量</p>
@@ -272,10 +342,10 @@ export const scale = [
         source: sourceLink(`${msReport}#page=6`, '微软最终事故报告 · 扩散机制见第 6–8 页（公开镜像）'),
         notes: `<p><strong>五帧只演因果：</strong>5 台正常 → 1 台失效 → 剩余节点接手后陆续触发相同缺陷 → 更少节点承担更多请求 → 无节点可接手。这里假设总需求等于两台额定容量，40%、50%、100%、200% 分别是理论分摊需求，不是实测，也不表示超过某个固定阈值必然失效。</p><p>联系微软报告：先区内、再跨区转移；其他区域同样存在缺陷。部分节点重启后接到积压流量，又失去响应。对照上一例投票后端故障转移：那次有健康且有余量的接手方，这次没有这样的保证。</p>`,
     }),
-    // P29
+    // P31
     teaching({
         title: '冗余为什么不等于可靠性？', chapter: 4, layout: 'case',
-        arch: { stage: 'S8', focus: ['ingress', 'load-balancer', 'api-adapter', 'business-services'], label: '看共享依赖，也看接手容量和恢复路径' },
+        arch: { stage: 'S9', focus: ['ingress', 'load-balancer', 'api-adapter', 'business-services'], label: '看共享依赖，也看接手容量和恢复路径' },
         body: `<div class="stack incident-panel">
           ${figurePanel}
           <div aria-label="事故时间线" class="incident-timeline">
@@ -286,6 +356,6 @@ export const scale = [
           ${note('冗余能应对独立故障，但不能天然消除共同故障原因。')}
         </div>`,
         source: sourceLink(msFigure, 'Microsoft · 2026-11-20 最终报告，Figure 1（公开镜像，第 7 页）'),
-        notes: `<p><strong>到 46:00 切媒体。</strong>有原图才指原图，否则只提示链接。图记录 11 月 12 日北美网关机器健康，横轴可见刻度 16:15–17:45 UTC。绿为健康、红为异常、灰为不在服务、浅蓝为没有健康指标数据（报告图注解释为无响应）。报告第 8 页称后续低谷北美网关服务器超过 80% 无响应；不可从图读出这个数，也不是全球服务、用户或邮件的比例。</p><p>主要影响 Exchange Online 并波及相关功能。11 月 12 日 16:20 到 11 月 13 日 16:10 UTC 是客户影响窗口；随后仍在监控和处理积压邮件，11 月 14 日 04:15 UTC 才正式宣告解决。已存客户数据未受影响；排队的企业邮件最终全部送达，部分发往长期不活跃个人邮箱的邮件超期退回。</p><p>结论：用贴近生产的负荷压测切流，给接手侧留余量、控流量，并演练恢复。超时时只讲结论，再切媒体。${sourceLink(`${msReport}#page=2`, '影响范围与邮件：第 2–3 页')} · ${sourceLink(`${msReport}#page=5`, '影响窗口：第 5 页')} · ${sourceLink(`${msReport}#page=8`, '北美低谷：第 8 页')}</p>`,
+        notes: `<p><strong>到 47:30 切媒体。</strong>有原图才指原图，否则只提示链接。图记录 11 月 12 日北美网关机器健康，横轴可见刻度 16:15–17:45 UTC。绿为健康、红为异常、灰为不在服务、浅蓝为没有健康指标数据（报告图注解释为无响应）。报告第 8 页称后续低谷北美网关服务器超过 80% 无响应；不可从图读出这个数，也不是全球服务、用户或邮件的比例。</p><p>主要影响 Exchange Online 并波及相关功能。11 月 12 日 16:20 到 11 月 13 日 16:10 UTC 是客户影响窗口；随后仍在监控和处理积压邮件，11 月 14 日 04:15 UTC 才正式宣告解决。已存客户数据未受影响；排队的企业邮件最终全部送达，部分发往长期不活跃个人邮箱的邮件超期退回。</p><p>结论：用贴近生产的负荷压测切流，给接手侧留余量、控流量，并演练恢复。超时时只讲结论，再切媒体。${sourceLink(`${msReport}#page=2`, '影响范围与邮件：第 2–3 页')} · ${sourceLink(`${msReport}#page=5`, '影响窗口：第 5 页')} · ${sourceLink(`${msReport}#page=8`, '北美低谷：第 8 页')}</p>`,
     }),
 ];

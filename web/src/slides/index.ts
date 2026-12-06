@@ -10,10 +10,10 @@ import { teaching, stepOnly } from './_templates.js';
 import type { Architecture } from './architecture.js';
 
 const replay: { line: string; arch: Architecture }[] = [
-    { line: '01 · 先找到入口：DNS 查地址，HTTPS 请求走另一条路。', arch: { stage: 'S9', focus: ['browser', 'frontend', 'network', 'dns', 'ingress', 'frontend-dns', 'frontend-network', 'network-ingress'] } },
-    { line: '02 · 加载页面：入口交给静态文件服务。', arch: { stage: 'S9', focus: ['ingress', 'static-origin', 'ingress-static-origin'] } },
-    { line: '03 · 提交投票：业务程序判断，数据库保留记录。', arch: { stage: 'S9', focus: ['load-balancer', 'api-adapter', 'business-services', 'database', 'ingress-load-balancer', 'load-balancer-api-adapter', 'api-adapter-business-services', 'business-services-database'] } },
-    { line: '04 · 播放视频：边缘节点直接供给缓存内容，未命中再回源。', arch: { stage: 'S9', focus: ['frontend', 'cdn', 'media-origin', 'frontend-cdn', 'cdn-media-origin'] } },
+    { line: '01 · 先找到入口：DNS 查地址，HTTPS 请求走另一条路。', arch: { stage: 'S9', focus: ['browser', 'frontend', 'network', 'dns', 'ingress', 'frontend-dns', 'frontend-network', 'network-ingress'], label: '全景 · 完整 Web 教学模型' } },
+    { line: '02 · 就近分发内容：前端、大文件与视频先走 CDN 边缘节点，未命中再回源。', arch: { stage: 'S9', focus: ['frontend', 'cdn', 'media-origin', 'frontend-cdn', 'cdn-media-origin'], label: '全景 · 边缘分发与回源' } },
+    { line: '03 · 静态页直出：没有上 CDN 的前端资源，也可由入口交给静态文件服务。', arch: { stage: 'S9', focus: ['ingress', 'static-origin', 'ingress-static-origin'], label: '全景 · 静态文件服务' } },
+    { line: '04 · 提交投票：动态请求经接入与负载均衡交给业务程序，数据库保留记录。', arch: { stage: 'S9', focus: ['load-balancer', 'api-adapter', 'business-services', 'database', 'ingress-load-balancer', 'load-balancer-api-adapter', 'api-adapter-business-services', 'business-services-database'], label: '全景 · 动态业务与数据' } },
 ];
 const panorama = teaching({ chapter: 6, layout: 'wide', title: '从一次投票，看见整个 Web 世界', arch: replay.map((frame) => frame.arch),
     body: `<div class="stack">${replay.map((frame, i) => stepOnly(i, `<p>${frame.line}</p>`)).join('')}</div>`,

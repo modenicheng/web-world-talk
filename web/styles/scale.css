@@ -1,4 +1,50 @@
-/* === 扩展服务：故障调度图、进程边界、报告证据 === */
+/* === 扩展服务：CDN 分发与防护、故障调度图、进程边界、报告证据 === */
+.cdn-diagram { width: 100%; max-height: 295px; display: block; color: var(--ink); }
+.cdn-diagram text { fill: currentColor; font: 500 var(--label) var(--font-sans); }
+.cdn-diagram .svg-small { font-size: var(--caption); fill: var(--muted); }
+.cdn-diagram .svg-main { stroke: var(--client); fill: none; stroke-width: 4; }
+.cdn-diagram .svg-dash { stroke: var(--muted); stroke-dasharray: 7 6; fill: none; stroke-width: 2; }
+.cdn-miss-arrow { stroke: var(--muted); fill: none; stroke-width: 2; }
+.cdn-packet { fill: var(--client); stroke: var(--paper); stroke-width: 2; opacity: 0; }
+.cdn-packet--origin { fill: var(--data); }
+.cdn-cache { color: var(--access); }
+.cdn-cache rect { fill: var(--access-bg); stroke: currentColor; }
+.cdn-cache--miss { color: var(--muted); }
+.cdn-cache--miss rect { fill: var(--net-bg); stroke-dasharray: 5 4; }
+.cdn-cached, [data-step="1"] .cdn-direct { display: none; }
+[data-step="1"] .cdn-cached { display: inline; }
+@media screen and (prefers-reduced-motion: no-preference) {
+    .slide.active[data-step="1"] .cdn-sweep-local { animation: cdn-draw .36s ease-out both; }
+    .slide.active[data-step="1"] .cdn-sweep-origin { animation: cdn-draw .32s .36s ease-out both; }
+    .slide.active .cdn-packet { animation: cdn-packet-travel 3.1s linear calc(.65s + var(--packet-delay, 0ms)) infinite both; }
+    .slide.active .cdn-packet--origin { --packet-distance: 144px; --packet-delay: 1s; }
+}
+@keyframes cdn-draw { from { width: 0; } }
+@keyframes cdn-packet-travel {
+    0% { opacity: 0; transform: translateX(0); }
+    3%, 20% { opacity: 1; }
+    24%, 100% { opacity: 0; transform: translateX(var(--packet-distance, 250px)); }
+}
+.cdn-usecases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.cdn-usecases .tile { padding: 11px 14px; }
+.cdn-usecases .tile-with-icon > .outline-icon { width: 24px; height: 24px; margin-bottom: 4px; }
+.cdn-defense-layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px; align-items: start; }
+.cdn-meme { display: grid; gap: 8px; }
+.cdn-meme img { display: block; width: 100%; height: auto; max-height: 410px; object-fit: contain; border: 1px solid var(--light-line); border-radius: 3px; background: var(--paper); }
+.ddos-box { display: grid; gap: 10px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 3px; background: var(--paper); }
+.ddos-box .visual-label { margin: 0; }
+.ddos-box > p:not(.visual-label) { font-size: var(--label); line-height: 1.45; }
+.ddos-box .flow { align-items: stretch; }
+.ddos-box .flow-item { display: flex; }
+.ddos-box .flow-arrow { align-self: center; }
+.ddos-box .tile { width: 100%; padding: 10px 12px; }
+.ddos-box .tile strong { font-size: var(--label); }
+.ddos-box .tile span { font-size: var(--caption); }
+.ddos-box .tile-with-icon > .outline-icon { width: 22px; height: 22px; margin-bottom: 3px; }
+.cdn-limits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.cdn-limits .tile { padding: 11px 14px; }
+.cdn-limits .tile strong { font-size: var(--label); }
+.cdn-limits .tile span { font-size: var(--caption); line-height: 1.4; }
 .distribution { display: grid; gap: 14px; }
 .distribution-head { display: flex; justify-content: space-between; align-items: baseline; gap: 30px; }
 .distribution-head .mini-heading { margin: 0; }
