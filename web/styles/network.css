@@ -23,81 +23,66 @@
 .deployment-routes { grid-template-columns: minmax(0, 30fr) minmax(0, 70fr); }
 .deployment-routes .tile { min-height: 136px; display: flex; flex-direction: column; justify-content: center; }
 .deployment-routes .tile strong { white-space: nowrap; }
-/* === 局域网 / 公网 维恩图（左图 + 右说明，分步平滑过渡） === */
-.lan-split { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); gap: 28px; align-items: center; }
-.lan-venn-panel { display: grid; gap: 10px; min-width: 0; }
-.lan-venn-svg { display: block; width: 100%; height: auto; max-height: 590px; }
-.lan-venn-svg text { font-family: var(--font-sans); }
-.venn-circle { stroke-width: 2.5; transition: opacity .45s cubic-bezier(.22, .7, .25, 1), fill .45s ease; }
-.venn-lan { fill: rgba(37, 97, 73, .09); stroke: var(--app); }
-.venn-pub { fill: rgba(32, 86, 135, .07); stroke: var(--client); stroke-dasharray: 8 6; }
-.venn-overlap { fill: rgba(93, 75, 118, .12); stroke: none; pointer-events: none; }
-.venn-region-title { font-size: 23px; font-weight: 700; }
-.venn-region-title--lan { fill: var(--app); }
-.venn-region-title--pub { fill: var(--client); }
-.venn-region-sub { font-size: 18px; font-family: var(--font-mono); fill: var(--muted); }
-.venn-overlap-label { font-size: 17px; font-weight: 700; fill: var(--access); opacity: .9; }
+/* === 三层 IP 可达范围嵌套维恩图（左图 + 右文字说明，平滑逐层展开） === */
+.ip-scope-split { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); gap: 24px; align-items: center; }
+.ip-venn-panel { display: grid; gap: 10px; min-width: 0; justify-items: center; }
+.ip-venn-svg { display: block; width: 100%; max-width: 500px; height: auto; }
+.ip-venn-svg text { font-family: var(--font-sans); }
 
-.venn-node { color: var(--tone); }
-.venn-node rect { fill: var(--tint); stroke: currentColor; stroke-width: 1.8; }
-.venn-node-title { fill: currentColor; font-size: 20px; font-weight: 700; }
-.venn-node-ip { fill: var(--ink); font-size: 19px; font-family: var(--font-mono); font-weight: 600; }
-.venn-node-sub { fill: var(--muted); font-size: 16px; }
-.venn-remote { opacity: .65; transition: opacity .45s ease; }
-
-/* 观众手机位置：Step 0/1 在左圆 (182, 238)，Step 2 平滑滑进右圆 (716, 258) */
-.venn-phone-mover {
-    transform: translate(182px, 238px);
-    transition: transform .65s cubic-bezier(.22, .8, .25, 1);
+.ip-ring {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: opacity .52s cubic-bezier(.22, .7, .25, 1), transform .52s cubic-bezier(.22, .7, .25, 1);
 }
-[data-step="2"] .venn-phone-mover { transform: translate(716px, 258px); }
-.venn-phone-ip--pub { opacity: 0; transition: opacity .35s ease; }
-.venn-phone-ip--lan { opacity: 1; transition: opacity .35s ease; }
-[data-step="2"] .venn-phone-ip--lan { opacity: 0; }
-[data-step="2"] .venn-phone-ip--pub { opacity: 1; }
-[data-step="2"] .venn-remote { opacity: 1; }
+.ip-ring circle { stroke-width: 2.2; transition: stroke-width .38s ease, fill .38s ease; }
 
-/* 局域网内部转发路径：Step 1 浮现并描边 */
-.venn-lan-route { opacity: 0; transition: opacity .3s ease; pointer-events: none; }
-[data-step="1"] .venn-lan-route { opacity: 1; }
-.venn-route-line {
-    fill: none; stroke: var(--app); stroke-width: 3.2; stroke-linecap: round;
-    stroke-dasharray: 1 1; stroke-dashoffset: 1;
-    transition: stroke-dashoffset .55s cubic-bezier(.22, .7, .25, 1);
-}
-[data-step="1"] .venn-route-line { stroke-dashoffset: 0; }
-[data-step="1"] .venn-route-line--second { transition-delay: .18s; }
-.venn-route-arrow { fill: none; stroke: var(--app); stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
-.venn-route-text { fill: var(--app); font-size: 18px; font-weight: 700; }
+.ip-ring--public circle { fill: rgba(93, 75, 118, .08); stroke: var(--access); stroke-dasharray: 8 6; }
+.ip-ring--private circle { fill: rgba(37, 97, 73, .11); stroke: var(--app); }
+.ip-ring--loopback circle { fill: var(--client-bg); stroke: var(--client); }
 
-/* 切移动数据后的阻断提示：Step 2 浮现 */
-.venn-mobile-route { opacity: 0; transition: opacity .25s ease 0s; pointer-events: none; }
-[data-step="2"] .venn-mobile-route { opacity: 1; transition: opacity .4s ease .22s; }
-@media (prefers-reduced-motion: reduce) {
-    .venn-mobile-route, .venn-route-line--second { transition-delay: 0s !important; }
-}
-.venn-route-blocked { fill: none; stroke: var(--fault); stroke-width: 3; stroke-dasharray: 7 6; stroke-linecap: round; }
-.venn-route-blocked-x { fill: none; stroke: var(--fault); stroke-width: 3.5; stroke-linecap: round; }
-.venn-blocked-text { fill: var(--fault); font-size: 18px; font-weight: 700; }
+.ip-ring-title { font-size: 22px; font-weight: 700; }
+.ip-ring-title--public { fill: var(--access); }
+.ip-ring-title--private { fill: var(--app); }
+.ip-ring-title--loopback { fill: var(--client); }
+.ip-ring-addr { font-size: 16px; fill: var(--muted); font-family: var(--font-mono); }
+.ip-ring-code { font-size: 23px; font-weight: 700; fill: var(--ink); font-family: var(--font-mono); }
+.ip-ring-hint { font-size: 16px; fill: var(--muted); }
 
-/* 右侧文字说明卡片：随步骤高亮当前项，柔和过渡 */
-.lan-explain { display: grid; gap: 14px; min-width: 0; }
-.lan-card {
-    padding: 13px 16px; border: 1px solid var(--light-line); border-left: 4px solid var(--light-line);
-    border-radius: 3px; background: var(--paper); opacity: .52;
-    transition: opacity .35s ease, border-color .35s ease, background-color .35s ease, transform .35s cubic-bezier(.22, .7, .25, 1);
+/* 分步平滑展开：Step 0 内圈；Step 1 展开中圈；Step 2 展开外圈 */
+[data-step="0"] .ip-ring--private,
+[data-step="0"] .ip-ring--public { opacity: .14; transform: scale(.93); }
+[data-step="1"] .ip-ring--public { opacity: .18; transform: scale(.94); }
+
+[data-step="0"] .ip-ring--loopback circle { stroke-width: 3.6; }
+[data-step="1"] .ip-ring--private circle { stroke-width: 3.6; fill: rgba(37, 97, 73, .15); }
+[data-step="2"] .ip-ring--public circle { stroke-width: 3.6; fill: rgba(93, 75, 118, .13); }
+
+/* 右侧文字说明：随步骤高亮当前卡片 */
+.ip-explain { display: grid; gap: 12px; min-width: 0; }
+.ip-card {
+    padding: 11px 14px; border: 1px solid var(--light-line); border-left: 4px solid var(--light-line);
+    border-radius: 3px; background: var(--paper); opacity: .48;
+    transition: opacity .38s ease, border-color .38s ease, background-color .38s ease, transform .38s cubic-bezier(.22, .7, .25, 1);
 }
-.lan-card .visual-label { margin-bottom: 5px; }
-.lan-card p { font-size: var(--label); line-height: 1.45; }
-.lan-card p + p { margin-top: 4px; }
-[data-step="0"] .lan-card--step0,
-[data-step="1"] .lan-card--step1,
-[data-step="2"] .lan-card--step2 {
+.ip-card .visual-label { margin-bottom: 4px; font-size: 22px; }
+.ip-card p { font-size: 22px; line-height: 1.4; }
+.ip-card p + p { margin-top: 3px; font-size: 19px; }
+
+[data-step="0"] .ip-card--step0 {
+    opacity: 1; border-color: var(--line); border-left-color: var(--client); background: var(--client-bg);
+    transform: translateX(-4px);
+}
+[data-step="0"] .ip-card--step0 .visual-label { color: var(--client); }
+
+[data-step="1"] .ip-card--step1 {
     opacity: 1; border-color: var(--line); border-left-color: var(--app); background: var(--app-bg);
     transform: translateX(-4px);
 }
-[data-step="2"] .lan-card--step2 { border-left-color: var(--fault); background: var(--fault-bg); }
-[data-step="2"] .lan-card--step2 .visual-label { color: var(--fault); }
-[data-step="0"] .lan-card--step0 .visual-label,
-[data-step="1"] .lan-card--step1 .visual-label { color: var(--app); }
-.lan-step-notes .takeaway { font-size: var(--label); }
+[data-step="1"] .ip-card--step1 .visual-label { color: var(--app); }
+
+[data-step="2"] .ip-card--step2 {
+    opacity: 1; border-color: var(--line); border-left-color: var(--access); background: var(--access-bg);
+    transform: translateX(-4px);
+}
+[data-step="2"] .ip-card--step2 .visual-label { color: var(--access); }
+.ip-step-notes .takeaway { font-size: 22px; }

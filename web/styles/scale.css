@@ -11,13 +11,13 @@
 .cdn-cache rect { fill: var(--access-bg); stroke: currentColor; }
 .cdn-cache--miss { color: var(--muted); }
 .cdn-cache--miss rect { fill: var(--net-bg); stroke-dasharray: 5 4; }
-.cdn-cached, [data-step="1"] .cdn-direct { display: none; }
-[data-step="1"] .cdn-cached { display: inline; }
+.cdn-cached, [data-step="2"] .cdn-direct { display: none; }
+[data-step="2"] .cdn-cached { display: inline; }
 @media screen and (prefers-reduced-motion: no-preference) {
-    .slide.active[data-step="1"] .cdn-sweep-local { animation: cdn-draw .36s ease-out both; }
-    .slide.active[data-step="1"] .cdn-sweep-origin { animation: cdn-draw .32s .36s ease-out both; }
-    .slide.active .cdn-packet { animation: cdn-packet-travel 3.1s linear calc(.65s + var(--packet-delay, 0ms)) infinite both; }
-    .slide.active .cdn-packet--origin { --packet-distance: 144px; --packet-delay: 1s; }
+    .slide.active[data-step="2"] .cdn-sweep-local { animation: cdn-draw .36s ease-out both; }
+    .slide.active[data-step="2"] .cdn-sweep-origin { animation: cdn-draw .32s .36s ease-out both; }
+    .slide.active[data-step="2"] .cdn-packet { animation: cdn-packet-travel 3.1s linear calc(.65s + var(--packet-delay, 0ms)) infinite both; }
+    .slide.active[data-step="2"] .cdn-packet--origin { --packet-distance: 144px; --packet-delay: 1s; }
 }
 @keyframes cdn-draw { from { width: 0; } }
 @keyframes cdn-packet-travel {
@@ -25,15 +25,37 @@
     3%, 20% { opacity: 1; }
     24%, 100% { opacity: 0; transform: translateX(var(--packet-distance, 250px)); }
 }
+/* P22：Step 0 meme 居中占据整个内容区，Step 1 平滑过渡归位并浮现其余 CDN 内容 */
+.cdn-intro-stage { position: relative; }
 .cdn-intro-top { display: grid; grid-template-columns: 288px minmax(0, 1fr); gap: 20px; align-items: center; }
 .cdn-diagram-wrap { display: grid; gap: 10px; min-width: 0; }
-.cdn-diagram { width: 100%; max-height: 295px; display: block; color: var(--ink); }
 .cdn-usecases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .cdn-usecases .tile { padding: 11px 14px; }
 .cdn-usecases .tile-with-icon > .outline-icon { width: 24px; height: 24px; margin-bottom: 4px; }
-.cdn-meme { display: grid; gap: 6px; }
-.cdn-meme figcaption { white-space: nowrap; font-size: 20px; }
-.cdn-meme img { display: block; width: 100%; height: auto; max-height: 315px; object-fit: contain; border: 1px solid var(--light-line); border-radius: 3px; background: var(--paper); }
+.cdn-meme {
+    position: relative; z-index: 3; display: grid;
+    transform-origin: left top;
+    transition: transform .68s cubic-bezier(.22, .75, .25, 1), filter .5s ease;
+}
+.cdn-meme img {
+    display: block; width: 100%; height: auto; max-height: 315px; object-fit: contain;
+    border: 1px solid var(--light-line); border-radius: 3px; background: var(--paper);
+}
+[data-step="0"] .cdn-meme {
+    transform: translate(318px, -10px) scale(1.9);
+    filter: drop-shadow(0 10px 24px rgba(32, 44, 51, .12));
+}
+.cdn-diagram-wrap, .cdn-usecases, .cdn-takeaway {
+    transition: opacity .48s cubic-bezier(.22, .7, .25, 1) .24s, transform .48s cubic-bezier(.22, .7, .25, 1) .24s;
+}
+[data-step="0"] .cdn-diagram-wrap,
+[data-step="0"] .cdn-usecases,
+[data-step="0"] .cdn-takeaway {
+    opacity: 0; transform: translateY(14px); pointer-events: none; transition-delay: 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+    .cdn-meme, .cdn-diagram-wrap, .cdn-usecases, .cdn-takeaway { transition-delay: 0s !important; }
+}
 .ddos-box { display: grid; gap: 12px; padding: 16px 20px; border: 1px solid var(--line); border-radius: 3px; background: var(--paper); }
 .ddos-box .visual-label { margin: 0; }
 .ddos-box > p:not(.visual-label) { font-size: var(--label); line-height: 1.45; }
@@ -80,36 +102,54 @@
 .cdn-limits .tile strong { font-size: var(--body); }
 .cdn-limits .tile span { font-size: var(--label); line-height: 1.42; }
 
-/* === 单体 vs 微服务 双侧故障可视化动画 === */
+/* === 单体 vs 微服务 双侧故障可视化动画（单一入口 + 崩溃时序 + shake） === */
 .arch-compare-head .visual-label { margin-bottom: 0; }
 .arch-compare-svg { display: block; width: 100%; max-height: 310px; margin-bottom: 8px; }
 .arch-compare-svg text { font-family: var(--font-sans); }
-.ac-frame rect { fill: var(--paper); stroke: var(--line); stroke-width: 1.8; transition: fill .4s ease, stroke .4s ease; }
-.ac-frame-title { fill: var(--muted); font-size: 18px; font-weight: 700; transition: opacity .3s ease; }
-.ac-crash-badge { fill: var(--fault); font-size: 18px; font-weight: 700; opacity: 0; transition: opacity .35s ease; }
-.ac-unit rect, .ac-proc rect { fill: var(--app-bg); stroke: var(--app); stroke-width: 1.6; transition: fill .4s ease, stroke .4s ease; }
-.ac-unit-name { fill: var(--app); font-size: 21px; font-weight: 700; transition: fill .4s ease; }
-.ac-unit-sub { fill: var(--muted); font-size: 17px; }
-.ac-unit-state { font-size: 17px; font-weight: 700; transition: opacity .3s ease; }
+.ac-entry-label { fill: var(--muted); font-size: 16px; font-weight: 700; }
+.ac-frame rect { fill: var(--paper); stroke: var(--line); stroke-width: 1.8; transition: fill .35s ease, stroke .35s ease; }
+.ac-frame-title { fill: var(--muted); font-size: 17px; font-weight: 700; transition: opacity .3s ease; }
+.ac-crash-badge { fill: var(--fault); font-size: 17px; font-weight: 700; opacity: 0; transition: opacity .3s ease; }
+.ac-router rect { fill: var(--access-bg); stroke: var(--access); stroke-width: 1.8; transition: fill .35s ease, stroke .35s ease; }
+.ac-router text { fill: var(--access); font-size: 18px; font-weight: 700; transition: fill .35s ease; }
+.ac-unit rect, .ac-proc rect { fill: var(--app-bg); stroke: var(--app); stroke-width: 1.6; transition: fill .35s ease, stroke .35s ease; }
+.ac-unit-name { fill: var(--app); font-size: 20px; font-weight: 700; transition: fill .35s ease; }
+.ac-unit-sub { fill: var(--muted); font-size: 15px; }
+.ac-unit-state { font-size: 15px; font-weight: 700; transition: opacity .28s ease; }
 .ac-state-ok { fill: var(--app); opacity: 1; }
 .ac-state-down { fill: var(--fault); opacity: 0; }
 .ac-proc--vote .ac-state-down, .ac-proc--msg .ac-state-down { fill: var(--app); }
-.ac-track, .ac-arrow { fill: none; stroke: var(--app); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: stroke .35s ease, stroke-dasharray .35s ease; }
+.ac-track, .ac-arrow { fill: none; stroke: var(--app); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: stroke .32s ease, stroke-dasharray .32s ease; }
 .ac-dot { fill: var(--app); stroke: var(--paper); stroke-width: 2; opacity: 0; }
-.ac-block-x { opacity: 0; transition: opacity .35s ease; }
+.ac-block-x { opacity: 0; transition: opacity .28s ease; }
 .ac-block-x path { fill: none; stroke: var(--fault); stroke-width: 3.2; stroke-linecap: round; }
 
-/* Step 1：通知模块/进程崩溃 */
-[data-step="1"] .ac-monolith-frame rect { fill: var(--fault-bg); stroke: var(--fault); stroke-dasharray: 7 5; }
-[data-step="1"] .ac-frame-title { opacity: 0; }
-[data-step="1"] .ac-crash-badge { opacity: 1; }
-[data-step="1"] .arch-compare-svg--monolith .ac-unit rect { fill: #fdf4f2; stroke: var(--fault); }
-[data-step="1"] .arch-compare-svg--monolith .ac-unit-name { fill: var(--fault); }
-[data-step="1"] .arch-compare-svg--monolith .ac-track,
-[data-step="1"] .arch-compare-svg--monolith .ac-arrow { stroke: var(--fault); stroke-dasharray: 5 5; }
-[data-step="1"] .arch-compare-svg--monolith .ac-state-ok { opacity: 0; }
-[data-step="1"] .arch-compare-svg--monolith .ac-state-down { opacity: 1; }
-[data-step="1"] .arch-compare-svg--monolith .ac-block-x { opacity: 1; }
+/* Step 1 时序：
+   0.00s 发通知模块率先变红崩溃（+ 震动）；
+   0.45s 故障蔓延至进程路由、整个单体进程震动并变红；
+   0.70s 投票与留言跟着停机，外部入口红 × 拒接后续请求。
+   右侧微服务：0.00s 仅通知进程震动变红且该分支拦截，投票与留言照常运行。 */
+[data-step="1"] .ac-mod--notify rect { fill: var(--fault-bg); stroke: var(--fault); stroke-width: 2.4; }
+[data-step="1"] .ac-mod--notify .ac-unit-name { fill: var(--fault); }
+[data-step="1"] .ac-mod--notify .ac-state-ok { opacity: 0; }
+[data-step="1"] .ac-mod--notify .ac-state-down { opacity: 1; }
+
+[data-step="1"] .ac-monolith-frame rect { fill: var(--fault-bg); stroke: var(--fault); stroke-dasharray: 7 5; transition-delay: .45s; }
+[data-step="1"] .ac-frame-title { opacity: 0; transition-delay: .45s; }
+[data-step="1"] .ac-crash-badge { opacity: 1; transition-delay: .45s; }
+[data-step="1"] .ac-router--mono rect { fill: var(--fault-bg); stroke: var(--fault); transition-delay: .48s; }
+[data-step="1"] .ac-router--mono text { fill: var(--fault); transition-delay: .48s; }
+[data-step="1"] .ac-mod--vote rect,
+[data-step="1"] .ac-mod--msg rect { fill: #fdf4f2; stroke: var(--fault); transition-delay: .65s; }
+[data-step="1"] .ac-mod--vote .ac-unit-name,
+[data-step="1"] .ac-mod--msg .ac-unit-name { fill: var(--fault); transition-delay: .65s; }
+[data-step="1"] .ac-mod--vote .ac-state-ok,
+[data-step="1"] .ac-mod--msg .ac-state-ok { opacity: 0; transition-delay: .65s; }
+[data-step="1"] .ac-mod--vote .ac-state-down,
+[data-step="1"] .ac-mod--msg .ac-state-down { opacity: 1; transition-delay: .65s; }
+[data-step="1"] .ac-inner-track { stroke: var(--fault); stroke-dasharray: 4 5; transition-delay: .55s; }
+[data-step="1"] .ac-entry-track { stroke: var(--fault); stroke-dasharray: 5 5; transition-delay: .72s; }
+[data-step="1"] .ac-block-x--mono { opacity: 1; transition-delay: .76s; }
 
 [data-step="1"] .ac-proc--notify rect { fill: var(--fault-bg); stroke: var(--fault); stroke-dasharray: 6 4; }
 [data-step="1"] .ac-proc--notify .ac-unit-name { fill: var(--fault); }
@@ -118,20 +158,48 @@
 [data-step="1"] .arch-compare-svg--micro .ac-state-down { opacity: 1; }
 [data-step="1"] .ac-block-x--micro-notify { opacity: 1; }
 
+@media (prefers-reduced-motion: reduce) {
+    .arch-compare-svg * { transition-delay: 0s !important; }
+}
+
 @media screen and (prefers-reduced-motion: no-preference) {
     .slide.active .ac-dot {
         offset-path: var(--ac-path);
         offset-rotate: 0deg;
-        animation: ac-flow 2.1s linear var(--ac-delay) infinite both;
+        animation: ac-flow 1.8s linear var(--ac-delay) infinite both;
     }
-    .slide.active[data-step="1"] .arch-compare-svg--monolith .ac-dot {
+    .slide.active .ac-dot--mono-inner,
+    .slide.active .ac-dot--micro-0,
+    .slide.active .ac-dot--micro-1,
+    .slide.active .ac-dot--micro-2 {
+        animation-duration: 1.8s;
+    }
+    .slide.active[data-step="1"] .ac-monolith-shake {
+        animation: ac-crash-shake .46s cubic-bezier(.36, .07, .19, .97) .42s both;
+    }
+    .slide.active[data-step="1"] .ac-micro-shake {
+        animation: ac-crash-shake .42s cubic-bezier(.36, .07, .19, .97) 0s both;
+    }
+    .slide.active[data-step="1"] .ac-dot--mono-in {
         fill: var(--fault);
         animation-name: ac-flow-blocked;
+    }
+    .slide.active[data-step="1"] .ac-dot--mono-inner {
+        animation: none;
+        opacity: 0;
     }
     .slide.active[data-step="1"] .ac-dot--micro-2 {
         fill: var(--fault);
         animation-name: ac-flow-blocked;
     }
+}
+@keyframes ac-crash-shake {
+    0%, 100% { translate: 0 0; }
+    16% { translate: -7px 0; }
+    32% { translate: 7px 0; }
+    48% { translate: -5px 0; }
+    64% { translate: 5px 0; }
+    82% { translate: -2px 0; }
 }
 @keyframes ac-flow {
     0% { offset-distance: 0%; opacity: 0; }
@@ -140,9 +208,9 @@
 }
 @keyframes ac-flow-blocked {
     0% { offset-distance: 0%; opacity: 0; }
-    10%, 60% { opacity: 1; }
-    72% { offset-distance: 70%; opacity: 0; }
-    100% { offset-distance: 70%; opacity: 0; }
+    10%, 56% { opacity: 1; }
+    68% { offset-distance: 66%; opacity: 0; }
+    100% { offset-distance: 66%; opacity: 0; }
 }
 .distribution { display: grid; gap: 14px; }
 .distribution-head { display: flex; justify-content: space-between; align-items: baseline; gap: 30px; }

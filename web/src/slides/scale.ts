@@ -185,9 +185,9 @@ function ddosVisual(): string {
         </g>`).join('')).join('')}
         ${[0, 1, 2].map((k) => `<circle class="ddos-packet ddos-packet--legit-in" r="6" style="--ddos-path: path('${legitPaths[0]}'); --ddos-delay: ${k * 900}ms"/>`).join('')}
         ${[0, 1, 2].map((k) => `<circle class="ddos-packet ddos-packet--legit-out" r="6" style="--ddos-path: path('${legitPaths[1]}'); --ddos-delay: ${k * 900 + 380}ms"/>`).join('')}
-        ${[76, 116, 136, 164].map((y, i) => `<g class="ddos-block-burst" transform="translate(414 ${y})" style="--ddos-delay: ${i * 220 + 620}ms">
+        ${[76, 116, 136, 164].map((y, i) => `<g transform="translate(414 ${y})"><g class="ddos-block-burst" style="--ddos-delay: ${i * 220 + 620}ms">
           <path d="M -6 -6 L 6 6 M 6 -6 L -6 6"/>
-        </g>`).join('')}
+        </g></g>`).join('')}
       </g>
 
       <!-- 中间 CDN 边缘清洗节点 -->
@@ -212,47 +212,85 @@ function ddosVisual(): string {
 
 function archCompareVisual(kind: 'monolith' | 'micro'): string {
     if (kind === 'monolith') {
-        return `<svg class="arch-compare-svg arch-compare-svg--monolith" viewBox="0 0 540 310" role="img" aria-label="单体进程动画：投票、留言、发通知跑在同一个后端进程内。当发通知模块崩溃时，整个进程停止，投票与留言一起不可用。">
-          <g class="ac-frame ac-monolith-frame">
-            <rect x="148" y="16" width="374" height="278" rx="8"/>
-            <text class="ac-frame-title" x="168" y="46">同一个后端进程 · 一起发布</text>
-            <text class="ac-crash-badge" x="168" y="46">× 整个后端进程崩溃，全部停机</text>
-          </g>
-          ${[
-              { y: 84, label: '投票', sub: '校验、计票', cls: 'ac-mod--vote' },
-              { y: 164, label: '留言', sub: '接收留言', cls: 'ac-mod--msg' },
-              { y: 244, label: '发通知', sub: '处理消息', cls: 'ac-mod--notify' },
-          ].map(({ y, label, sub, cls }, i) => `
-            <path class="ac-track ac-track--${i}" d="M 18 ${y} H 178"/>
-            <path class="ac-arrow ac-track--${i}" d="M 170 ${y - 6} L 178 ${y} L 170 ${y + 6}"/>
-            <circle class="ac-dot ac-dot--mono-${i}" r="5.5" style="--ac-path: path('M 18 ${y} H 178'); --ac-delay: ${i * 320}ms"/>
-            <g class="ac-block-x ac-block-x--mono-${i}" transform="translate(132 ${y})"><path d="M -7 -7 L 7 7 M 7 -7 L -7 7"/></g>
-            <g class="ac-unit ${cls}" transform="translate(182 ${y - 28})">
-              <rect width="318" height="56" rx="5"/>
-              <text class="ac-unit-name" x="18" y="34">${label}</text>
-              <text class="ac-unit-sub" x="114" y="34">${sub}</text>
-              <text class="ac-unit-state ac-state-ok" x="300" y="34" text-anchor="end">运行中</text>
-              <text class="ac-unit-state ac-state-down" x="300" y="34" text-anchor="end">${i === 2 ? '× 异常崩溃' : '× 跟着停机'}</text>
+        const entry = 'M 14 162 H 178';
+        const routes = [
+            { d: 'M 254 162 H 274 V 88 H 294', y: 88, label: '投票', sub: '校验、计票', cls: 'ac-mod--vote', badge: '× 跟着停机' },
+            { d: 'M 254 162 H 294', y: 162, label: '留言', sub: '接收留言', cls: 'ac-mod--msg', badge: '× 跟着停机' },
+            { d: 'M 254 162 H 274 V 236 H 294', y: 236, label: '发通知', sub: '处理消息', cls: 'ac-mod--notify', badge: '× 异常崩溃' },
+        ];
+        return `<svg class="arch-compare-svg arch-compare-svg--monolith" viewBox="0 0 540 310" role="img" aria-label="单体进程动画：一路流量进入同一个后端进程，由进程内路由分发到投票、留言、发通知模块。当发通知模块崩溃时，先震动报错，随后整个进程崩溃停机，入口拒绝后续请求。">
+          <!-- 单一外部入口流量 -->
+          <text class="ac-entry-label" x="14" y="142">用户请求</text>
+          <path class="ac-track ac-entry-track" d="${entry}"/>
+          <path class="ac-arrow ac-entry-track" d="M 170 156 L 178 162 L 170 168"/>
+          <circle class="ac-dot ac-dot--mono-in" r="5.5" style="--ac-path: path('${entry}'); --ac-delay: 0ms"/>
+          <circle class="ac-dot ac-dot--mono-in" r="5.5" style="--ac-path: path('${entry}'); --ac-delay: 900ms"/>
+          <g transform="translate(116 162)"><g class="ac-block-x ac-block-x--mono"><path d="M -8 -8 L 8 8 M 8 -8 L -8 8"/></g></g>
+
+          <!-- 同一个后端进程（整块随崩溃震动并变红） -->
+          <g class="ac-monolith-shake">
+            <g class="ac-frame ac-monolith-frame">
+              <rect x="146" y="16" width="378" height="278" rx="8"/>
+              <text class="ac-frame-title" x="164" y="44">同一个后端进程 · 单一入口</text>
+              <text class="ac-crash-badge" x="164" y="44">× 发通知崩溃 → 整个进程停机</text>
             </g>
-          `).join('')}
+
+            <!-- 进程内路由分发节点 -->
+            <g class="ac-router ac-router--mono" transform="translate(182 130)">
+              <rect width="72" height="64" rx="5"/>
+              <text x="36" y="28" text-anchor="middle">进程</text>
+              <text x="36" y="50" text-anchor="middle">路由</text>
+            </g>
+
+            <!-- 内部路由连线与模块 -->
+            ${routes.map(({ d, y, label, sub, cls, badge }, i) => `
+              <path class="ac-track ac-inner-track" d="${d}"/>
+              <path class="ac-arrow ac-inner-track" d="M 288 ${y - 5} L 294 ${y} L 288 ${y + 5}"/>
+              <circle class="ac-dot ac-dot--mono-inner" r="4.5" style="--ac-path: path('${d}'); --ac-delay: ${300 + i * 600}ms"/>
+              <g class="ac-unit ${cls}" transform="translate(298 ${y - 26})">
+                <rect width="208" height="52" rx="5"/>
+                <text class="ac-unit-name" x="14" y="24">${label}</text>
+                <text class="ac-unit-sub" x="14" y="44">${sub}</text>
+                <text class="ac-unit-state ac-state-ok" x="196" y="32" text-anchor="end">正常</text>
+                <text class="ac-unit-state ac-state-down" x="196" y="32" text-anchor="end">${badge}</text>
+              </g>
+            `).join('')}
+          </g>
         </svg>`;
     }
-    return `<svg class="arch-compare-svg arch-compare-svg--micro" viewBox="0 0 540 310" role="img" aria-label="微服务进程动画：投票、留言、发通知分别在三个独立进程中运行。发通知进程故障时，投票与留言仍照常接单；但若存在同步依赖，故障仍可能沿调用链回传。">
-      ${[
-          { y: 66, title: '投票进程', sub: '校验、计票', cls: 'ac-proc--vote', failed: false },
-          { y: 158, title: '留言进程', sub: '接收留言', cls: 'ac-proc--msg', failed: false },
-          { y: 250, title: '通知进程', sub: '处理消息', cls: 'ac-proc--notify', failed: true },
-      ].map(({ y, title, sub, cls, failed }, i) => `
-        <path class="ac-track ac-track--micro-${i}" d="M 18 ${y} H 158"/>
-        <path class="ac-arrow ac-track--micro-${i}" d="M 150 ${y - 6} L 158 ${y} L 150 ${y + 6}"/>
-        <circle class="ac-dot ac-dot--micro-${i}" r="5.5" style="--ac-path: path('M 18 ${y} H 158'); --ac-delay: ${i * 320}ms"/>
-        ${failed ? `<g class="ac-block-x ac-block-x--micro-notify" transform="translate(114 ${y})"><path d="M -7 -7 L 7 7 M 7 -7 L -7 7"/></g>` : ''}
-        <g class="ac-proc ${cls}" transform="translate(162 ${y - 38})">
-          <rect width="360" height="76" rx="7"/>
-          <text class="ac-unit-name" x="18" y="32">${title}</text>
-          <text class="ac-unit-sub" x="18" y="58">${sub}</text>
-          <text class="ac-unit-state ac-state-ok" x="342" y="44" text-anchor="end">运行中</text>
-          <text class="ac-unit-state ac-state-down" x="342" y="44" text-anchor="end">${failed ? '× 单独故障' : '✓ 照常接单'}</text>
+    const entry = 'M 14 162 H 124';
+    const routes = [
+        { d: 'M 200 162 H 224 V 74 H 254', y: 74, title: '投票进程', sub: '校验、计票', cls: 'ac-proc--vote', failed: false },
+        { d: 'M 200 162 H 254', y: 162, title: '留言进程', sub: '接收留言', cls: 'ac-proc--msg', failed: false },
+        { d: 'M 200 162 H 224 V 250 H 254', y: 250, title: '通知进程', sub: '处理消息', cls: 'ac-proc--notify', failed: true },
+    ];
+    return `<svg class="arch-compare-svg arch-compare-svg--micro" viewBox="0 0 540 310" role="img" aria-label="微服务进程动画：一路流量经入口路由分发到三个独立进程。通知进程故障时仅该分支受阻，投票进程与留言进程照常接单。">
+      <!-- 单一外部入口流量 -->
+      <text class="ac-entry-label" x="14" y="142">用户请求</text>
+      <path class="ac-track ac-micro-entry" d="${entry}"/>
+      <path class="ac-arrow ac-micro-entry" d="M 116 156 L 124 162 L 116 168"/>
+      <circle class="ac-dot ac-dot--micro-in" r="5.5" style="--ac-path: path('${entry}'); --ac-delay: 0ms"/>
+      <circle class="ac-dot ac-dot--micro-in" r="5.5" style="--ac-path: path('${entry}'); --ac-delay: 900ms"/>
+
+      <!-- 统一入口路由 -->
+      <g class="ac-router ac-router--micro" transform="translate(128 128)">
+        <rect width="72" height="68" rx="6"/>
+        <text x="36" y="30" text-anchor="middle">入口</text>
+        <text x="36" y="52" text-anchor="middle">路由</text>
+      </g>
+
+      <!-- 路由到三个独立进程 -->
+      ${routes.map(({ d, y, title, sub, cls, failed }, i) => `
+        <path class="ac-track ac-track--micro-${i}" d="${d}"/>
+        <path class="ac-arrow ac-track--micro-${i}" d="M 248 ${y - 5} L 254 ${y} L 248 ${y + 5}"/>
+        <circle class="ac-dot ac-dot--micro-${i}" r="4.5" style="--ac-path: path('${d}'); --ac-delay: ${300 + i * 600}ms"/>
+        ${failed ? `<g transform="translate(236 ${y})"><g class="ac-block-x ac-block-x--micro-notify"><path d="M -6 -6 L 6 6 M 6 -6 L -6 6"/></g></g>` : ''}
+        <g class="ac-proc ${cls}${failed ? ' ac-micro-shake' : ''}" transform="translate(258 ${y - 34})">
+          <rect width="266" height="68" rx="7"/>
+          <text class="ac-unit-name" x="16" y="28">${title}</text>
+          <text class="ac-unit-sub" x="16" y="52">${sub}</text>
+          <text class="ac-unit-state ac-state-ok" x="252" y="39" text-anchor="end">正常</text>
+          <text class="ac-unit-state ac-state-down" x="252" y="39" text-anchor="end">${failed ? '× 单独故障' : '✓ 照常接单'}</text>
         </g>
       `).join('')}
     </svg>`;
@@ -289,15 +327,17 @@ export const scale = [
     teaching({
         title: '同样一份文件，非得每次都回源站拿吗？', chapter: 4,
         arch: [
+            { stage: 'S5', focus: ['frontend', 'network', 'ingress', 'static-origin'], label: '跨区访问同一台源站，远端用户加载慢' },
             { stage: 'S5', focus: ['frontend', 'network', 'ingress', 'static-origin'], label: '各地用户都远程找同一台源站' },
             { stage: 'S6', focus: ['frontend', 'cdn', 'media-origin', 'frontend-cdn', 'cdn-media-origin'], label: '把可复用内容放到离用户更近的边缘节点' },
         ],
-        body: `<div class="stack" data-step-still>
+        body: `<div class="stack cdn-intro-stage" data-step-still>
           <div class="cdn-intro-top">
-            <figure class="cdn-meme"><img src="${cdnAustraliaMeme}" width="515" height="640" alt="面试梗图：网页在澳大利亚加载 80 毫秒，在印度加载 600 毫秒，回答说把用户送到澳大利亚。" /><figcaption class="caption">搬不动用户，就把内容搬近。</figcaption></figure>
+            <figure class="cdn-meme"><img src="${cdnAustraliaMeme}" width="515" height="640" alt="面试梗图：网页在澳大利亚加载 80 毫秒，在印度加载 600 毫秒，回答说把用户送到澳大利亚。" /></figure>
             <div class="cdn-diagram-wrap">
-              ${stepOnly(0, '<p class="visual-label">三地都直连远端源站：路远易白屏、源站先吃紧</p>')}
-              ${stepOnly(1, '<p class="visual-label">加入 CDN（内容分发网络）：先问附近边缘节点</p>')}
+              ${stepOnly(0, '<p class="visual-label">先想想：如果遇到图里的情况，你会怎么解决？</p>', { reserve: true })}
+              ${stepOnly(1, '<p class="visual-label">三地都直连远端源站：路远易白屏、源站先吃紧</p>')}
+              ${stepOnly(2, '<p class="visual-label">加入 CDN（内容分发网络）：先问附近边缘节点</p>')}
               ${cdnVisual()}
             </div>
           </div>
@@ -306,9 +346,9 @@ export const scale = [
             ${tile('大包体与视频', '《原神》包体、图片、视频', 'data', 'video')}
             ${tile('低时效 API', '榜单、公告等短时可缓存数据', 'access', 'api')}
           </div>
-          ${note('先把不怎么变的流量挡在源站之外：缩短路程、省下源站带宽。')}
+          <div class="cdn-takeaway">${note('先把不怎么变的流量挡在源站之外：缩短路程、省下源站带宽。')}</div>
         </div>`,
-        notes: `<p><strong>35:00–37:00｜</strong>先用左边的澳洲面试梗图开场：“网页在澳大利亚 80ms、印度 600ms 怎么改？把用户运到澳大利亚。”搬不动用户，所以把内容搬到用户旁边。</p><p>再回扣前后端分离和公网部署：前端文件发布后几乎不变，只有业务数据在变。人多了，为什么还要源站把同一份前端发十万遍？大文件同理：比如《原神》几十 GB 的游戏包体下载或高清视频，全都直连源站既扛不住带宽，也保证不了各地下载速度；榜单、公告这类低时效 API 也可短时缓存。推进到边缘节点：命中直接返回，未命中才回源。地名仅用来展示地理分布。</p>`,
+        notes: `<p><strong>35:00–37:00｜</strong>分三步展开：① 先全区抛出澳洲面试梗图：“网页在澳大利亚 80ms、印度 600ms，怎么改？”留 10 秒问大家有什么解法。② 点下一步，梗图平滑缩回左侧，亮出三地直连源站的问题与三类可复用场景（前后端分离后的静态前端、《原神》几十 GB 包体与视频、低时效 API）。③ 再点下一步，加入 CDN 边缘缓存：命中就近返回，未命中才回源。地名仅用来展示地理分布。</p>`,
     }),
     // P23
     teaching({
@@ -344,21 +384,21 @@ export const scale = [
         arch: { stage: 'S8', focus: ['business-services', 'load-balancer-business-services'], label: '把不同职责放进可独立部署的服务' },
         body: `<div class="stack" data-step-still>
           <div class="arch-compare-head">
-            ${stepOnly(0, '<p class="visual-label">① 正常运行时：投票、留言、发通知都在接单</p>')}
-            ${stepOnly(1, '<p class="visual-label fault-text">② 当“发通知”模块发生崩溃：看左右两边的区别</p>')}
+            ${stepOnly(0, '<p class="visual-label">① 正常运行时：请求由统一入口路由到各功能模块</p>')}
+            ${stepOnly(1, '<p class="visual-label fault-text">② 发通知发生异常崩溃：单体整进程停机，微服务只停通知进程</p>')}
           </div>
           ${compare(
               `<div class="mini-heading">单体</div>
               ${archCompareVisual('monolith')}
-              <p class="caption">模块可以分开写，但共用一个进程，崩溃可能一起停。</p>`,
+              <p class="caption">所有功能跑在同一个进程里，局部崩溃会拖垮整个服务。</p>`,
               `<div class="mini-heading">微服务</div>
               ${archCompareVisual('micro')}
-              <p class="caption">可以各自独立部署；若存在同步依赖仍可传递故障。</p>`,
+              <p class="caption">各功能跑在独立进程中，可以各自发布、局部隔离。</p>`,
           )}
           <p class="caption">B 站稿件生产：大单体 → 分层架构 → 微服务。</p>
         </div>`,
         source: sourceLink(qcon, 'QCon 上海 2024 · B 站稿件生产架构演进'),
-        notes: `<p><strong>41:00–43:00｜</strong>先停在正常运行帧：左边单体是三个模块共用一个进程/部署单元，右边微服务是三个独立进程。推进到故障帧：假设“发通知”崩了——左边整个进程停机、投票和留言请求全被拦下；右边只有通知进程挂了，投票和留言照常接单。</p><p>留十秒判断：必须等到通知发完，才告诉用户投票成功吗？若投票同步等待通知，故障仍可传回。合理隔离才有收益，代价是网络通信、联调、运维。QCon 例子是稿件生产系统的公开演进，不是 B 站全站拓扑。</p>`,
+        notes: `<p><strong>41:00–43:00｜</strong>先停在正常运行帧：左边单体是一路请求进入同一进程、由进程内路由分发到投票/留言/发通知；右边微服务是一路请求经入口路由分别发往三个独立进程。推进到故障帧：先是「发通知」异常崩溃并震动，左边立刻连带整个后端进程停机、入口拒接后续请求；右边只有通知进程故障，投票与留言照常接单。</p><p>口头可留十秒判断：必须等到通知发完，才告诉用户投票成功吗？若投票同步等待通知，故障仍可传回；拆分也会带来网络通信、联调与运维成本。QCon 例子是稿件生产系统的公开演进，不是 B 站全站拓扑。</p>`,
     }),
     // P26
     teaching({
